@@ -1,0 +1,76 @@
+.apdi-evidence-desk {
+  --desk-ink: #142b3e;
+  --desk-muted: #526576;
+  --desk-line: #d6dfe5;
+  --desk-accent: #09675f;
+  width: min(100% - 32px, 1080px);
+  margin: 0 auto;
+  padding: 40px 0 56px;
+  color: var(--desk-ink);
+}
+.apdi-evidence-desk h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+.apdi-evidence-desk p { line-height: 1.55; }
+.apdi-evidence-desk a { color: var(--desk-accent); text-underline-offset: .22em; }
+.apdi-evidence-desk :focus-visible { outline: 2px solid var(--desk-accent); outline-offset: 3px; }
+.apdi-edition-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  margin: 16px 0 24px;
+  border-block: 1px solid var(--desk-line);
+}
+.apdi-edition-bar h2 { margin: 0; font-size: 1.5rem; }
+.apdi-edition-bar p { margin: 4px 0 0; color: var(--desk-muted); }
+.apdi-edition-bar label { display: grid; gap: 4px; font-size: .875rem; }
+.apdi-edition-bar select {
+  padding: 8px 12px;
+  min-height: 44px;
+  border: 1px solid var(--desk-line);
+  border-radius: 4px;
+  background: #fff;
+}
+.apdi-edition { max-width: 800px; }
+.apdi-edition details > summary { cursor: pointer; font-size: .875rem; color: var(--desk-muted); }
+.apdi-edition section { margin-top: 28px; }
+.apdi-edition section > h3 {
+  margin: 0;
+  padding: 0 0 8px;
+  border-bottom: 2px solid var(--desk-ink);
+  font-size: 1.125rem;
+  text-transform: capitalize;
+}
+.apdi-edition-record { padding: 16px 0; border-bottom: 1px solid var(--desk-line); }
+.apdi-edition-record h4 { margin: 0 0 4px; font-size: 1.0625rem; }
+.apdi-edition-record p { margin: 4px 0; }
+.apdi-edition-meta { color: var(--desk-muted); font-size: .875rem; }
+.apdi-edition-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: .875rem;
+}
+.apdi-review-grid {
+  display: grid;
+  grid-template-columns: minmax(208px, 1fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+.apdi-review-list { display: grid; gap: 4px; max-height: 65vh; overflow-y: auto; }
+.apdi-research-leads { border-left: 3px solid var(--desk-accent); padding: 4px 0 4px 12px; margin: 20px 0; }
+.apdi-research-leads h3, .apdi-research-leads p { margin: 4px 0; }
+@media (max-width: 720px) {
+  .apdi-evidence-desk { padding-top: 24px; }
+  .apdi-review-grid { grid-template-columns: minmax(0, 1fr); }
+  .apdi-review-list { max-height: 280px; }
+}

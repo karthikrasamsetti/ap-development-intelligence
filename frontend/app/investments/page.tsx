@@ -1,2 +1,2 @@
-import Explorer from '../../components/Explorer';
-export default function Page(){return <Explorer mode='investments'/>}
+import APDaily from "../../components/APDaily";
+export default function Page(){return <APDaily section="investments"/>}

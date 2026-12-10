@@ -1,2 +1,2 @@
-import Explorer from '../../components/Explorer';
-export default function Page(){return <Explorer mode='briefing'/>}
+import APDaily from "../../components/APDaily";
+export default function Page(){return <APDaily section="briefing"/>}

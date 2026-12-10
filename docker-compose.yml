@@ -23,7 +23,7 @@ services:
       DATABASE_URL: postgresql://apdi:apdi_dev_password@db:5432/apdi
       APP_ENV: development
     ports:
-      - "8000:8000"
+      - "${APDI_API_BIND_HOST:-0.0.0.0}:8000:8000"
     depends_on:
       db:
         condition: service_healthy

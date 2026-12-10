@@ -105,7 +105,10 @@ def reject(candidate_id: int, db: Session = Depends(get_db), x_admin_token: str 
 
 @router.post('/candidates/{candidate_id}/publish', dependencies=[Depends(admin_auth)])
 def publish(candidate_id: int, decision: Decision, db: Session = Depends(get_db), x_admin_token: str | None = Header(default=None)):
-    row=db.get(ReviewCandidate,candidate_id)
+    return publish_candidate(candidate_id, decision, db, x_admin_token)
+
+def publish_candidate(candidate_id, decision, db, actor, *, commit=True):
+    row=db.scalar(select(ReviewCandidate).where(ReviewCandidate.id == candidate_id).with_for_update())
     if not row: raise HTTPException(404,'Candidate not found')
     if row.review_status != 'draft': raise HTTPException(409,'Only drafts can be published')
     if not decision.confirm_evidence_checked: raise HTTPException(422,'Confirm evidence review before publishing')
@@ -141,7 +144,10 @@ def publish(candidate_id: int, decision: Decision, db: Session = Depends(get_db)
         jobs_created=row.jobs_created,source_id=src.id,is_demo=False,verification_status='verified')
     db.add(dev)
     from .cross_source_api import record_audit
-    record_audit(db,row.id,'published',x_admin_token,before={'review_status':row.review_status},after={'review_status':'published','development_id':dev.id})
+    record_audit(db,row.id,'published',actor,before={'review_status':row.review_status},after={'review_status':'published','development_id':dev.id})
     row.review_status='published';row.published_development_id=dev.id
-    db.commit()
+    if commit:
+        db.commit()
+    else:
+        db.flush()
     return {'result':'published','development_id':dev.id,'source_url':src.url}

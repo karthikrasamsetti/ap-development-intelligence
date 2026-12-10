@@ -1,3 +1,6 @@
+from .daily_news_api import router as daily_news_router
+from .unified_feed_api import router as unified_feed_router
+from .publication_moderation_api import router as publication_moderation_router
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Literal
@@ -109,3 +112,25 @@ app.include_router(public_updates_router)
 
 from .public_intelligence_api import router as public_intelligence_router
 app.include_router(public_intelligence_router)
+
+from .briefing_v24 import router as briefing_v24_router
+app.include_router(briefing_v24_router)
+
+from .ai_briefing_v31_api import router as ai_briefing_v31_router
+app.include_router(ai_briefing_v31_router)
+from .verified_qa_v33_api import router as verified_qa_v33_router
+app.include_router(verified_qa_v33_router)
+
+from .security_v34 import install_security
+install_security(app)
+
+app.include_router(unified_feed_router)
+app.include_router(publication_moderation_router)
+
+app.include_router(daily_news_router)
+
+from .apdi_overview_api import router as apdi_overview_router
+app.include_router(apdi_overview_router)
+
+from .live_intelligence_api import router as live_intelligence_router
+app.include_router(live_intelligence_router)

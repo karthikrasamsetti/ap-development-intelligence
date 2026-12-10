@@ -1,0 +1,11 @@
+{
+  "source_url": "https://raw.githubusercontent.com/satishvmadala/andhrapradesh_opendata_locations/main/AndhraPradesh_Districts.geojson",
+  "original_feature_count": 39,
+  "normalized_district_count": 26,
+  "raw_sha256": "3de307cbd05a21a4ef0b0410a22eed6ba6ef2c31cc82b8ecfb22df0a18104b01",
+  "processed_utc": "2026-11-18T17:47:12.172883+00:00",
+  "normalization": "group by district; make_valid or buffer(0); exclude zero-area nonpolygon artifacts; retain positive-area polygons; union; validate overlaps; audit in ap-map-validation-report.json",
+  "license_review": "confirmed by installer operator; see original repository for actual license terms",
+  "official_boundaries": false,
+  "geospatial_accuracy": "not independently verified"
+}

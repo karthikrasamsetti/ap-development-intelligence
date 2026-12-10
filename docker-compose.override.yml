@@ -4,3 +4,20 @@ services:
       APDI_ADMIN_TOKEN: ${APDI_ADMIN_TOKEN:?Set APDI_ADMIN_TOKEN in project root .env}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       APDI_EXTRACTION_MODEL: ${APDI_EXTRACTION_MODEL:-gpt-4.1-mini}
+      APDI_PUBLIC_DRAFT_PREVIEWS: ${APDI_PUBLIC_DRAFT_PREVIEWS:-0}
+
+  pipeline:
+    profiles: ["daily"]
+    build: ./backend
+    command: ["python", "-u", "-m", "app.pipeline_schedule"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://apdi:apdi_dev_password@db:5432/apdi
+      APP_ENV: development
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      APDI_EXTRACTION_MODEL: ${APDI_EXTRACTION_MODEL:-gpt-4.1-mini}
+    volumes:
+      - apdi_source_archive:/app/source_archive
+    depends_on:
+      db:
+        condition: service_healthy

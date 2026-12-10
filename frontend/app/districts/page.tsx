@@ -1,2 +1,2 @@
-import DistrictMap from '../../components/DistrictMap';
-export default function Page(){return <DistrictMap/>}
+import APDaily from "../../components/APDaily";
+export default function Page(){return <APDaily section="districts"/>}

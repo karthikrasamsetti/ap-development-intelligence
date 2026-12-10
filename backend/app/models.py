@@ -134,3 +134,13 @@ class DiscoveryEvent(Base):
     action: Mapped[str] = mapped_column(String(40),nullable=False)
     detail: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),nullable=False)
+
+
+class DailyBriefing(Base):
+    __tablename__ = "daily_briefings"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    report_date: Mapped[date] = mapped_column(Date, unique=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="draft", nullable=False)
+    content_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

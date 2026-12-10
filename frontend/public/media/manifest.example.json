@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "example-only",
+      "asset_path": "/media/replace-with-authorized-photo.jpg",
+      "caption": "Describe the real pictured subject",
+      "photographer": "",
+      "publisher": "",
+      "source_url": "",
+      "license": "",
+      "attribution_required": true,
+      "rights_verified": false,
+      "date_taken": null,
+      "project_id": null
+    }
+  ],
+  "notice": "Example only; no image is approved for publication."
+}
