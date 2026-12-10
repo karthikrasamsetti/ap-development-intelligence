@@ -41,15 +41,11 @@
   color: #a9c1cf;
   font-size: .72rem;
   font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
 }
 
 .ad-menu-group a {
   display: grid;
-  grid-template-columns: 1.2rem minmax(0, 1fr);
-  gap: .55rem;
-  align-items: center;
+  border-inline-start: 2px solid transparent;
   padding: .65rem .65rem;
   border-radius: 8px;
   color: inherit;
@@ -59,7 +55,8 @@
 
 .ad-menu-group a[aria-current='page'] {
   background: #284458;
-  color: #ffdc97;
+  color: #fff;
+  border-inline-start-color: #8acbbb;
   font-weight: 700;
 }
 

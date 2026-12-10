@@ -9,18 +9,18 @@ import './ap-atlas.css';
 
 const navigation = [
   { title: 'Research', links: [
-    ['Overview', '/', '▦'], ['Latest updates', '/news', '◷'],
-    ['Events & summits', '/events', '✳'], ['Daily briefing', '/briefing-history', '☀'],
+    ['Overview', '/'], ['Latest updates', '/news'],
+    ['Events & summits', '/events'], ['Daily briefing', '/briefing-history'],
   ] },
   { title: 'Development', links: [
-    ['Investments & MoUs', '/investments', '↗'],
-    ['Infrastructure & projects', '/projects', '▥'], ['Government schemes', '/schemes', '◎'],
-    ['Public impact', '/public-impact', '◉'], ['District intelligence', '/districts', '⌖'],
-    ['District map', '/ap-map', '◇'], ['Future AP', '/future-ap', '→'],
-    ['Policies & opportunities', '/opportunities', '▤'],
+    ['Investments & MoUs', '/investments'],
+    ['Infrastructure & projects', '/projects'], ['Government schemes', '/schemes'],
+    ['Public impact', '/public-impact'], ['District intelligence', '/districts'],
+    ['District map', '/ap-map'], ['Future AP', '/future-ap'],
+    ['Policies & opportunities', '/opportunities'],
   ] },
   { title: 'Tools', links: [
-    ['Ask AP', '/ask-ap', '✦'], ['Design preview', '/design-preview', '◈'], ['Source library', '/reports', '▤'],
+    ['Ask AP', '/ask-ap'], ['Design preview', '/design-preview'], ['Source library', '/reports'],
   ] },
 ];
 
@@ -50,9 +50,9 @@ export default function APWorkspace({ children }: { children: ReactNode }) {
       <nav id="ap-side-menu" className={open ? 'ad-side-menu open' : 'ad-side-menu'} aria-label="APDI navigation">
         {navigation.map(group => <div className="ad-menu-group" key={group.title}>
           <p>{group.title}</p>
-          {group.links.map(([label, href, icon]) => <Link key={href} href={href}
+          {group.links.map(([label, href]) => <Link key={href} href={href}
             aria-current={path === href ? 'page' : undefined} onClick={() => setOpenedAt(null)}>
-            <span aria-hidden="true">{icon}</span>{label}
+            {label}
           </Link>)}
         </div>)}
       </nav>
