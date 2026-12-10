@@ -70,7 +70,7 @@ export default function ReviewWorkflow(){
   <div className="apdi-review-grid">
    <aside style={{border:"1px solid #cbdede",borderRadius:12,padding:14}}>
     <h2 style={{fontSize:18}}>Review queue</h2>
-    <p>{draftCount} pending · {rows.length} total</p>
+    {rows.length > 0 && <p>{draftCount} pending · {rows.length} total</p>}
     <div className="apdi-review-list">
     {[...rows].sort((a,b)=>Number(b.review_status==="draft")-Number(a.review_status==="draft")).map(r=><button key={r.id} onClick={()=>select(r)} disabled={busy} style={{...button,width:"100%",textAlign:"left",background:id===r.id?"#e8f5f3":"white"}}>
      <strong>{r.title}</strong><span style={{display:"block",fontSize:12}}>{r.review_status} · {r.category}</span>

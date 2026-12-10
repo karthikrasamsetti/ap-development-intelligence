@@ -15,7 +15,7 @@
   letter-spacing: -.035em;
 }
 .apdi-evidence-desk p { line-height: 1.55; }
-.apdi-evidence-desk a { color: var(--desk-accent); text-underline-offset: .22em; }
+.apdi-evidence-desk a { color: var(--desk-accent); text-decoration: underline; text-underline-offset: .22em; }
 .apdi-evidence-desk :focus-visible { outline: 2px solid var(--desk-accent); outline-offset: 3px; }
 .apdi-edition-bar {
   display: flex;
