@@ -1,37 +1,30 @@
-node_modules/
-.next/
-.env
-.env.local
-.venv/
-__pycache__/
-.pytest_cache/
-.DS_Store
-*.pyc
-# Database backups
-*.dump
-*.sql
-
-# Generated archives and backups
-*.zip
-*.bak
-*.backup
-*.before3i
-*.pre-v*.bak
-
-# Generated extraction outputs
-mse-*-review.json
-guttapadu-*.json
-
-# Local PDF source files
-MSE-CDP-Projects-Status-1.pdf
-
-# Python
-__pycache__/
-.pytest_cache/
-.venv/
-*.pyc
-
-# Environment secrets
+# Local credentials
 .env
 .env.*
 !.env.example
+
+# Dependencies and generated files
+node_modules/
+.next/
+frontend/next-env.d.ts
+frontend/AGENTS.md
+*.tsbuildinfo
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+
+# Local source exports, review outputs, and runtime logs
+.apdi-*/
+logs/
+*.dump
+*.sql
+*.zip
+*.bak
+*.backup*
+*.before3i
+mse-*-review.json
+guttapadu-*.json
+MSE-CDP-Projects-Status-1.pdf
+ap-map-validation-report.json

@@ -1,19 +1,21 @@
-# Data model principles
+# APDI data model
 
-Every development record should eventually have:
-- stable ID
-- title, description, category, sector
-- district ID (nullable for statewide/multi-district)
-- status and status history
-- announced investment vs realized investment as separate fields
-- expected jobs vs verified jobs created as separate fields
-- affected/beneficiary counts with methodology and date
-- one or more source records (URL, publisher, publication date, retrieved date)
-- confidence and verification state
-- created/updated timestamps
+| Data | Purpose |
+| --- | --- |
+| `ingestion_snapshots` | Source URL, publisher, collection time, content hash, and saved source text |
+| `sources` | Publication details associated with a source URL |
+| `review_candidates` | Draft development claims, evidence quotes, and review status |
+| `candidate_evidence` | A candidate's exact supporting excerpts linked to saved snapshots |
+| `review_audit_events` | Source search leads, editorial decisions, and publication history |
+| `developments` | Verified development records used by the dashboard and briefings |
+| `daily_briefings` | Saved dated editions with their publication status and source links |
+| `apdi_pipeline_executions` and `apdi_agent_runs` | Scheduled or manual execution history and per-snapshot extraction results |
 
-Recommended statuses:
-`announced -> mou_signed -> approved -> grounded -> operational`
-Additional terminal/exception states: `delayed`, `cancelled`, `on_hold`.
+An article's publication date, the collection time, the project's milestone
+date, and the briefing date are separate. Record the scope of each figure.
+proposed investment is different from reviewed expenditure, and expected jobs
+are different from jobs already created. Missing figures remain unset.
 
-Do not automatically advance a project's status based on an AI-generated summary. Require documentary evidence and a reviewable status event.
+A draft may be published after independent evidence supports its specific
+identity, location, and milestone. The edition stores the verified wording and
+source links at publication time.
