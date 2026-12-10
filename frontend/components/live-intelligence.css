@@ -1,0 +1,86 @@
+.apdi-live-section {
+  margin-block: 2rem;
+  color: #14334a;
+}
+
+.apdi-live-section .ad-section-heading {
+  display: block;
+}
+
+.apdi-live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.apdi-live-card {
+  display: block;
+  padding: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.apdi-live-card h3,
+.apdi-live-card p,
+.apdi-live-card details {
+  margin-block: .6rem;
+}
+
+.apdi-live-card dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: .35rem 1rem;
+  margin-block: .8rem;
+}
+
+.apdi-live-card dt,
+.apdi-live-card th {
+  font-weight: 600;
+  text-align: start;
+}
+
+.apdi-live-card dd {
+  margin: 0;
+}
+
+.apdi-live-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+
+.apdi-live-card td,
+.apdi-live-card th {
+  padding: .35rem;
+  border-bottom: 1px solid #dce6ec;
+}
+
+.apdi-live-section summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.apdi-live-section a {
+  color: #145c62;
+  text-decoration: underline;
+}
+
+.apdi-live-card blockquote {
+  margin: .75rem 0 .25rem;
+  border-left: 2px solid #9db9be;
+  padding-inline-start: .75rem;
+}
+
+.apdi-live-warnings {
+  color: #815221;
+  padding-inline-start: 1.25rem;
+}
+
+.apdi-record-row {
+  border-bottom: 1px solid #dce6ec;
+  padding: 1rem 0;
+}
+
+.apdi-record-row dl {
+  max-width: 42rem;
+}

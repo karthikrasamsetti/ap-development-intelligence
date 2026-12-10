@@ -1,9 +1,30 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated files
 node_modules/
 .next/
-.env
-.env.local
+frontend/next-env.d.ts
+frontend/AGENTS.md
+*.tsbuildinfo
 .venv/
 __pycache__/
 .pytest_cache/
-.DS_Store
 *.pyc
+.DS_Store
+
+# Local source exports, review outputs, and runtime logs
+.apdi-*/
+logs/
+*.dump
+*.sql
+*.zip
+*.bak
+*.backup*
+*.before3i
+mse-*-review.json
+guttapadu-*.json
+MSE-CDP-Projects-Status-1.pdf
+ap-map-validation-report.json

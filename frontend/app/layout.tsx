@@ -1,5 +1,7 @@
+import "../components/apdi-experience.css";
 import type { Metadata } from "next";
 import "./globals.css";
+import APWorkspace from "../components/APWorkspace";
 
 export const metadata: Metadata = {
   title: "AP Development Intelligence",
@@ -7,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><APWorkspace>{children}</APWorkspace></body></html>;
 }
