@@ -70,7 +70,8 @@ second-source research and automatic publication.
 ## External runtime services (no API keys required)
 
 - **Esri World Imagery & Reference Places**: Loaded in the browser by `APBoundaryMap.tsx` for satellite district rendering.
-- **Open-Meteo Weather (`/api/ap-weather`)**: Fetches 15-minute cached weather per district coordinate.
+- **Open-Meteo Weather & Air Quality (`weather_api.py` / `/api/ap-weather`)**: Fetches 10-minute cached 28-district telemetry, US AQI, coastal wind advisories, and 24h trends (optionally writing to PostgreSQL `weather_snapshots`).
+- **APWRIMS, CWC & PPA + Open-Meteo Catchment (`water_api.py` / `/api/water-grid`)**: Pairs statutory reservoir specs and official portal links (`https://apwrims.ap.gov.in/`, `https://cwc.gov.in/`, `https://ppa.gov.in/`) with live dam catchment rainfall.
 - **Google News RSS (`/api/ap-pulse`) & Wikimedia Commons (`/api/ap-photos`)**: Supply live news headlines and attributed landmark photography when reachable, with graceful fallback.
 
 ## Local settings and storage

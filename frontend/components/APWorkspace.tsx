@@ -186,7 +186,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
       .filter((g) => g.links.length > 0);
   }, [menuFilter]);
 
-  if (path === '/design-preview' || path === '/admin' || path.startsWith('/admin/')) return children;
+  if (path === '/admin' || path.startsWith('/admin/')) return children;
 
   function toggleGroup(id: string) {
     setClosedGroups((prev) => ({ ...prev, [id]: !prev[id] }));

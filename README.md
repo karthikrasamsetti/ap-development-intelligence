@@ -4,7 +4,11 @@ APDI is a unified **Andhra Pradesh Encyclopedia, Satellite GIS Atlas, Electoral 
 
 ## Key Features
 
-- **Unified Flagship Portal (`/`)**: Live AP Pulse ticker, hero showcase carousel, strict global district filter, light/obsidian-dark theme switch, English / Telugu (`తెలుగు`) toggle, `⌘K` Command Palette, and floating Multi-Agent AI Copilot.
+- **Unified Flagship Portal (`/`)**: Collapsible icon-rail sidebar, custom APDI SVG emblem, live telemetry ticker & alert bell, hero showcase carousel, strict global district filter, **Light / Obsidian Dark / ✦ Holo-FX** themes, English / Telugu (`తెలుగు`) toggle, `⌘K` Command Palette, and voice-enabled Multi-Agent AI Copilot.
+- **Analytics Hub (`/analytics`) & 3D Skyline (`/horizon-3d`)**: 7 synchronized SVG visualizations (2024 Mandate Donut, 28-District Leaderboard Bars, Live Temp vs AQI Scatter, GSDP 2047 Sector Curves, Reservoir Storage Bars, Capability Heatmap) plus an interactive rotatable 3D isometric district column view and CSV export.
+- **Weather Radar (`/weather`) & Reservoirs Grid (`/water-grid`)**: Live 28-district Open-Meteo temperature, US AQI, coastal wind advisories, 24h trend sparklines, plus APWRIMS/CWC/PPA statutory dam capacities paired with live Open-Meteo catchment rainfall.
+- **AI Agents Studio (`/ai-agents`) & AI Impact Lab (`/ai-lab`)**: LangGraph multi-agent orchestration (Router, Historian, Future Analyst, Tourism Concierge, Electoral Analyst, 4-Agent Policy Council) with voice input (`en-IN` / `te-IN`), Swarna Andhra 2047 shareable simulator, Sector Readiness Radar, and AP Quiz.
+- **Data Sources & Provenance (`/sources`)**: Full audit of allowlisted govt portals (`source_registry.py`), live APIs, pipeline architecture flow, trust badges (`SourceBadge`), and one-click CSV/JSON/GeoJSON Open Data downloads.
 - **Real Satellite District Map (`/ap-map` & `/districts`)**: Web Mercator **Esri World Imagery** satellite tiles aligned to all **28 district polygons** (including Markapuram and Polavaram) with auto-zoom, layer overlays (Satellite, 2024 Electoral Mandate, Proposed Investment, Infrastructure, Schemes, Jobs), and clickable GPS pins for Airports, Seaports, Future Mega Hubs, and Tourism landmarks.
 - **AP Encyclopedia (`/encyclopedia`)**: Interactive historical timeline scrubber (`230 BCE → 2047`), Satavahana-to-modern history, present economic pillars, Swarna Andhra 2047 roadmap, Cultural & GI Tag dictionary, and all 28 district dossiers with PDF/Markdown export and live Open-Meteo district weather.
 - **Constituencies & Electoral Intelligence (`/constituencies`)**: All **25 Lok Sabha** and **175 Assembly** constituencies mapped across districts with reservation categories (`GEN` / `SC` / `ST`) and 2024 election outcomes.
@@ -30,6 +34,7 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
    ```sh
    docker compose up -d --build api
    docker compose exec -T api alembic upgrade head
+   docker compose exec -T api python -c "from app.db import engine, Base; from app import models; Base.metadata.create_all(bind=engine)"
    ```
 
 3. Start Next.js from the frontend directory.
