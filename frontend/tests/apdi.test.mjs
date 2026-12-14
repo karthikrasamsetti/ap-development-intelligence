@@ -60,3 +60,11 @@ test('Backend FastAPI weather_api.py covers all 28 AP districts', () => {
     assert.ok(weatherPy.includes(`"${name}"`), `Missing district in weather_api.py: ${name}`);
   }
 });
+
+test('Data Sources catalog contains valid HTTPS URLs and active allowlist references', () => {
+  const ds = fs.readFileSync(path.join(root, 'lib/apDataSources.ts'), 'utf8');
+  assert.ok(ds.includes('https://apiic.in/'));
+  assert.ok(ds.includes('https://tourism.ap.gov.in/home'));
+  assert.ok(ds.includes('https://api.open-meteo.com/'));
+  assert.ok(ds.includes('https://ceoandhra.nic.in/'));
+});

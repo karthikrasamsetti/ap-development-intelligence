@@ -30,6 +30,7 @@ const PAGES: SearchHit[] = [
   { id: 'p-weather', kind: 'Page', title: 'AP Weather & Climate Radar', subtitle: 'Live 28-district telemetry, US AQI, coastal winds & 5-day forecast', href: '/weather' },
   { id: 'p-3d', kind: 'Page', title: '3D AP Horizon Skyline', subtitle: 'Interactive 3D extruded isometric map of all 28 AP districts', href: '/horizon-3d' },
   { id: 'p-water', kind: 'Page', title: 'AP Reservoirs & Irrigation Grid', subtitle: 'Polavaram, Srisailam, Prakasam Barrage, Veligonda & HNSS telemetry', href: '/water-grid' },
+  { id: 'p-sources', kind: 'Page', title: 'Data Sources & Provenance', subtitle: 'Allowlisted govt portals, live APIs, pipeline flow & UI badges', href: '/sources' },
 ];
 
 export default function CommandPalette() {

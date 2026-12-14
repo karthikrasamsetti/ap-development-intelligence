@@ -55,6 +55,7 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
 | [Weather & Climate Radar](http://127.0.0.1:3000/weather) | Live 28-district temperature, AQI, coastal wind advisories & 5-day forecast |
 | [3D Horizon Skyline](http://127.0.0.1:3000/horizon-3d) | Interactive 3D isometric extruded map across all 28 AP districts |
 | [Reservoirs & Water Grid](http://127.0.0.1:3000/water-grid) | Polavaram, Dowleswaram, Prakasam Barrage, Srisailam & Veligonda command simulator |
+| [Data Sources & Flow](http://127.0.0.1:3000/sources) | Upstream APIs, allowlisted govt portals, trust badges & pipeline architecture |
 | [Daily Briefing](http://127.0.0.1:3000/briefing-history) | Published editions and source links |
 | [Review Queue](http://127.0.0.1:3000/admin/review-workflow) | Drafts, search leads, and linked evidence (requires `APDI_ADMIN_TOKEN`) |
 | [API Docs](http://127.0.0.1:8000/docs) | Interactive FastAPI reference |

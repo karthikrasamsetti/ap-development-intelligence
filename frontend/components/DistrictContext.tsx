@@ -27,12 +27,15 @@ type DistrictContextValue = {
   watchlist: WatchlistItem[];
   toggleWatchlist: (item: WatchlistItem) => void;
   isWatched: (id: string) => boolean;
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: (v: boolean) => void;
 };
 
 const STORAGE_DISTRICT = 'apdi:selectedDistrict';
 const STORAGE_LANG = 'apdi:language';
 const STORAGE_THEME = 'apdi:theme';
 const STORAGE_WATCH = 'apdi:watchlist';
+const STORAGE_COLLAPSED = 'apdi:sidebarCollapsed';
 const STORE_EVENT = 'apdi:store-change';
 
 function subscribeStore(callback: () => void) {
@@ -77,6 +80,8 @@ const DistrictContext = createContext<DistrictContextValue>({
   watchlist: [],
   toggleWatchlist: () => {},
   isWatched: () => false,
+  sidebarCollapsed: false,
+  setSidebarCollapsed: () => {},
 });
 
 export function DistrictProvider({ children }: { children: ReactNode }) {
@@ -105,6 +110,13 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
     () => readStorage(STORAGE_WATCH, '[]'),
     () => '[]'
   );
+
+  const rawCollapsed = useSyncExternalStore(
+    subscribeStore,
+    () => readStorage(STORAGE_COLLAPSED, 'false'),
+    () => 'false'
+  );
+  const sidebarCollapsed = rawCollapsed === 'true';
 
   const watchlist = useMemo<WatchlistItem[]>(() => {
     try {
@@ -141,6 +153,10 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
 
   function setTheme(next: AppTheme) {
     writeStorage(STORAGE_THEME, next);
+  }
+
+  function setSidebarCollapsed(next: boolean) {
+    writeStorage(STORAGE_COLLAPSED, next ? 'true' : 'false');
   }
 
   function toggleWatchlist(item: WatchlistItem) {
@@ -180,6 +196,8 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
         watchlist,
         toggleWatchlist,
         isWatched,
+        sidebarCollapsed,
+        setSidebarCollapsed,
       }}
     >
       {children}

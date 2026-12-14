@@ -143,3 +143,6 @@ app.include_router(ap_agents_router)
 
 from .weather_api import router as weather_router
 app.include_router(weather_router)
+
+from .sources_catalog_api import router as sources_catalog_router
+app.include_router(sources_catalog_router)

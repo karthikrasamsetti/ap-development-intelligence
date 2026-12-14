@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import APAgentCopilot from './APAgentCopilot';
 import APLogo from './APLogo';
 import CommandPalette from './CommandPalette';
@@ -11,52 +11,143 @@ import TopbarWeatherPill from './TopbarWeatherPill';
 import './ap-atlas.css';
 import './ap-modern.css';
 
-const navigation = [
+type IconKey =
+  | 'atlas'
+  | 'book'
+  | 'vote'
+  | 'compass'
+  | 'district'
+  | 'sat'
+  | 'cube'
+  | 'cloud'
+  | 'water'
+  | 'compare'
+  | 'chart'
+  | 'rocket'
+  | 'shield'
+  | 'spark'
+  | 'lab'
+  | 'search'
+  | 'db'
+  | 'news'
+  | 'doc';
+
+const navigation: ReadonlyArray<{
+  id: string;
+  title: string;
+  links: ReadonlyArray<readonly [string, string, string, IconKey]>;
+}> = [
   {
-    title: 'Flagship Hub',
+    id: 'core',
+    title: 'Core Atlas & People',
     links: [
-      ['AP Portal & Atlas', '/', 'LIVE'],
-      ['AP Encyclopedia', '/encyclopedia', 'DICT'],
-      ['Constituencies & Votes', '/constituencies', '175/25'],
-      ['AP Tourism (APTDC)', '/tourism', 'NEW'],
-      ['Weather & Climate Radar', '/weather', 'LIVE'],
-      ['AI Agents Studio', '/ai-agents', 'AI'],
-      ['AI Impact Lab & Quiz', '/ai-lab', 'LAB'],
+      ['AP Portal & Atlas', '/', 'LIVE', 'atlas'],
+      ['AP Encyclopedia', '/encyclopedia', 'DICT', 'book'],
+      ['Constituencies & Votes', '/constituencies', '175/25', 'vote'],
+      ['AP Tourism (APTDC)', '/tourism', 'APTDC', 'compass'],
+      ['Districts (28)', '/districts', '28', 'district'],
     ],
   },
   {
-    title: 'Districts, Economy & Future',
+    id: 'spatial',
+    title: 'Spatial, Weather & Water',
     links: [
-      ['Districts (28)', '/districts', '28'],
-      ['Satellite District Map', '/ap-map', 'SAT'],
-      ['3D Horizon Skyline', '/horizon-3d', '3D'],
-      ['Reservoirs & Water Grid', '/water-grid', 'TMC'],
-      ['Economy & Corridors', '/economy', 'GSDP'],
-      ['Compare Districts', '/compare', 'VS'],
-      ['Future AP 2047', '/future-ap', '2026'],
-      ['Government Schemes', '/schemes', 'NEW'],
-      ['Investments & MoUs', '/investments', ''],
-      ['Infrastructure & Projects', '/projects', ''],
-      ['Public Impact', '/public-impact', ''],
-      ['Policies & Opportunities', '/opportunities', ''],
+      ['Satellite District Map', '/ap-map', 'SAT', 'sat'],
+      ['3D Horizon Skyline', '/horizon-3d', '3D', 'cube'],
+      ['Weather & Climate Radar', '/weather', 'LIVE', 'cloud'],
+      ['Reservoirs & Water Grid', '/water-grid', 'TMC', 'water'],
+      ['Compare Districts', '/compare', 'VS', 'compare'],
     ],
   },
   {
-    title: 'News & Verification',
+    id: 'economy',
+    title: 'Economy, 2047 & Civic',
     links: [
-      ['Latest News Pulse', '/news', ''],
-      ['Events & Summits', '/events', ''],
-      ['Daily AP Briefing', '/briefing-history', ''],
-      ['Ask AP Search', '/ask-ap', ''],
-      ['Source Library', '/reports', ''],
+      ['Economy & Corridors', '/economy', 'GSDP', 'chart'],
+      ['Future AP 2047', '/future-ap', '2047', 'rocket'],
+      ['Government Schemes', '/schemes', 'NEW', 'shield'],
+      ['Investments & MoUs', '/investments', '', 'chart'],
+      ['Infrastructure & Projects', '/projects', '', 'rocket'],
+      ['Public Impact & Policies', '/public-impact', '', 'shield'],
     ],
   },
-] as const;
+  {
+    id: 'ai',
+    title: 'AI Intelligence & Labs',
+    links: [
+      ['AI Agents Studio', '/ai-agents', 'AI', 'spark'],
+      ['AI Impact Lab & Quiz', '/ai-lab', 'LAB', 'lab'],
+      ['Ask AP Search', '/ask-ap', 'Q&A', 'search'],
+    ],
+  },
+  {
+    id: 'sources',
+    title: 'Data Sources & News',
+    links: [
+      ['Data Sources & Flow', '/sources', 'SRC', 'db'],
+      ['Source Library', '/reports', 'DOCS', 'doc'],
+      ['Latest News Pulse', '/news', 'RSS', 'news'],
+      ['Events & Summits', '/events', '', 'compass'],
+      ['Daily AP Briefing', '/briefing-history', '', 'doc'],
+    ],
+  },
+];
+
+function NavIcon({ kind }: { kind: IconKey }) {
+  const props = {
+    className: 'ap-nav-icon',
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+  switch (kind) {
+    case 'atlas':
+      return <svg {...props}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>;
+    case 'book':
+      return <svg {...props}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>;
+    case 'vote':
+      return <svg {...props}><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>;
+    case 'compass':
+      return <svg {...props}><circle cx="12" cy="12" r="10" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></svg>;
+    case 'district':
+    case 'sat':
+      return <svg {...props}><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>;
+    case 'cube':
+      return <svg {...props}><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><polyline points="3.27 6.96 12 12.01 20.73 6.96" /><line x1="12" y1="22.08" x2="12" y2="12" /></svg>;
+    case 'cloud':
+      return <svg {...props}><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z" /></svg>;
+    case 'water':
+      return <svg {...props}><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg>;
+    case 'compare':
+      return <svg {...props}><polyline points="17 1 21 5 17 9" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><polyline points="7 23 3 19 7 15" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>;
+    case 'chart':
+      return <svg {...props}><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>;
+    case 'rocket':
+      return <svg {...props}><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /></svg>;
+    case 'shield':
+      return <svg {...props}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>;
+    case 'spark':
+    case 'lab':
+      return <svg {...props}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>;
+    case 'search':
+      return <svg {...props}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>;
+    case 'db':
+      return <svg {...props}><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /></svg>;
+    default:
+      return <svg {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>;
+  }
+}
 
 function WorkspaceShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [openedAt, setOpenedAt] = useState<string | null>(null);
   const [watchOpen, setWatchOpen] = useState(false);
+  const [menuFilter, setMenuFilter] = useState('');
+  const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
   const toggle = useRef<HTMLButtonElement>(null);
   const open = openedAt === path;
   const {
@@ -71,12 +162,34 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
     districtLabel,
     watchlist,
     toggleWatchlist,
+    sidebarCollapsed,
+    setSidebarCollapsed,
   } = useDistrictFilter();
+
+  const filteredNav = useMemo(() => {
+    const q = menuFilter.trim().toLowerCase();
+    if (!q) return navigation;
+    return navigation
+      .map((g) => ({
+        ...g,
+        links: g.links.filter(
+          ([label, href, pill]) =>
+            label.toLowerCase().includes(q) ||
+            href.toLowerCase().includes(q) ||
+            pill.toLowerCase().includes(q)
+        ),
+      }))
+      .filter((g) => g.links.length > 0);
+  }, [menuFilter]);
 
   if (path === '/design-preview' || path === '/admin' || path.startsWith('/admin/')) return children;
 
+  function toggleGroup(id: string) {
+    setClosedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
+
   return (
-    <div className="ap-shell">
+    <div className={`ap-shell ${sidebarCollapsed ? 'collapsed' : ''}`}>
       <aside
         className="ap-sidebar"
         onKeyDown={(event) => {
@@ -87,13 +200,22 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
         }}
       >
         <div className="ap-sidebar-top">
-          <Link href="/" className="ap-brand" onClick={() => setOpenedAt(null)}>
-            <APLogo size={40} />
+          <Link href="/" className="ap-brand" onClick={() => setOpenedAt(null)} title="Andhra Pradesh Development Intelligence">
+            <APLogo size={38} />
             <span className="ap-brand-text">
               <strong>{language === 'te' ? 'ఆంధ్రప్రదేశ్' : 'ANDHRA PRADESH'}</strong>
               <small>INTELLIGENCE &amp; ATLAS</small>
             </span>
           </Link>
+          <button
+            type="button"
+            className="ap-rail-collapse-btn"
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar to compact rail'}
+          >
+            {sidebarCollapsed ? '»' : '«'}
+          </button>
           <button
             ref={toggle}
             className="ap-menu-toggle"
@@ -107,31 +229,55 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav id="ap-side-menu" className={open ? 'ap-nav-scroll open' : 'ap-nav-scroll'} aria-label="APDI navigation">
-          <div style={{ margin: '6px 4px 14px' }}>
-            <label
-              style={{
-                display: 'block',
-                fontSize: 10,
-                fontWeight: 800,
-                color: '#7ca5be',
-                letterSpacing: '0.12em',
-                marginBottom: 6,
-              }}
-            >
-              GLOBAL DISTRICT FILTER
-            </label>
+          <div className="ap-nav-search-wrap" style={{ marginTop: 10 }}>
+            <input
+              type="search"
+              aria-label="Filter navigation screens"
+              placeholder="Filter screens (e.g. weather, 3d)..."
+              value={menuFilter}
+              onChange={(e) => setMenuFilter(e.target.value)}
+              className="ap-nav-search"
+            />
+          </div>
+
+          <div className="ap-sidebar-district-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <label
+                htmlFor="sidebar-district-select"
+                style={{ fontSize: 10, fontWeight: 800, color: '#5eead4', letterSpacing: '0.1em' }}
+              >
+                DISTRICT SCOPE
+              </label>
+              {selectedDistrict && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedDistrict('')}
+                  style={{
+                    border: 0,
+                    background: 'transparent',
+                    color: '#94a3b8',
+                    fontSize: 10,
+                    cursor: 'pointer',
+                    fontWeight: 700,
+                  }}
+                >
+                  Reset ✕
+                </button>
+              )}
+            </div>
             <select
+              id="sidebar-district-select"
               aria-label="Global District Filter Sidebar"
               value={selectedDistrict}
               onChange={(e) => setSelectedDistrict(e.target.value)}
               style={{
                 width: '100%',
-                padding: '8px 10px',
-                borderRadius: 10,
-                border: '1px solid rgba(94, 234, 212, 0.3)',
-                background: 'rgba(255,255,255,0.08)',
+                padding: '7px 9px',
+                borderRadius: 8,
+                border: '1px solid rgba(94, 234, 212, 0.28)',
+                background: 'rgba(4, 17, 29, 0.72)',
                 color: '#fff',
-                fontSize: 12.5,
+                fontSize: 12,
               }}
             >
               <option value="" style={{ color: '#0f172a' }}>
@@ -145,31 +291,55 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
             </select>
           </div>
 
-          {navigation.map((group) => (
-            <div className="ap-nav-group" key={group.title}>
-              <p className="ap-nav-group-title">{group.title}</p>
-              {group.links.map(([label, href, pill]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="ap-nav-link"
-                  aria-current={path === href ? 'page' : undefined}
-                  onClick={() => setOpenedAt(null)}
+          {filteredNav.map((group) => {
+            const isClosed = !menuFilter && !sidebarCollapsed && Boolean(closedGroups[group.id]);
+            return (
+              <div className="ap-nav-group" key={group.id}>
+                <button
+                  type="button"
+                  className="ap-nav-accordion-btn"
+                  aria-expanded={!isClosed}
+                  onClick={() => toggleGroup(group.id)}
                 >
-                  <span>{t(label)}</span>
-                  {pill ? <span className="ap-nav-pill">{pill}</span> : null}
-                </Link>
-              ))}
-            </div>
-          ))}
+                  <span>{group.title}</span>
+                  <span>{isClosed ? `+ ${group.links.length}` : '−'}</span>
+                </button>
+                {!isClosed &&
+                  group.links.map(([label, href, pill, icon]) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="ap-nav-link"
+                      aria-current={path === href ? 'page' : undefined}
+                      title={label}
+                      onClick={() => setOpenedAt(null)}
+                    >
+                      <span className="ap-nav-link-main">
+                        <NavIcon kind={icon} />
+                        <span className="ap-nav-label">{t(label)}</span>
+                      </span>
+                      {pill ? <span className="ap-nav-pill">{pill}</span> : null}
+                    </Link>
+                  ))}
+              </div>
+            );
+          })}
         </nav>
 
         <div className="ap-sidebar-footer">
-          <strong>Official APTDC Tourism</strong>
-          <div>Integrated AP circuits, Haritha stays &amp; heritage atlas.</div>
-          <a href="https://tourism.ap.gov.in/home" target="_blank" rel="noopener noreferrer">
-            tourism.ap.gov.in ↗
-          </a>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+            <strong style={{ color: '#fff' }}>Data Provenance</strong>
+            <span style={{ fontSize: 10, color: '#5eead4', fontWeight: 700 }}>LIVE</span>
+          </div>
+          <div>Open-Meteo, Esri Satellite, ECI 2024, APTDC &amp; allowlisted portals.</div>
+          <div style={{ display: 'flex', gap: 12, marginTop: 8, flexWrap: 'wrap' }}>
+            <Link href="/sources" style={{ marginTop: 0 }}>
+              Data Sources →
+            </Link>
+            <a href="https://tourism.ap.gov.in/home" target="_blank" rel="noopener noreferrer" style={{ marginTop: 0 }}>
+              APTDC ↗
+            </a>
+          </div>
         </div>
       </aside>
 
@@ -232,6 +402,9 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
             >
               {theme === 'light' ? '☾ Dark' : theme === 'dark' ? '✦ Holo-FX' : '☀ Light'}
             </button>
+            <Link href="/sources" className="ap-chip-btn" title="Data Sources & Pipeline Provenance">
+              ◉ Sources
+            </Link>
             <Link href="/ai-agents" className="ap-chip-btn primary">
               ✦ AI Agents
             </Link>

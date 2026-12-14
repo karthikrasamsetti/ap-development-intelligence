@@ -109,6 +109,7 @@ const modules = [
   ['Real Satellite Map + GPS Pins', '/ap-map', 'Esri World Imagery + rivers, corridors, electoral & development layers.'],
   ['Compare Districts (28)', '/compare', 'Compare any two AP districts across economy, history, seats & tourism.'],
   ['Live News & AI Digest', '/news', 'Real-time publisher headlines summarized by the AI News Digest.'],
+  ['Data Sources & Pipeline', '/sources', 'Transparent upstream APIs, allowlisted govt portals & UI trust badges.'],
   ['Daily AP Briefing', '/briefing-history', 'Read and revisit published, source-linked daily editions.'],
 ] as const;
 
