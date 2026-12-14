@@ -95,6 +95,7 @@ const HERO_SLIDES = [
 
 const modules = [
   ['AP Encyclopedia & Pioneers', '/encyclopedia', 'Timeline scrubber (230 BCE–2047), Pioneers, Food & GI Trail, 28 districts.'],
+  ['Analytics Hub (7 Charts)', '/analytics', 'Interactive Donut, Bar Rankings, Temp vs AQI Scatter, GSDP & Matrix Charts.'],
   ['Constituencies & Elections', '/constituencies', 'All 175 Assembly & 25 Lok Sabha seats, 2024 winners & coalition share.'],
   ['AP Tourism & Festivals', '/tourism', 'Official tourism.ap.gov.in circuits, Haritha stays, weather & 3-day AI planner.'],
   ['AI Agents Studio & GO Extractor', '/ai-agents', 'Voice/streaming LangGraph squad, GO/PDF extractor & investor advisor.'],

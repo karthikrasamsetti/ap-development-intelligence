@@ -18,6 +18,7 @@ type SearchHit = {
 
 const PAGES: SearchHit[] = [
   { id: 'p-home', kind: 'Page', title: 'AP Portal & Satellite Atlas', subtitle: 'Overview, satellite map, live pulse & dictionary', href: '/' },
+  { id: 'p-analytics', kind: 'Page', title: 'AP Multi-Chart Analytics Hub', subtitle: '7 interactive SVG charts with synced District & Region filters', href: '/analytics' },
   { id: 'p-const', kind: 'Page', title: 'Constituencies & 2024 Elections', subtitle: '175 Assembly + 25 Lok Sabha seats & coalition breakdown', href: '/constituencies' },
   { id: 'p-dist', kind: 'Page', title: '28 Districts Satellite Dossiers', subtitle: 'History, Present, Future & MLA seats per district', href: '/districts' },
   { id: 'p-map', kind: 'Page', title: 'Real Satellite District Map', subtitle: 'Esri World Imagery + electoral & development layers', href: '/ap-map' },

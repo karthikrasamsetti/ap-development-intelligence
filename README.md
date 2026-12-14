@@ -43,6 +43,7 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
 | Page | What it shows |
 | --- | --- |
 | [AP Portal & Atlas](http://127.0.0.1:3000/) | Unified showcase, satellite map, live pulse, and district-filtered modules |
+| [Analytics Hub](http://127.0.0.1:3000/analytics) | 7 interactive SVG charts (Donut, Scatter, Area, Bars, Heatmap) with synced filters |
 | [AP Encyclopedia](http://127.0.0.1:3000/encyclopedia) | Timeline scrubber (`230 BCE–2047`), History, Present, Future & GI tags |
 | [Constituencies](http://127.0.0.1:3000/constituencies) | 175 Assembly & 25 Lok Sabha seats with 2024 mandate breakdown |
 | [AP Tourism (APTDC)](http://127.0.0.1:3000/tourism) | Destinations, circuits, festivals, weather & `tourism.ap.gov.in` links |

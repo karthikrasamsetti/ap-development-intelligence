@@ -43,6 +43,7 @@ const navigation: ReadonlyArray<{
     title: 'Core Atlas & People',
     links: [
       ['AP Portal & Atlas', '/', 'LIVE', 'atlas'],
+      ['Analytics Hub (7 Charts)', '/analytics', 'BI', 'chart'],
       ['AP Encyclopedia', '/encyclopedia', 'DICT', 'book'],
       ['Constituencies & Votes', '/constituencies', '175/25', 'vote'],
       ['AP Tourism (APTDC)', '/tourism', 'APTDC', 'compass'],
