@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { DISTRICT_TELUGU, TELUGU_LABELS } from '../lib/apExtended';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 
@@ -29,6 +29,8 @@ type DistrictContextValue = {
   isWatched: (id: string) => boolean;
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (v: boolean) => void;
+  toastMessage: string | null;
+  showToast: (msg: string) => void;
 };
 
 const STORAGE_DISTRICT = 'apdi:selectedDistrict';
@@ -82,6 +84,8 @@ const DistrictContext = createContext<DistrictContextValue>({
   isWatched: () => false,
   sidebarCollapsed: false,
   setSidebarCollapsed: () => {},
+  toastMessage: null,
+  showToast: () => {},
 });
 
 export function DistrictProvider({ children }: { children: ReactNode }) {
@@ -117,6 +121,17 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
     () => 'false'
   );
   const sidebarCollapsed = rawCollapsed === 'true';
+
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const t = setTimeout(() => setToastMessage(null), 2600);
+    return () => clearTimeout(t);
+  }, [toastMessage]);
 
   const watchlist = useMemo<WatchlistItem[]>(() => {
     try {
@@ -163,6 +178,7 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
     const exists = watchlist.some((w) => w.id === item.id);
     const next = exists ? watchlist.filter((w) => w.id !== item.id) : [item, ...watchlist].slice(0, 24);
     writeStorage(STORAGE_WATCH, JSON.stringify(next));
+    showToast(exists ? `Removed "${item.title}" from Watchlist` : `★ Saved "${item.title}" to Watchlist`);
   }
 
   const isWatched = (id: string) => watchlist.some((w) => w.id === id);
@@ -198,6 +214,8 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
         isWatched,
         sidebarCollapsed,
         setSidebarCollapsed,
+        toastMessage,
+        showToast,
       }}
     >
       {children}

@@ -45,7 +45,7 @@ const COUNCIL_PRESETS = [
 
 function AILabInner() {
   const searchParams = useSearchParams();
-  const { selectedDistrict } = useDistrictFilter();
+  const { selectedDistrict, showToast } = useDistrictFilter();
   const [tab, setTab] = useState<LabTab>('simulator');
 
   // 1. 2047 Simulator State (initialized from URL params when shared)
@@ -287,6 +287,7 @@ function AILabInner() {
                       gsdp2047: sim.gsdp2047,
                     };
                     setSavedScenarios((prev) => [item, ...prev].slice(0, 4));
+                    showToast(`✓ Pinned scenario: ${item.label}`);
                   }}
                 >
                   + Pin Snapshot ({savedScenarios.length}/4)
@@ -302,6 +303,7 @@ function AILabInner() {
                     u.searchParams.set('irr', String(irrigationPct));
                     navigator.clipboard?.writeText(u.toString());
                     setCopiedUrl(true);
+                    showToast('✓ Copied shareable 2047 scenario link');
                     setTimeout(() => setCopiedUrl(false), 1800);
                   }}
                 >

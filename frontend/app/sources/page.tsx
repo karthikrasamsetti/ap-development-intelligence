@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { useDistrictFilter } from '../../components/DistrictContext';
 import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../../lib/apElectoral';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
 import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
@@ -23,6 +24,7 @@ type CatalogApiResponse = {
 };
 
 export default function DataSourcesPage() {
+  const { showToast } = useDistrictFilter();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('All');
   const [tier, setTier] = useState<'All' | SourceTrustTier>('All');
@@ -299,6 +301,7 @@ export default function DataSourcesPage() {
               a.download = 'ap-28-districts.json';
               a.click();
               URL.revokeObjectURL(url);
+              showToast('✓ Downloaded ap-28-districts.json');
             }}
           >
             ⬇ 28 Districts JSON
@@ -317,6 +320,7 @@ export default function DataSourcesPage() {
               a.download = 'ap-electoral-2024.json';
               a.click();
               URL.revokeObjectURL(url);
+              showToast('✓ Downloaded ap-electoral-2024.json');
             }}
           >
             ⬇ 175 MLA + 25 MP JSON
@@ -336,6 +340,7 @@ export default function DataSourcesPage() {
               a.download = 'ap-infrastructure-gps-pins.csv';
               a.click();
               URL.revokeObjectURL(url);
+              showToast('✓ Downloaded ap-infrastructure-gps-pins.csv');
             }}
           >
             ⬇ Airports &amp; Ports CSV

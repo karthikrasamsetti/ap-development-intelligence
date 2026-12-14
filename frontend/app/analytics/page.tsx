@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import AnimatedNumber from '../../components/AnimatedNumber';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import SourceBadge from '../../components/SourceBadge';
@@ -84,7 +85,7 @@ const GSDP_SERIES = [
 ];
 
 export default function AnalyticsDashboardPage() {
-  const { selectedDistrict, setSelectedDistrict, allDistricts } = useDistrictFilter();
+  const { selectedDistrict, setSelectedDistrict, allDistricts, showToast } = useDistrictFilter();
   const [region, setRegion] = useState<RegionFilter>('All');
   const [belt, setBelt] = useState<BeltFilter>('all');
   const [focusTab, setFocusTab] = useState<FocusTab>('all');
@@ -233,6 +234,7 @@ export default function AnalyticsDashboardPage() {
     a.download = `apdi-analytics-${selectedDistrict || region.toLowerCase().replace(/\s+/g, '-')}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    showToast('✓ Exported filtered metrics CSV');
   }
 
   const spokenSummary = `Andhra Pradesh Analytics Hub summary for ${selectedDistrict || `${region} region`}: ${filteredDistricts.length} districts active, covering ${partyBreakdown.total} Assembly constituencies and ${kpiStats.mpCount} Lok Sabha seats. Live average temperature ${kpiStats.avgTemp} degrees Celsius and average AQI ${kpiStats.avgAqi}. Linked reservoir gross capacity totals ${kpiStats.totalTmc} TMC.`;
@@ -363,12 +365,16 @@ export default function AnalyticsDashboardPage() {
       <section className="ap-kpi-strip" style={{ marginBottom: 24 }}>
         <div className="ap-kpi-card highlight">
           <div className="ap-kpi-label">Active District Scope</div>
-          <div className="ap-kpi-value">{filteredDistricts.length} Districts</div>
+          <div className="ap-kpi-value">
+            <AnimatedNumber value={filteredDistricts.length} suffix=" Districts" />
+          </div>
           <div className="ap-kpi-sub">{selectedDistrict ? `Locked to ${selectedDistrict}` : `${region} · Click any chart bar to focus`}</div>
         </div>
         <div className="ap-kpi-card">
           <div className="ap-kpi-label">2024 Mandate Coverage</div>
-          <div className="ap-kpi-value">{partyBreakdown.total} MLAs</div>
+          <div className="ap-kpi-value">
+            <AnimatedNumber value={partyBreakdown.total} suffix=" MLAs" />
+          </div>
           <div className="ap-kpi-sub">Across {kpiStats.mpCount} Lok Sabha Constituencies</div>
         </div>
         <div className="ap-kpi-card">
@@ -378,7 +384,9 @@ export default function AnalyticsDashboardPage() {
         </div>
         <div className="ap-kpi-card">
           <div className="ap-kpi-label">Linked Basin Capacity</div>
-          <div className="ap-kpi-value">{kpiStats.totalTmc} TMC</div>
+          <div className="ap-kpi-value">
+            <AnimatedNumber value={Number(kpiStats.totalTmc) || 0} decimals={1} suffix=" TMC" />
+          </div>
           <div className="ap-kpi-sub">{filteredReservoirs.length} Major Dams / Barrages</div>
         </div>
       </section>

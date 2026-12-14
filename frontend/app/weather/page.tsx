@@ -427,37 +427,47 @@ export default function WeatherRadarPage() {
               </tr>
             </thead>
             <tbody>
-              {visibleRows.map((row) => {
-                const isSelected = row.district === focusDistrict;
-                return (
-                  <tr
-                    key={row.district}
-                    onClick={() => setSelectedDistrict(row.district)}
-                    style={{
-                      cursor: 'pointer',
-                      borderBottom: '1px solid var(--ap-line)',
-                      background: isSelected ? 'rgba(13, 148, 136, 0.12)' : 'transparent',
-                    }}
-                  >
-                    <td style={{ padding: '10px 8px', fontWeight: 700 }}>
-                      {row.district} {row.coastal ? '🌊' : ''}
-                    </td>
-                    <td style={{ padding: '10px 8px', color: 'var(--ap-muted)' }}>{row.zone}</td>
-                    <td style={{ padding: '10px 8px', fontWeight: 700 }}>
-                      {row.temperatureC != null ? `${row.temperatureC}°C` : '—'}
-                    </td>
-                    <td style={{ padding: '10px 8px' }}>{row.humidityPct != null ? `${row.humidityPct}%` : '—'}</td>
-                    <td style={{ padding: '10px 8px' }}>{row.windKmh != null ? `${row.windKmh} km/h` : '—'}</td>
-                    <td style={{ padding: '10px 8px' }}>{row.rainProbPct != null ? `${row.rainProbPct}%` : '—'}</td>
-                    <td style={{ padding: '10px 8px' }}>
-                      {row.usAqi != null ? `${row.usAqi} (${row.aqiLabel})` : '—'}
-                    </td>
-                    <td style={{ padding: '10px 8px' }}>
-                      <span className="ap-chip-pill">{row.advisory.tag}</span>
+              {grid.length === 0 ? (
+                [1, 2, 3, 4, 5].map((n) => (
+                  <tr key={`sk-${n}`}>
+                    <td colSpan={8} style={{ padding: '8px 4px' }}>
+                      <div className="ap-skeleton" style={{ height: 34 }} />
                     </td>
                   </tr>
-                );
-              })}
+                ))
+              ) : (
+                visibleRows.map((row) => {
+                  const isSelected = row.district === focusDistrict;
+                  return (
+                    <tr
+                      key={row.district}
+                      onClick={() => setSelectedDistrict(row.district)}
+                      style={{
+                        cursor: 'pointer',
+                        borderBottom: '1px solid var(--ap-line)',
+                        background: isSelected ? 'rgba(13, 148, 136, 0.12)' : 'transparent',
+                      }}
+                    >
+                      <td style={{ padding: '10px 8px', fontWeight: 700 }}>
+                        {row.district} {row.coastal ? '🌊' : ''}
+                      </td>
+                      <td style={{ padding: '10px 8px', color: 'var(--ap-muted)' }}>{row.zone}</td>
+                      <td style={{ padding: '10px 8px', fontWeight: 700 }}>
+                        {row.temperatureC != null ? `${row.temperatureC}°C` : '—'}
+                      </td>
+                      <td style={{ padding: '10px 8px' }}>{row.humidityPct != null ? `${row.humidityPct}%` : '—'}</td>
+                      <td style={{ padding: '10px 8px' }}>{row.windKmh != null ? `${row.windKmh} km/h` : '—'}</td>
+                      <td style={{ padding: '10px 8px' }}>{row.rainProbPct != null ? `${row.rainProbPct}%` : '—'}</td>
+                      <td style={{ padding: '10px 8px' }}>
+                        {row.usAqi != null ? `${row.usAqi} (${row.aqiLabel})` : '—'}
+                      </td>
+                      <td style={{ padding: '10px 8px' }}>
+                        <span className="ap-chip-pill">{row.advisory.tag}</span>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>

@@ -7,6 +7,7 @@ import APAgentCopilot from './APAgentCopilot';
 import APLogo from './APLogo';
 import CommandPalette from './CommandPalette';
 import { DistrictProvider, useDistrictFilter } from './DistrictContext';
+import LiveTickerRibbon from './LiveTickerRibbon';
 import NotificationBell from './NotificationBell';
 import TopbarWeatherPill from './TopbarWeatherPill';
 import './ap-atlas.css';
@@ -166,6 +167,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
     toggleWatchlist,
     sidebarCollapsed,
     setSidebarCollapsed,
+    toastMessage,
   } = useDistrictFilter();
 
   const filteredNav = useMemo(() => {
@@ -414,6 +416,8 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
+        <LiveTickerRibbon />
+
         {watchOpen && (
           <div
             style={{
@@ -479,6 +483,12 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
       </div>
 
       <APAgentCopilot />
+
+      {toastMessage && (
+        <div className="ap-toast" role="status" aria-live="polite">
+          <span>{toastMessage}</span>
+        </div>
+      )}
     </div>
   );
 }

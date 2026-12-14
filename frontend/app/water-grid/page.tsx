@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import AnimatedNumber from '../../components/AnimatedNumber';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import SourceBadge from '../../components/SourceBadge';
@@ -135,17 +136,23 @@ export default function WaterGridPage() {
       <section className="ap-kpi-strip" style={{ marginBottom: 24 }}>
         <div className="ap-kpi-card highlight">
           <div className="ap-kpi-label">{monsoonBoost === 0 ? 'Reference Baseline Storage' : 'Simulated Scenario Storage'}</div>
-          <div className="ap-kpi-value">{totals.totalLive} TMC</div>
+          <div className="ap-kpi-value">
+            <AnimatedNumber value={Number(totals.totalLive) || 0} decimals={1} suffix=" TMC" />
+          </div>
           <div className="ap-kpi-sub">Out of {totals.totalCap} TMC statutory capacity ({totals.avgFill}%)</div>
         </div>
         <div className="ap-kpi-card">
           <div className="ap-kpi-label">Active Command Ayacut</div>
-          <div className="ap-kpi-value">{totals.totalAyacut}L Acres</div>
+          <div className="ap-kpi-value">
+            <AnimatedNumber value={Number(totals.totalAyacut) || 0} decimals={1} suffix="L Acres" />
+          </div>
           <div className="ap-kpi-sub">Canal + Lift Irrigation coverage</div>
         </div>
         <div className="ap-kpi-card">
           <div className="ap-kpi-label">Hydro Power Potential</div>
-          <div className="ap-kpi-value">{totals.totalHydro.toLocaleString('en-IN')} MW</div>
+          <div className="ap-kpi-value">
+            <AnimatedNumber value={totals.totalHydro} suffix=" MW" />
+          </div>
           <div className="ap-kpi-sub">Srisailam, Nagarjuna Sagar &amp; Polavaram</div>
         </div>
         <div className="ap-kpi-card">
@@ -198,7 +205,14 @@ export default function WaterGridPage() {
       </section>
 
       {/* Reservoir Cards Grid */}
-      <section className="ap-grid-3">
+      {reservoirs.length === 0 ? (
+        <section className="ap-grid-3">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <div key={n} className="ap-skeleton" style={{ height: 220 }} />
+          ))}
+        </section>
+      ) : (
+        <section className="ap-grid-3">
         {visible.map((r) => (
           <article key={r.id} className="ap-card" style={{ padding: 20, display: 'grid', gap: 10, alignContent: 'start' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -263,7 +277,8 @@ export default function WaterGridPage() {
             </div>
           </article>
         ))}
-      </section>
+        </section>
+      )}
     </main>
   );
 }
