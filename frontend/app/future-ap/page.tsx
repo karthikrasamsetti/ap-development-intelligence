@@ -150,7 +150,7 @@ export default function FutureAPPage() {
             <h2>Source-Tracked Future Proposals &amp; MoUs</h2>
           </div>
         </div>
-        <div style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #e2e8f0' }}>
+        <div className="ap-card" style={{ padding: 20 }}>
           <DevelopmentArea area="future" />
         </div>
       </section>

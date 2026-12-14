@@ -135,10 +135,8 @@ export default function ConstituenciesPage() {
 
       {/* Seat Share Bar */}
       <section
+        className="ap-card"
         style={{
-          background: '#fff',
-          border: '1px solid var(--ap-line)',
-          borderRadius: 16,
           padding: 20,
           marginBottom: 24,
         }}
@@ -172,10 +170,8 @@ export default function ConstituenciesPage() {
 
       {/* Controls & Filters */}
       <section
+        className="ap-card"
         style={{
-          background: '#fff',
-          border: '1px solid var(--ap-line)',
-          borderRadius: 16,
           padding: 18,
           marginBottom: 22,
           display: 'grid',
@@ -291,15 +287,15 @@ export default function ConstituenciesPage() {
                 <h3 style={{ margin: '8px 0 4px', fontSize: 18 }}>
                   {c.name}{' '}
                   {c.reservation !== 'GEN' && (
-                    <span style={{ fontSize: 11, fontFamily: 'var(--ap-font-mono)', color: '#0f766e' }}>
+                    <span style={{ fontSize: 11, fontFamily: 'var(--ap-font-mono)', color: 'var(--ap-teal-dark)' }}>
                       ({c.reservation})
                     </span>
                   )}
                 </h3>
-                <p style={{ margin: 0, fontSize: 13, color: '#334155' }}>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)' }}>
                   <strong>2024 MLA:</strong> {c.winner}
                 </p>
-                {c.note && <p style={{ margin: '6px 0 0', fontSize: 11.5, color: '#0f766e', fontWeight: 700 }}>{c.note}</p>}
+                {c.note && <p style={{ margin: '6px 0 0', fontSize: 11.5, color: 'var(--ap-teal-dark)', fontWeight: 700 }}>{c.note}</p>}
                 <div className="ap-card-foot" style={{ marginTop: 12 }}>
                   <span>Alliance: {c.alliance}</span>
                   <button
@@ -308,7 +304,7 @@ export default function ConstituenciesPage() {
                     style={{
                       border: 0,
                       background: 'transparent',
-                      color: '#0f766e',
+                      color: 'var(--ap-teal-dark)',
                       fontWeight: 700,
                       fontSize: 12,
                       cursor: 'pointer',
@@ -346,10 +342,10 @@ export default function ConstituenciesPage() {
                   </span>
                 </div>
                 <h3 style={{ margin: '8px 0 4px', fontSize: 19 }}>{ls.name} Lok Sabha</h3>
-                <p style={{ margin: '0 0 6px', fontSize: 13, color: '#334155' }}>
+                <p style={{ margin: '0 0 6px', fontSize: 13, color: 'var(--ap-ink-soft)' }}>
                   <strong>2024 MP:</strong> {ls.winner}
                 </p>
-                <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>Districts: {ls.districts.join(', ')}</p>
+                <p style={{ margin: 0, fontSize: 12, color: 'var(--ap-muted)' }}>Districts: {ls.districts.join(', ')}</p>
               </article>
             );
           })}

@@ -458,7 +458,7 @@ function DistrictIntelligenceInner() {
                 {r.district || 'District unconfirmed'} · {r.category} · {r.stage}
               </span>
               <h3 style={{ margin: '6px 0' }}>{r.title}</h3>
-              <p style={{ fontSize: 13, color: '#334155', lineHeight: 1.6 }}>{r.summary}</p>
+              <p style={{ fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.6 }}>{r.summary}</p>
               <div className="ap-card-foot">
                 <span>
                   {r.investment_inr_crore != null ? `₹${r.investment_inr_crore} cr` : 'Investment unlisted'}

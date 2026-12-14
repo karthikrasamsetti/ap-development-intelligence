@@ -153,27 +153,29 @@ export default function CommandPalette() {
             onClick={(e) => e.stopPropagation()}
             style={{
               width: 'min(660px, 100%)',
-              background: '#ffffff',
+              background: 'var(--ap-surface)',
+              color: 'var(--ap-ink)',
               borderRadius: 18,
-              boxShadow: '0 28px 64px rgba(3, 13, 22, 0.4)',
-              border: '1px solid #cbd5e1',
+              boxShadow: '0 28px 64px rgba(3, 13, 22, 0.5)',
+              border: '1px solid var(--ap-line-strong)',
               overflow: 'hidden',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', gap: 10 }}>
-              <span style={{ color: '#0d9488', fontWeight: 900 }}>⌕</span>
+            <div style={{ display: 'flex', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--ap-line)', gap: 10 }}>
+              <span style={{ color: 'var(--ap-teal)', fontWeight: 900 }}>⌕</span>
               <input
                 autoFocus
                 aria-label="Search districts, constituencies, future projects, tourism"
                 placeholder="Type a district (Markapuram), MLA/MP seat (Pithapuram), project (Quantum), or temple..."
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                style={{ flex: 1, border: 0, outline: 0, fontSize: 14, color: '#0f172a' }}
+                style={{ flex: 1, border: 0, outline: 0, fontSize: 14, color: 'var(--ap-ink)', background: 'transparent' }}
               />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                style={{ border: '1px solid #cbd5e1', borderRadius: 8, padding: '4px 9px', background: '#f8fafc', fontSize: 11, cursor: 'pointer' }}
+                className="ap-chip-btn"
+                style={{ padding: '4px 9px', fontSize: 11 }}
               >
                 ESC
               </button>
@@ -203,15 +205,15 @@ export default function CommandPalette() {
                       cursor: 'pointer',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = '#f0fdfa';
+                      e.currentTarget.style.background = 'rgba(13, 148, 136, 0.14)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'transparent';
                     }}
                   >
                     <div>
-                      <strong style={{ display: 'block', fontSize: 13.5, color: '#0f172a' }}>{hit.title}</strong>
-                      <small style={{ color: '#64748b', fontSize: 12 }}>{hit.subtitle}</small>
+                      <strong style={{ display: 'block', fontSize: 13.5, color: 'var(--ap-ink)' }}>{hit.title}</strong>
+                      <small style={{ color: 'var(--ap-muted)', fontSize: 12 }}>{hit.subtitle}</small>
                     </div>
                     <span
                       style={{
@@ -219,8 +221,8 @@ export default function CommandPalette() {
                         fontWeight: 800,
                         padding: '3px 8px',
                         borderRadius: 999,
-                        background: '#e2e8f0',
-                        color: '#0f172a',
+                        background: 'rgba(148, 163, 184, 0.18)',
+                        color: 'var(--ap-ink)',
                         whiteSpace: 'nowrap',
                       }}
                     >

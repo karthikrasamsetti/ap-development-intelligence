@@ -196,7 +196,9 @@ export default function APAgentCopilot() {
                   flex: 1,
                   padding: '9px 12px',
                   borderRadius: 10,
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--ap-line-strong)',
+                  background: 'var(--ap-bg)',
+                  color: 'var(--ap-ink)',
                   fontSize: 13,
                 }}
               />
@@ -236,10 +238,10 @@ export default function APAgentCopilot() {
                       textAlign: 'left',
                       padding: '8px 10px',
                       borderRadius: 10,
-                      border: '1px solid #e2e8f0',
-                      background: '#f8fafc',
+                      border: '1px solid var(--ap-line)',
+                      background: 'var(--ap-bg)',
                       fontSize: 12,
-                      color: '#0f172a',
+                      color: 'var(--ap-ink)',
                       cursor: 'pointer',
                     }}
                   >
@@ -259,14 +261,14 @@ export default function APAgentCopilot() {
               <div style={{ display: 'grid', gap: 10 }}>
                 <div
                   style={{
-                    background: '#f0fdfa',
-                    border: '1px solid #99f6e4',
+                    background: 'rgba(20, 184, 166, 0.12)',
+                    border: '1px solid rgba(94, 234, 212, 0.35)',
                     borderRadius: 12,
                     padding: 12,
                     fontSize: 12.5,
                     lineHeight: 1.55,
                     whiteSpace: 'pre-line',
-                    color: '#0f172a',
+                    color: 'var(--ap-ink)',
                   }}
                 >
                   {result.synthesis}

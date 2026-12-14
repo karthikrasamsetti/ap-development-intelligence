@@ -85,7 +85,7 @@ export default function Compare() {
         </div>
       </section>
 
-      <div style={{ overflowX: 'auto', background: '#fff', borderRadius: 18, border: '1px solid var(--ap-line)', boxShadow: 'var(--ap-shadow-sm)' }}>
+      <div className="ap-card" style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 640 }}>
           <thead>
             <tr style={{ background: '#07141f', color: '#fff', textAlign: 'left' }}>
@@ -97,11 +97,11 @@ export default function Compare() {
           <tbody>
             {rows.map(([label, valA, valB]) => (
               <tr key={label} style={{ borderTop: '1px solid var(--ap-line)', verticalAlign: 'top' }}>
-                <th style={{ padding: '14px 18px', textAlign: 'left', fontSize: 12.5, color: '#0f766e', background: '#f8fafc' }}>
+                <th style={{ padding: '14px 18px', textAlign: 'left', fontSize: 12.5, color: 'var(--ap-teal-dark)', background: 'rgba(13, 148, 136, 0.08)' }}>
                   {label}
                 </th>
-                <td style={{ padding: '14px 18px', fontSize: 13, lineHeight: 1.6, color: '#1e293b' }}>{valA}</td>
-                <td style={{ padding: '14px 18px', fontSize: 13, lineHeight: 1.6, color: '#1e293b' }}>{valB}</td>
+                <td style={{ padding: '14px 18px', fontSize: 13, lineHeight: 1.6, color: 'var(--ap-ink-soft)' }}>{valA}</td>
+                <td style={{ padding: '14px 18px', fontSize: 13, lineHeight: 1.6, color: 'var(--ap-ink-soft)' }}>{valB}</td>
               </tr>
             ))}
           </tbody>
