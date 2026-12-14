@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import APBoundaryMap from './APBoundaryMap';
+import AudioBriefButton from './AudioBriefButton';
 import { useDistrictFilter } from './DistrictContext';
 import {
   ActivitySection,
@@ -93,14 +94,17 @@ const HERO_SLIDES = [
 ];
 
 const modules = [
-  ['AP Encyclopedia (H·P·F)', '/encyclopedia', 'Complete History, Present & Future dictionary + 28 districts & GI tags.'],
+  ['AP Encyclopedia & Pioneers', '/encyclopedia', 'Timeline scrubber (230 BCE–2047), Pioneers, Food & GI Trail, 28 districts.'],
   ['Constituencies & Elections', '/constituencies', 'All 175 Assembly & 25 Lok Sabha seats, 2024 winners & coalition share.'],
-  ['AP Tourism (APTDC)', '/tourism', 'Official tourism.ap.gov.in circuits, Haritha stays, beaches, hills & temples.'],
-  ['AI Agents Studio', '/ai-agents', 'Multi-agent LangGraph squad for history, future projects, districts & travel.'],
-  ['Future AP 2047', '/future-ap', 'Swarna Andhra 2047, Google AI Hub, Quantum Valley, Bhogapuram & Ports.'],
-  ['Districts (28) & Satellite', '/districts', 'Satellite terrain dossiers for all 28 districts including Markapuram & Polavaram.'],
-  ['Real Satellite Map', '/ap-map', 'Esri World Imagery + 2024 electoral & development layers with district auto-zoom.'],
-  ['Compare Districts', '/compare', 'Compare any two AP districts across economy, history, seats & tourism.'],
+  ['AP Tourism & Festivals', '/tourism', 'Official tourism.ap.gov.in circuits, Haritha stays, weather & 3-day AI planner.'],
+  ['AI Agents Studio & GO Extractor', '/ai-agents', 'Voice/streaming LangGraph squad, GO/PDF extractor & investor advisor.'],
+  ['Economy, Ports & Universities', '/economy', 'GSDP mix, VCIC/CBIC/HBIC corridors, seaports, airports & IIT/IIM/AIIMS hub.'],
+  ['Government Schemes Wizard', '/schemes', 'Eligibility finder for Farmers, Students, Women, Seniors & MSMEs.'],
+  ['Future AP 2047 & Gantt', '/future-ap', 'Swarna Andhra 2047, Google AI Hub, Quantum Valley & milestone tracker.'],
+  ['Districts (28) & PDF Export', '/districts', 'Satellite dossiers, live weather/AQI & printable PDF/Markdown export.'],
+  ['Real Satellite Map + GPS Pins', '/ap-map', 'Esri World Imagery + rivers, corridors, electoral & development layers.'],
+  ['Compare Districts (28)', '/compare', 'Compare any two AP districts across economy, history, seats & tourism.'],
+  ['Live News & AI Digest', '/news', 'Real-time publisher headlines summarized by the AI News Digest.'],
   ['Daily AP Briefing', '/briefing-history', 'Read and revisit published, source-linked daily editions.'],
 ] as const;
 
@@ -345,6 +349,13 @@ export default function APAtlas() {
   const [feed, setFeed] = useState<'updates' | 'events'>('updates');
   const [showDrafts, setShowDrafts] = useState(false);
   const [heroPrompt, setHeroPrompt] = useState('');
+  const weather = useIntelligence<{
+    district: string;
+    temperatureC: number | null;
+    condition: string;
+    usAqi: number | null;
+    aqiLabel: string;
+  }>(`/api/ap-weather?district=${encodeURIComponent(selectedDistrict || 'Guntur')}`);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -539,10 +550,24 @@ export default function APAtlas() {
             <Link href="/tourism" className="ap-btn ap-btn-teal">
               AP Tourism (APTDC) ↗
             </Link>
-            <Link href="/compare" className="ap-btn">
-              Compare Districts
+            <Link href="/economy" className="ap-btn">
+              Economy &amp; Ports
             </Link>
+            <AudioBriefButton
+              label="Listen Brief"
+              text={
+                selectedDossier
+                  ? `${selectedDossier.name} district briefing. ${selectedDossier.tagline}. ${selectedDossier.present} ${selectedDossier.future}`
+                  : 'Andhra Pradesh Intelligence Portal. Swarna Andhra 2047 targets a 2.4 trillion dollar economy anchored by Visakhapatnam AI Hub, Amaravati Quantum Valley, and Tirupati.'
+              }
+            />
           </div>
+          {weather?.data && weather.data.temperatureC != null && (
+            <div style={{ marginTop: 12, fontSize: 12, color: 'var(--ap-teal-dark)', fontWeight: 700 }}>
+              Live Weather ({weather.data.district}): {weather.data.temperatureC}°C · {weather.data.condition}
+              {weather.data.usAqi != null ? ` · AQI ${weather.data.usAqi} (${weather.data.aqiLabel})` : ''}
+            </div>
+          )}
         </div>
 
         <div className="ap-hero-visual">
