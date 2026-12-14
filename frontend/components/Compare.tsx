@@ -1,10 +1,121 @@
 'use client';
-import {useState} from 'react';
+
 import Link from 'next/link';
-import {entries} from '../lib/showcase';
-export default function Compare(){
- const [first,setFirst]=useState(entries[0].id),[second,setSecond]=useState(entries[1].id);
- const a=entries.find(e=>e.id===first)!,b=entries.find(e=>e.id===second)!;
- const fields:[string,keyof typeof a][]=[['District','district'],['Sector','sector'],['Reported stage','stage'],['Reported proposed amount','amount'],['Potential jobs','jobs'],['Date label','date'],['Evidence status','kind']];
- return <div className="v19-shell"><nav className="v19-top"><Link href="/">APDI</Link><Link href="/investments">Investments</Link><Link href="/events">Events</Link><Link href="/districts">Districts</Link></nav><main className="v19-detail"><p className="v19-eyebrow">DEVELOPMENT EXPLORER</p><h1>Compare announcements</h1><p className="v19-lede">Compare reported proposals side by side. Amounts and projected jobs are not verified outcomes; records may differ in scope and reporting period.</p><div className="v19-pickers"><label>First announcement<select value={first} onChange={e=>setFirst(e.target.value)}>{entries.map(e=><option value={e.id} key={e.id}>{e.title}</option>)}</select></label><label>Second announcement<select value={second} onChange={e=>setSecond(e.target.value)}>{entries.map(e=><option value={e.id} key={e.id}>{e.title}</option>)}</select></label></div><div className="v19-table-wrap"><table className="v19-table"><thead><tr><th>Attribute</th><th>{a.title}</th><th>{b.title}</th></tr></thead><tbody>{fields.map(([label,key])=><tr key={label}><th>{label}</th><td>{String(a[key]??'Not provided')}</td><td>{String(b[key]??'Not provided')}</td></tr>)}<tr><th>Source</th><td>{a.source?<a href={a.source} target="_blank" rel="noopener noreferrer">External reporting ↗</a>:'Mock / none'}</td><td>{b.source?<a href={b.source} target="_blank" rel="noopener noreferrer">External reporting ↗</a>:'Mock / none'}</td></tr><tr><th>Details</th><td><Link href={'/story/'+a.id}>Open details →</Link></td><td><Link href={'/story/'+b.id}>Open details →</Link></td></tr></tbody></table></div><section className="v19-disclosure"><h2>Comparison limitations</h2><p>The CII summit aggregate may include individual proposals shown elsewhere. Do not sum these figures: that could double-count investment commitments. Data is illustrative or externally reported, not approved APDI evidence.</p></section></main></div>;
+import { useMemo, useState } from 'react';
+import { useDistrictFilter } from './DistrictContext';
+import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
+import { DISTRICT_DOSSIERS, FUTURE_AP_PROJECTS } from '../lib/apKnowledge';
+import { TOURISM_DESTINATIONS } from '../lib/apTourism';
+
+export default function Compare() {
+  const { selectedDistrict } = useDistrictFilter();
+  const [first, setFirst] = useState(selectedDistrict || 'Visakhapatnam');
+  const [second, setSecond] = useState('Guntur');
+
+  const a = DISTRICT_DOSSIERS.find((d) => d.name === first) ?? DISTRICT_DOSSIERS[0];
+  const b = DISTRICT_DOSSIERS.find((d) => d.name === second) ?? DISTRICT_DOSSIERS[14];
+
+  const statsFor = (name: string) => {
+    const seats = ASSEMBLY_CONSTITUENCIES.filter((c) => c.district === name);
+    const ls = LOK_SABHA_SEATS.filter((s) => s.districts.includes(name));
+    const future = FUTURE_AP_PROJECTS.filter((p) => p.districts.includes(name));
+    const tourism = TOURISM_DESTINATIONS.filter((t) => t.district === name);
+    const nda = seats.filter((s) => s.alliance === 'NDA').length;
+    const ysrcp = seats.length - nda;
+    return { seats, ls, future, tourism, nda, ysrcp };
+  };
+
+  const sa = useMemo(() => statsFor(a.name), [a.name]);
+  const sb = useMemo(() => statsFor(b.name), [b.name]);
+
+  const rows = [
+    ['Region', a.region, b.region],
+    ['Headquarters', a.hq, b.hq],
+    ['Tagline', a.tagline, b.tagline],
+    ['History & Heritage', a.history, b.history],
+    ['Present Economy', a.present, b.present],
+    ['Future AP Pipeline', a.future, b.future],
+    ['Key Sectors', a.keySectors.join(', '), b.keySectors.join(', ')],
+    ['GI Tags & Signature Icons', a.signatureTags.join(', '), b.signatureTags.join(', ')],
+    ['Top Tourism Spots', a.topTourism.join(', '), b.topTourism.join(', ')],
+    ['Lok Sabha Seats', sa.ls.map((x) => `${x.name} (${x.party})`).join(', ') || 'Mapped regionally', sb.ls.map((x) => `${x.name} (${x.party})`).join(', ') || 'Mapped regionally'],
+    ['2024 Assembly Seats', `${sa.seats.length} Seats (NDA ${sa.nda} · YSRCP ${sa.ysrcp})`, `${sb.seats.length} Seats (NDA ${sb.nda} · YSRCP ${sb.ysrcp})`],
+    ['Future Flagship Programs', sa.future.map((p) => p.title).join(' · ') || 'Statewide corridor linkage', sb.future.map((p) => p.title).join(' · ') || 'Statewide corridor linkage'],
+    ['APTDC Featured Destinations', sa.tourism.map((t) => t.name).join(' · ') || 'Regional circuits', sb.tourism.map((t) => t.name).join(' · ') || 'Regional circuits'],
+  ] as const;
+
+  return (
+    <main className="ap-portal">
+      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
+        <div className="ap-sat-grid-bg" aria-hidden="true" />
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+            28-DISTRICT SIDE-BY-SIDE MATRIX
+          </span>
+          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(1.9rem, 3.8vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
+            Compare Andhra Pradesh Districts
+          </h1>
+          <p style={{ color: '#cbd5e1', maxWidth: '66ch', margin: '0 0 18px', fontSize: 14 }}>
+            Compare any two of AP’s 28 districts across history, present economic engines, Future AP 2047 projects,
+            Lok Sabha &amp; Assembly seats, and APTDC tourism highlights.
+          </p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+            <label style={{ display: 'grid', gap: 6, fontSize: 12, color: '#7dd3fc', fontWeight: 700 }}>
+              District A
+              <select className="ap-select" value={a.name} onChange={(e) => setFirst(e.target.value)}>
+                {DISTRICT_DOSSIERS.map((d) => (
+                  <option key={d.name} value={d.name}>
+                    {d.name} ({d.region})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label style={{ display: 'grid', gap: 6, fontSize: 12, color: '#7dd3fc', fontWeight: 700 }}>
+              District B
+              <select className="ap-select" value={b.name} onChange={(e) => setSecond(e.target.value)}>
+                {DISTRICT_DOSSIERS.map((d) => (
+                  <option key={d.name} value={d.name}>
+                    {d.name} ({d.region})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div className="ap-card" style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 640 }}>
+          <thead>
+            <tr style={{ background: '#07141f', color: '#fff', textAlign: 'left' }}>
+              <th style={{ padding: '14px 18px', width: '22%', fontSize: 12, letterSpacing: '0.08em' }}>DIMENSION</th>
+              <th style={{ padding: '14px 18px', width: '39%', fontSize: 16, fontFamily: 'var(--ap-font-display)' }}>{a.name}</th>
+              <th style={{ padding: '14px 18px', width: '39%', fontSize: 16, fontFamily: 'var(--ap-font-display)' }}>{b.name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, valA, valB]) => (
+              <tr key={label} style={{ borderTop: '1px solid var(--ap-line)', verticalAlign: 'top' }}>
+                <th style={{ padding: '14px 18px', textAlign: 'left', fontSize: 12.5, color: 'var(--ap-teal-dark)', background: 'rgba(13, 148, 136, 0.08)' }}>
+                  {label}
+                </th>
+                <td style={{ padding: '14px 18px', fontSize: 13, lineHeight: 1.6, color: 'var(--ap-ink-soft)' }}>{valA}</td>
+                <td style={{ padding: '14px 18px', fontSize: 13, lineHeight: 1.6, color: 'var(--ap-ink-soft)' }}>{valB}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div style={{ marginTop: 18, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <Link href={`/ai-agents?q=${encodeURIComponent(`Compare ${a.name} and ${b.name} districts in Andhra Pradesh`)}`} className="ap-btn ap-btn-teal">
+          ✦ Ask AI to Compare {a.name} vs {b.name}
+        </Link>
+        <Link href="/ap-map" className="ap-btn">
+          View on Real Satellite Map ↗
+        </Link>
+      </div>
+    </main>
+  );
 }

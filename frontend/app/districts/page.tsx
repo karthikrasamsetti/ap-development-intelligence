@@ -1,2 +1,5 @@
-import APDaily from "../../components/APDaily";
-export default function Page(){return <APDaily section="districts"/>}
+import DistrictIntelligence from "../../components/DistrictIntelligence";
+
+export default function DistrictsPage() {
+  return <DistrictIntelligence />;
+}

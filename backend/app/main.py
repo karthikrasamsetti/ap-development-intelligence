@@ -13,7 +13,7 @@ from .db import get_db
 from .models import Development as DevelopmentRow
 
 app = FastAPI(title='AP Development Intelligence API', version='0.2.0')
-app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:3000'], allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
+app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:3000', 'http://127.0.0.1:3000'], allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
 
 class Source(BaseModel):
     title: str
@@ -134,3 +134,18 @@ app.include_router(apdi_overview_router)
 
 from .live_intelligence_api import router as live_intelligence_router
 app.include_router(live_intelligence_router)
+
+from .tourism_api import router as tourism_router
+app.include_router(tourism_router)
+
+from .ap_agents_api import router as ap_agents_router
+app.include_router(ap_agents_router)
+
+from .weather_api import router as weather_router
+app.include_router(weather_router)
+
+from .sources_catalog_api import router as sources_catalog_router
+app.include_router(sources_catalog_router)
+
+from .water_api import router as water_router
+app.include_router(water_router)

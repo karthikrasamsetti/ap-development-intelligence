@@ -1,9 +1,20 @@
-# Andhra Pradesh Development Intelligence
+# Andhra Pradesh Development Intelligence (APDI)
 
-APDI tracks public development projects, investments, infrastructure, and
-government programmes across Andhra Pradesh. The dashboard shows district
-coverage and source evidence. The daily briefing publishes qualifying verified
-updates, and the review queue keeps leads that need an editor.
+APDI is a unified **Andhra Pradesh Encyclopedia, Satellite GIS Atlas, Electoral & Constituency Tracker, APTDC Tourism Guide, and Multi-Agent AI Platform**. It combines curated knowledge across **History, Present, and Swarna Andhra @ 2047** with live publisher feeds, official **APTDC Tourism (`https://tourism.ap.gov.in/home`)** circuits, and evidence-gated development records across all **28 districts**.
+
+## Key Features
+
+- **Unified Flagship Portal (`/`)**: Collapsible icon-rail sidebar, custom APDI SVG emblem, live telemetry ticker & alert bell, hero showcase carousel, strict global district filter, **Light / Obsidian Dark / ✦ Holo-FX** themes, English / Telugu (`తెలుగు`) toggle, `⌘K` Command Palette, and voice-enabled Multi-Agent AI Copilot.
+- **Analytics Hub (`/analytics`) & 3D Skyline (`/horizon-3d`)**: 7 synchronized SVG visualizations (2024 Mandate Donut, 28-District Leaderboard Bars, Live Temp vs AQI Scatter, GSDP 2047 Sector Curves, Reservoir Storage Bars, Capability Heatmap) plus an interactive rotatable 3D isometric district column view and CSV export.
+- **Weather Radar (`/weather`) & Reservoirs Grid (`/water-grid`)**: Live 28-district Open-Meteo temperature, US AQI, coastal wind advisories, 24h trend sparklines, plus APWRIMS/CWC/PPA statutory dam capacities paired with live Open-Meteo catchment rainfall.
+- **AI Agents Studio (`/ai-agents`) & AI Impact Lab (`/ai-lab`)**: LangGraph multi-agent orchestration (Router, Historian, Future Analyst, Tourism Concierge, Electoral Analyst, 4-Agent Policy Council) with voice input (`en-IN` / `te-IN`), Swarna Andhra 2047 shareable simulator, Sector Readiness Radar, and AP Quiz.
+- **Data Sources & Provenance (`/sources`)**: Full audit of allowlisted govt portals (`source_registry.py`), live APIs, pipeline architecture flow, trust badges (`SourceBadge`), and one-click CSV/JSON/GeoJSON Open Data downloads.
+- **Real Satellite District Map (`/ap-map` & `/districts`)**: Web Mercator **Esri World Imagery** satellite tiles aligned to all **28 district polygons** (including Markapuram and Polavaram) with auto-zoom, layer overlays (Satellite, 2024 Electoral Mandate, Proposed Investment, Infrastructure, Schemes, Jobs), and clickable GPS pins for Airports, Seaports, Future Mega Hubs, and Tourism landmarks.
+- **AP Encyclopedia (`/encyclopedia`)**: Interactive historical timeline scrubber (`230 BCE → 2047`), Satavahana-to-modern history, present economic pillars, Swarna Andhra 2047 roadmap, Cultural & GI Tag dictionary, and all 28 district dossiers with PDF/Markdown export and live Open-Meteo district weather.
+- **Constituencies & Electoral Intelligence (`/constituencies`)**: All **25 Lok Sabha** and **175 Assembly** constituencies mapped across districts with reservation categories (`GEN` / `SC` / `ST`) and 2024 election outcomes.
+- **AP Tourism & Festival Explorer (`/tourism`)**: Integrated with **APTDC (`https://tourism.ap.gov.in/home`)** destinations, Haritha stays, signature circuits, Wikimedia Commons photography, annual festival calendar, and a 3-day AI Trip Concierge.
+- **Economy, Future AP & Citizen Schemes (`/economy`, `/future-ap`, `/schemes`, `/compare`)**: GSDP sectoral composition, VCIC/CBIC/HBIC industrial corridors, 7 airports & 7 seaports, 48.8 GW clean-energy targets, Polavaram/Veligonda irrigation grids, citizen schemes eligibility wizard, and side-by-side 28-district comparison.
+- **Multi-Agent AI Studio (`/ai-agents` & `/ask-ap`)**: LangGraph multi-agent orchestration (Router, Historian, Future Analyst, Tourism Concierge, Electoral Analyst, Verification Sentinel) with voice input (`en-IN` / `te-IN`) and streaming synthesis.
 
 ## Run locally
 
@@ -16,14 +27,14 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
    openssl rand -hex 32
    ```
 
-   Set `APDI_ADMIN_TOKEN` in `.env` to the generated value. Set
-   `OPENAI_API_KEY` if you want extraction and automated source research.
+   Set `APDI_ADMIN_TOKEN` in `.env` to the generated value. Set `OPENAI_API_KEY` if you want LLM extraction, automated second-source research, and OpenAI-backed multi-agent synthesis. (Without `OPENAI_API_KEY` or Docker running, the frontend encyclopedia, satellite map, tourism portal, electoral tracker, and grounded multi-agent fallback remain functional.)
 
 2. Start PostgreSQL and FastAPI, then apply migrations.
 
    ```sh
    docker compose up -d --build api
    docker compose exec -T api alembic upgrade head
+   docker compose exec -T api python -c "from app.db import engine, Base; from app import models; Base.metadata.create_all(bind=engine)"
    ```
 
 3. Start Next.js from the frontend directory.
@@ -36,10 +47,24 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
 
 | Page | What it shows |
 | --- | --- |
-| [Dashboard](http://127.0.0.1:3000/) | Verified developments, district map, and pipeline activity |
-| [Daily briefing](http://127.0.0.1:3000/briefing-history) | Published editions and source links |
-| [Review queue](http://127.0.0.1:3000/admin/review-workflow) | Drafts, search leads, and linked evidence. Requires the admin token. |
-| [API docs](http://127.0.0.1:8000/docs) | Interactive FastAPI reference |
+| [AP Portal & Atlas](http://127.0.0.1:3000/) | Unified showcase, satellite map, live pulse, and district-filtered modules |
+| [Analytics Hub](http://127.0.0.1:3000/analytics) | 7 interactive SVG charts (Donut, Scatter, Area, Bars, Heatmap) with synced filters |
+| [AP Encyclopedia](http://127.0.0.1:3000/encyclopedia) | Timeline scrubber (`230 BCE–2047`), History, Present, Future & GI tags |
+| [Constituencies](http://127.0.0.1:3000/constituencies) | 175 Assembly & 25 Lok Sabha seats with 2024 mandate breakdown |
+| [AP Tourism (APTDC)](http://127.0.0.1:3000/tourism) | Destinations, circuits, festivals, weather & `tourism.ap.gov.in` links |
+| [Economy & Corridors](http://127.0.0.1:3000/economy) | GSDP mix, ports, airports, industrial corridors & irrigation grid |
+| [Districts (28)](http://127.0.0.1:3000/districts) | All 28 district dossiers, live weather, and printable/Markdown export |
+| [Satellite Map](http://127.0.0.1:3000/ap-map) | Esri World Imagery satellite GIS with GPS pins & electoral/dev layers |
+| [Compare Districts](http://127.0.0.1:3000/compare) | Side-by-side comparison across any two AP districts |
+| [AI Agents Studio](http://127.0.0.1:3000/ai-agents) | Voice & streaming multi-agent workbench |
+| [AI Impact Lab & Quiz](http://127.0.0.1:3000/ai-lab) | Swarna Andhra 2047 GSDP What-If Simulator, 4-Agent AI Council Debate, Sector Radar & AP Quiz |
+| [Weather & Climate Radar](http://127.0.0.1:3000/weather) | Live 28-district temperature, AQI, coastal wind advisories & 5-day forecast |
+| [3D Horizon Skyline](http://127.0.0.1:3000/horizon-3d) | Interactive 3D isometric extruded map across all 28 AP districts |
+| [Reservoirs & Water Grid](http://127.0.0.1:3000/water-grid) | Polavaram, Dowleswaram, Prakasam Barrage, Srisailam & Veligonda command simulator |
+| [Data Sources & Flow](http://127.0.0.1:3000/sources) | Upstream APIs, allowlisted govt portals, trust badges & pipeline architecture |
+| [Daily Briefing](http://127.0.0.1:3000/briefing-history) | Published editions and source links |
+| [Review Queue](http://127.0.0.1:3000/admin/review-workflow) | Drafts, search leads, and linked evidence (requires `APDI_ADMIN_TOKEN`) |
+| [API Docs](http://127.0.0.1:8000/docs) | Interactive FastAPI reference |
 
 ## Enable the 8 AM worker
 
@@ -50,13 +75,8 @@ docker compose --profile daily up -d --build pipeline
 docker compose --profile daily logs -f pipeline
 ```
 
-The worker runs at **08:00 India Standard Time** while Docker is running.
-Learn how it checks sources, how retries work, and how to review a draft in
-[Operations](docs/OPERATIONS.md).
+The worker runs at **08:00 India Standard Time** while Docker is running. Learn how it checks sources, how retries work, and how to review a draft in [Operations](docs/OPERATIONS.md).
 
 ## Develop and release
 
-Work and push on `develop`. Merge tested changes into `main` for release.
-The [Git workflow](docs/WORKFLOW.md) has the commands and checks. See the
-[Data model](docs/DATA_MODEL.md) for where source evidence and editorial
-decisions are stored.
+Work and push on `develop`. Merge tested changes into `main` for release. The [Git workflow](docs/WORKFLOW.md) has the commands and checks. See the [Data model](docs/DATA_MODEL.md) for where source evidence, curated datasets, and editorial decisions are stored.

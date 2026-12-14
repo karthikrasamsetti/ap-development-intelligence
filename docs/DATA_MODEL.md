@@ -1,5 +1,7 @@
 # APDI data model
 
+## Database tables (verified evidence & pipeline)
+
 | Data | Purpose |
 | --- | --- |
 | `ingestion_snapshots` | Source URL, publisher, collection time, content hash, and saved source text |
@@ -9,13 +11,25 @@
 | `review_audit_events` | Source search leads, editorial decisions, and publication history |
 | `developments` | Verified development records used by the dashboard and briefings |
 | `daily_briefings` | Saved dated editions with their publication status and source links |
+| `weather_snapshots` | Recorded Open-Meteo weather, wind & AQI snapshots per district (`backend/app/weather_api.py`) |
 | `apdi_pipeline_executions` and `apdi_agent_runs` | Scheduled or manual execution history and per-snapshot extraction results |
 
-An article's publication date, the collection time, the project's milestone
-date, and the briefing date are separate. Record the scope of each figure.
-proposed investment is different from reviewed expenditure, and expected jobs
-are different from jobs already created. Missing figures remain unset.
+An article's publication date, the collection time, the project's milestone date, and the briefing date are separate. Proposed investment is different from reviewed expenditure, and expected jobs are different from jobs already created. Missing figures remain unset.
 
-A draft may be published after independent evidence supports its specific
-identity, location, and milestone. The edition stores the verified wording and
-source links at publication time.
+A draft may be published after independent evidence supports its specific identity, location, and milestone. The edition stores the verified wording and source links at publication time.
+
+## Curated knowledge, GIS & tourism datasets
+
+| File / Endpoint | Purpose |
+| --- | --- |
+| `frontend/public/data/ap-districts-28.geojson` | 28-district boundary polygons including Markapuram and Polavaram (derived from `ap-districts.geojson`) |
+| `frontend/lib/apKnowledge.ts` | History, Present, Future AP (2025–2047), Cultural/GI entries, and all 28 district dossiers |
+| `frontend/lib/apElectoral.ts` | 25 Lok Sabha and 175 Assembly constituencies with 2024 election results and reservation categories |
+| `frontend/lib/apTourism.ts` & `backend/app/tourism_api.py` | Curated APTDC destinations, Haritha stays, and circuits linked to `https://tourism.ap.gov.in/home` |
+| `frontend/lib/apExtended.ts` | Citizen welfare/MSME schemes, GSDP mix, industrial corridors, irrigation grids, festivals, and Telugu labels |
+| `frontend/lib/apGeoPins.ts` | District HQ coordinates and GPS pins for airports, seaports, mega hubs, and tourism landmarks |
+| `frontend/lib/apQuiz.ts` & `frontend/lib/apDataSources.ts` | Interactive AP quiz dataset and typed provenance catalog (`apDataSources.ts`) |
+| `backend/app/ap_agents_api.py` & `frontend/app/api/ai-agents/route.ts` | LangGraph multi-agent orchestration (`/run` + 4-agent `/council` debate) separating verified DB records, curated knowledge, APTDC data, and live RSS |
+| `backend/app/weather_api.py` & `frontend/app/api/ap-weather/route.ts` | Live 28-district forecast, US AQI, coastal wind advisories, 10-min TTL cache, and 24h snapshot history |
+| `backend/app/water_api.py` & `frontend/app/api/water-grid/route.ts` | Statutory CWC/APWRIMS/PPA dam specs paired with live Open-Meteo catchment rainfall |
+| `backend/app/sources_catalog_api.py` & `frontend/app/api/data-sources/route.ts` | Combined view of allowlisted sources (`source_registry.py`), candidate opt-in portals (`source_registry_v36.py`), and external live APIs |

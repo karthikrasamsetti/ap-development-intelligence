@@ -1,47 +1,221 @@
 'use client';
-import Link from 'next/link';
-import {useEffect,useMemo,useState} from 'react';
-import './ap-daily.css';
-import APVerifiedPulse from './APVerifiedPulse';
-import APNewsCarousel from './APNewsCarousel';
-import LiveIntelligenceDesk, { DevelopmentIndicators, DevelopmentRecords } from './LiveIntelligenceDesk';
-type Story={id:string;title:string;summary:string;url:string;source:string;published:string|null;category:string;kind:'news'|'archive';image:string|null;imageCredit:string|null};
-type Feed={news:Story[];archive:Story[];live:boolean;message:string;generatedAt:string};
-const isEventCoverage = (story: Story) => story.category === 'summits' ||
-  /\b(?:summit|conference|expo|conclave|convention|forum)\b/i.test(story.title);
-const config:Record<string,{eyebrow:string;title:string;desc:string;icon:string}>={home:{eyebrow:'THE ANDHRA PRADESH INTELLIGENCE DESK',title:'Andhra Pradesh Development Intelligence',desc:'Track investments, infrastructure, government schemes and project progress across Andhra Pradesh.',icon:'✦'},news:{eyebrow:'THE DAILY EDITION',title:'The latest from Andhra Pradesh.',desc:'Recent headlines from news publishers, with original links and publication dates.',icon:'◉'},investments:{eyebrow:'CAPITAL & INDUSTRY',title:'Where investment meets ambition.',desc:'Track reported investments, industry announcements, MoUs and jobs claims. Announced does not mean realized.',icon:'↗'},projects:{eyebrow:'BUILDING THE FUTURE',title:'Projects transforming AP.',desc:'Infrastructure, ports, airports, capital development, industrial corridors and project progress.',icon:'▥'},summits:{eyebrow:'EVENTS & PARTNERSHIPS',title:'The conversations shaping growth.',desc:'Summits, partnerships, industry events and announcements, connected to their original reporting.',icon:'✳'},schemes:{eyebrow:'PUBLIC PROGRAMMES',title:'Schemes that matter.',desc:'Government programme news and source-linked scheme directories. Check official eligibility before applying.',icon:'◎'},districts:{eyebrow:'26 DISTRICTS · ONE STATE',title:'Development, district by district.',desc:'Explore Andhra Pradesh by district and follow related news and source documents.',icon:'⌖'},reports:{eyebrow:'THE SOURCE LIBRARY',title:'Documents behind the headlines.',desc:'Browse collected documents and discovered links separately from current news.',icon:'▤'},briefing:{eyebrow:'THE MORNING READ',title:'Your AP daily briefing.',desc:'A concise reading list of the most recent available headlines, with source links.',icon:'☀'}};
-const districts=['Srikakulam','Vizianagaram','Visakhapatnam','Anakapalli','Alluri Sitharama Raju','Parvathipuram Manyam','Kakinada','East Godavari','Dr. B.R. Ambedkar Konaseema','West Godavari','Eluru','Krishna','NTR','Guntur','Bapatla','Palnadu','Prakasam','Sri Potti Sriramulu Nellore','Tirupati','Chittoor','Annamayya','YSR Kadapa','Nandyal','Kurnool','Anantapur','Sri Sathya Sai'];
-function date(s:string|null){if(!s)return 'Date not supplied';const d=new Date(s);return Number.isNaN(+d)?'Date not supplied':d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
-function safe(s:string){try{return new URL(s).protocol==='https:'}catch{return false}}
-function art(cat:string){return ({general:'◈',investments:'↗',projects:'▥',summits:'✳',schemes:'◎',districts:'⌖'} as Record<string,string>)[cat]||'◈'}
-function StoryCard({story,large=false,photo}:{story:Story;large?:boolean;photo?:{url:string;page:string;license:string;artist:string}|null}){return <article className={'ad-story '+(large?'ad-story-large':'')}><div className={'ad-art ad-art-'+story.category}>{photo&&<img className="ad-photo" src={photo.url} alt={`Illustrative ${story.category} photograph, not the reported event`} loading="lazy"/>}<span>{art(story.category)}</span><small>{photo?"ILLUSTRATIVE PHOTO · WIKIMEDIA COMMONS":story.category.toUpperCase()} · {story.kind==='news'?'PUBLISHER HEADLINE':'SOURCE ARCHIVE'}</small></div><div className="ad-story-body">{photo&&<a className="ad-photo-credit" href={photo.page} target="_blank" rel="noopener noreferrer">Photo: {photo.artist} · {photo.license} ↗</a>}<div className="ad-meta"><span>{story.source}</span><span>{date(story.published)}</span></div><h3>{story.title}</h3><p>{story.summary||'Open the original publication for the full story and details.'}</p><div className="ad-story-foot"><span className={'ad-label '+(story.kind==='news'?'ad-label-news':'')}>{story.kind==='news'?'Reported · not independently verified':'Archived / discovered'}</span>{safe(story.url)&&<a href={story.url} target="_blank" rel="noopener noreferrer">Original source ↗</a>}</div></div></article>}
-export default function APDaily({section='home'}:{section?:string}){const cfg=config[section]||config.home;const [photos,setPhotos]=useState<Record<string,{url:string;page:string;license:string;artist:string}|null>>({});const [feed,setFeed]=useState<Feed|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[search,setSearch]=useState(''),[district,setDistrict]=useState('');useEffect(()=>{let ok=true;fetch('/api/ap-pulse').then(async r=>{if(!r.ok)throw Error('News endpoint returned '+r.status);return await r.json() as Feed}).then(x=>{if(ok)setFeed(x)}).catch(e=>{if(ok)setError(String(e))}).finally(()=>{if(ok)setLoading(false)});return()=>{ok=false}},[]);
- useEffect(()=>{fetch('/api/ap-photos').then(r=>r.json()).then(j=>setPhotos(j.images||{})).catch(()=>{})},[]);const sectionNews=useMemo(()=>{const all=feed?.news||[];const filtered=section==='home'||section==='news'||section==='briefing'||section==='districts'?all:all.filter(x=>(section==='summits'&&isEventCoverage(x))||x.category===section||(section==='projects'&&/infrastructure|project|port|airport|amaravati|rail/i.test(x.title)));return filtered.filter(x=>(x.title+' '+x.summary+' '+x.source).toLowerCase().includes(search.toLowerCase())&&(section!=='districts'||!district||(x.title+' '+x.summary).toLowerCase().includes(district.toLowerCase())))},[feed,section,search,district]);const archive=useMemo(()=>(feed?.archive||[]).filter(x=>section==='reports'||section==='home'||section==='news'||section==='briefing'||section==='districts'||x.category===section).filter(x=>(x.title+' '+x.summary).toLowerCase().includes(search.toLowerCase())),[feed,section,search]);const latest = (feed?.news || []).slice(0, 8);
- const events = (feed?.news || []).filter(isEventCoverage).slice(0, 8);
- return <>
- <main className="ad-container"><div className="ad-ticker"><span className="ad-ticker-live">● AP PULSE</span><span>{feed?.live?'Recent publisher headlines available':'Live headlines pending connection'}</span><span className="ad-ticker-right">{new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · Independent news intelligence</span></div>
- <section className="ad-hero"><div className="ad-hero-copy"><div className="ad-kicker">{cfg.eyebrow}</div><h1>{cfg.title}</h1><p>{cfg.desc}</p><div className="ad-hero-buttons"><Link className="ad-btn" href="/news">Explore latest stories <span>↗</span></Link><Link className="ad-btn ad-btn-ghost" href="/ask-ap">Ask AP intelligence <span>✦</span></Link></div><div className="ad-disclaimer">Original sources linked · Reporting ≠ verification · No invented statistics</div></div><div className="ad-hero-visual"><div className="ad-sun"/><div className="ad-landscape"><span className="ad-building one"/><span className="ad-building two"/><span className="ad-building three"/><span className="ad-building four"/><span className="ad-building five"/></div><div className="ad-hero-number">26 <span>DISTRICTS</span></div><div className="ad-hero-caption">ANDHRA PRADESH<br/>THE NEXT CHAPTER</div></div></section>
- {section==='home' ? <DevelopmentIndicators/> : <div className="ad-stats"><div><small>RECENT HEADLINES</small><strong>{loading?'…':feed?.news.length||0}</strong><span>From publisher RSS feeds</span></div><div><small>SOURCE LIBRARY</small><strong>{loading?'…':feed?.archive.length||0}</strong><span>Collected pages & discovered links</span></div><div><small>COVERAGE</small><strong>26</strong><span>Andhra Pradesh districts</span></div><div><small>INTELLIGENCE</small><strong>AI + SOURCES</strong><span>Search and explain with citations</span></div></div>}
- {section==='home'&&<div className="ad-carousel-grid">
-   <APNewsCarousel title="Latest updates" stories={latest} loading={loading} href="/news"/>
-   <APNewsCarousel title="Events & summits" stories={events} loading={loading} href="/events"/>
- </div>}
- {section==='home'&&<APVerifiedPulse/>}
- {error&&<div className="ad-notice">Could not load news: {error}. Check <code>/api/ap-pulse</code>.</div>}{!error&&feed&&!feed.live&&<div className="ad-notice">{feed.message} Live news requires outbound access to Google News RSS from the Next.js server.</div>}
- {section==='districts'&&<section className="ad-section"><div className="ad-section-heading"><div><small>EXPLORE THE STATE</small><h2>Choose a district</h2></div><Link href="/ap-map">Geographic map →</Link></div><div className="ad-districts">{districts.map(d=><button key={d} className={district===d?'selected':''} onClick={()=>setDistrict(d===district?'':d)}>{d}</button>)}</div><p className="ad-small">District filtering uses mentions in news headlines and summaries. It is not a complete geographic classification.</p></section>}
- {section==='districts'&&district&&<LiveIntelligenceDesk district={district}/>}
- {section==='home'&&<div className="ad-shortcuts">{[['↗','Investments','/investments'],['▥','Major projects','/projects'],['✳','Summits','/events'],['◎','Govt schemes','/schemes'],['⌖','Districts','/districts'],['✦','Ask AP AI','/ask-ap']].map(([ic,n,l])=><Link key={l} href={l}><b>{ic}</b><span>{n}</span><span>↗</span></Link>)}</div>}
 
- <section className="ad-section" id="stories"><div className="ad-section-heading"><div><small>{section==='reports'?'ORIGINAL DOCUMENTS':section==='briefing'?'YOUR READING LIST':'THE LATEST DEVELOPMENTS'}</small><h2>{section==='reports'?'Source documents & resources':section==='briefing'?'Today’s reading list':section==='home'?'Across Andhra Pradesh':cfg.title}</h2><p>{section==='reports'?'These are source documents, not current news headlines.':'Publisher headlines, with source attribution and publication dates.'}</p></div>{section==='home'&&<Link href="/news">View all news ↗</Link>}</div><div className="ad-toolbar"><input aria-label="Search stories" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search AP news, investments, projects…"/><span>{section==='reports'?archive.length:sectionNews.length} results</span></div>
- {loading?<div className="ad-loading">Loading Andhra Pradesh intelligence…</div>:section!=='reports'&&sectionNews.length>0?<div className="ad-grid">{sectionNews.slice(0,section==='home'?9:48).map((s,i)=><StoryCard key={s.id} story={s} photo={photos[s.category]} large={section==='home'&&i===0}/>)}</div>:section!=='reports'&&<div className="ad-empty"><h3>No matching recent headlines yet.</h3><p>Try another category or browse the source library. We won&apos;t substitute old PDF documents for today&apos;s news.</p><Link href="/news">Browse all news →</Link></div>}
- </section>
- {section==='home'&&<section className="ad-section">
-   <div className="ad-section-heading"><h2>Recent government scheme coverage</h2><Link href="/schemes">Explore schemes ↗</Link></div>
-   {(feed?.news || []).some(story => story.category === 'schemes')
-     ? <div className="ad-grid">{(feed?.news || []).filter(story => story.category === 'schemes').slice(0, 3).map(story => <StoryCard key={story.id} story={story} photo={photos.schemes}/>)}</div>
-     : <p>{loading ? 'Loading scheme coverage…' : 'No recent scheme coverage is available.'}</p>}
- </section>}
- {(section==='investments'||section==='projects'||section==='schemes')&&<DevelopmentRecords area={section}/>}
- {section==='home'&&<LiveIntelligenceDesk/>}
- {(section==='reports'||section==='home'||(sectionNews.length===0&&section!=='districts'))&&archive.length>0&&<section className="ad-section"><div className="ad-section-heading"><div><small>RESEARCH & EVIDENCE</small><h2>Official documents and source leads</h2><p>Archived pages and discovered links are not automatically recent news.</p></div><Link href="/reports">Source library ↗</Link></div><div className="ad-grid">{archive.slice(0,section==='reports'?45:6).map(s=><StoryCard key={s.id} story={s} photo={photos[s.category]}/>)}</div></section>}
- <section className="ad-end"><div><small>✦ YOUR AP INTELLIGENCE COMPANION</small><h2>Curious about the future of Andhra Pradesh?</h2><p>Explore investments, projects and source-backed news. Ask AP can search the available material and link you to original evidence.</p></div><Link href="/ask-ap">Open Ask AP <span>↗</span></Link></section></main><footer className="ad-footer"><strong>AP<span>·</span>DI</strong><p>Independent personal research and news intelligence project. Not affiliated with the Government of Andhra Pradesh. Publisher claims are not independently verified by APDI.</p><Link href="/reports">Sources & documents ↗</Link></footer></>}
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { useDistrictFilter } from './DistrictContext';
+import { useIntelligence } from './LiveIntelligenceDesk';
+import { AP_ELECTORAL_SUMMARY, ASSEMBLY_CONSTITUENCIES } from '../lib/apElectoral';
+import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
+import { safeExternal } from '../lib/liveFeed';
+
+type Section = 'investments' | 'projects' | 'schemes' | 'news' | 'summits' | 'reports' | 'briefing' | 'districts';
+
+type NewsStory = {
+  id: string;
+  title: string;
+  summary: string;
+  url: string;
+  source: string;
+  published: string | null;
+  category: string;
+  kind: 'news' | 'archive';
+};
+
+const SECTION_META: Record<
+  Section,
+  { eyebrow: string; title: string; lead: string; filter: (s: NewsStory) => boolean }
+> = {
+  investments: {
+    eyebrow: 'CAPITAL COMMITMENTS & MOUS',
+    title: 'Investments & Industrial Corridors',
+    lead: 'Track source-linked MoUs, CII Partnership Summit commitments, and industrial parks across Andhra Pradesh.',
+    filter: (s) => s.category === 'investments',
+  },
+  projects: {
+    eyebrow: 'ROADS · PORTS · AIRPORTS · RAIL · IRRIGATION',
+    title: 'Infrastructure & Mega Projects',
+    lead: 'Monitor Amaravati Capital works, Bhogapuram International Airport, Polavaram, greenfield ports, and highways.',
+    filter: (s) => s.category === 'projects',
+  },
+  schemes: {
+    eyebrow: 'PUBLIC WELFARE & GOVERNANCE PROGRAMMES',
+    title: 'Government Schemes & Initiatives',
+    lead: 'Official announcements and public coverage on Andhra Pradesh citizen welfare and skilling programmes.',
+    filter: (s) => s.category === 'schemes',
+  },
+  news: {
+    eyebrow: 'LIVE RSS MONITOR & SOURCE ARCHIVE',
+    title: 'Latest Andhra Pradesh News Pulse',
+    lead: 'Real-time publisher headlines across all 28 districts with direct links to original reporting.',
+    filter: () => true,
+  },
+  summits: {
+    eyebrow: 'CONCLAVES · EXPOS · INVESTOR FORUMS',
+    title: 'Events, Summits & Conventions',
+    lead: 'CII Partnership Summits, Clean Energy & Quantum Valley conclaves, and sectoral investment forums.',
+    filter: (s) => s.category === 'summits' || /\b(?:summit|expo|conference|conclave|forum)\b/i.test(s.title),
+  },
+  reports: {
+    eyebrow: 'COLLECTED SNAPSHOTS & SOURCE LIBRARY',
+    title: 'APDI Source Library & Reports',
+    lead: 'Collected source documents and institutional portals tracked by the APDI pipeline.',
+    filter: (s) => s.kind === 'archive' || true,
+  },
+  briefing: {
+    eyebrow: 'DAILY INTELLIGENCE DIGEST',
+    title: 'Daily Andhra Pradesh Briefing',
+    lead: 'Curated publisher headlines and source updates organized by AP district and category.',
+    filter: () => true,
+  },
+  districts: {
+    eyebrow: 'DISTRICT COVERAGE',
+    title: 'District Updates & Coverage',
+    lead: 'Regional publisher updates across all 28 districts of Andhra Pradesh.',
+    filter: () => true,
+  },
+};
+
+export default function APDaily({ section }: { section: Section }) {
+  const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
+  const [query, setQuery] = useState('');
+  const meta = SECTION_META[section];
+
+  const pulse = useIntelligence<{ news: NewsStory[]; archive: NewsStory[]; message?: string }>('/api/ap-pulse');
+  const digest = useIntelligence<{
+    total: number;
+    takeaways: string[];
+    counts: Record<string, number>;
+  }>(
+    section === 'news'
+      ? `/api/ai-news-digest${selectedDistrict ? `?district=${encodeURIComponent(selectedDistrict)}` : ''}`
+      : null
+  );
+  const stories = useMemo(() => {
+    const all = [...(pulse?.data?.news ?? []), ...(pulse?.data?.archive ?? [])];
+    const dist = selectedDistrict.toLowerCase();
+    const q = query.trim().toLowerCase();
+    return all
+      .filter(meta.filter)
+      .filter((s) => {
+        if (dist && !`${s.title} ${s.summary}`.toLowerCase().includes(dist)) return false;
+        if (q && !`${s.title} ${s.summary} ${s.source}`.toLowerCase().includes(q)) return false;
+        return true;
+      })
+      .slice(0, 36);
+  }, [pulse, meta.filter, selectedDistrict, query]);
+
+  const districtSeats = useMemo(() => {
+    if (!selectedDistrict) return 0;
+    return ASSEMBLY_CONSTITUENCIES.filter((c) => c.district.toLowerCase() === selectedDistrict.toLowerCase()).length;
+  }, [selectedDistrict]);
+
+  return (
+    <main className="ap-portal">
+      <section className="ap-hero-card" style={{ marginBottom: 24 }}>
+        <span className="ap-eyebrow">{meta.eyebrow}</span>
+        <h1>{meta.title}</h1>
+        <p className="ap-hero-lead">{meta.lead}</p>
+
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <input
+            aria-label="Search stories and sources"
+            placeholder={`Search ${meta.title.toLowerCase()}...`}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="ap-input"
+            style={{ flex: '1 1 240px' }}
+          />
+          <select
+            aria-label="Filter by district"
+            value={selectedDistrict}
+            onChange={(e) => setSelectedDistrict(e.target.value)}
+            className="ap-select"
+          >
+            <option value="">All 28 Districts</option>
+            {DISTRICT_DOSSIERS.map((d) => (
+              <option key={d.name} value={d.name}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+          <Link href="/constituencies" className="ap-btn">
+            {selectedDistrict ? `${districtSeats} MLA Seats in ${selectedDistrict}` : `${AP_ELECTORAL_SUMMARY.assembly.total} Constituencies`} ↗
+          </Link>
+          <Link href={`/ai-agents?q=${encodeURIComponent(`${meta.title} ${selectedDistrict || 'Andhra Pradesh'}`)}`} className="ap-btn ap-btn-teal">
+            ✦ Analyze with AI
+          </Link>
+        </div>
+      </section>
+
+      {section === 'news' && digest?.data && (
+        <section className="ap-agent-panel" style={{ marginBottom: 24 }}>
+          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+            ✦ LIVE AI NEWS DIGEST · {selectedDistrict ? selectedDistrict.toUpperCase() : 'STATEWIDE'} ({digest.data.total} HEADLINES)
+          </span>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0' }}>
+            {Object.entries(digest.data.counts).map(([cat, count]) => (
+              <span key={cat} className="ap-glass-pill">
+                {cat.toUpperCase()}: {count}
+              </span>
+            ))}
+          </div>
+          <ul style={{ margin: 0, paddingLeft: 18, color: '#e2e8f0', fontSize: 13.5, lineHeight: 1.6 }}>
+            {digest.data.takeaways.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!pulse?.data ? (
+        <div className="ap-card" style={{ padding: 24 }}>
+          <p role="status" style={{ margin: 0, color: '#475569' }}>
+            {pulse?.error ? 'Live news feed is temporarily unavailable.' : 'Loading live source feed…'}
+          </p>
+        </div>
+      ) : stories.length === 0 ? (
+        <div className="ap-card" style={{ padding: 24 }}>
+          <h3 style={{ margin: '0 0 8px' }}>No matching headlines in this filter</h3>
+          <p style={{ margin: '0 0 12px', color: '#475569' }}>
+            {selectedDistrict
+              ? `No current RSS headlines explicitly mention "${selectedDistrict}" in this category.`
+              : 'Try broadening your search keywords.'}
+          </p>
+          {selectedDistrict && (
+            <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
+              Show Statewide Stories
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="ap-grid-3">
+          {stories.map((item) => {
+            const ext = safeExternal(item.url);
+            return (
+              <article className="ap-card" key={item.id}>
+                <div className="ap-card-body">
+                  <span className="ap-card-meta">
+                    {item.kind === 'news' ? 'PUBLISHER REPORT' : 'ARCHIVED SOURCE'} · {item.category.toUpperCase()}
+                  </span>
+                  <h3>{item.title}</h3>
+                  <p>{item.summary}</p>
+                  <div className="ap-card-foot">
+                    <span>
+                      {item.source}
+                      {item.published ? ` · ${new Date(item.published).toLocaleDateString('en-IN')}` : ''}
+                    </span>
+                    {ext && (
+                      <a href={ext} target="_blank" rel="noopener noreferrer">
+                        Read Source ↗
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </main>
+  );
+}
