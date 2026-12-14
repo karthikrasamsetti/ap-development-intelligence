@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, useState, type ReactNode } from 'react';
 import APAgentCopilot from './APAgentCopilot';
+import APLogo from './APLogo';
 import CommandPalette from './CommandPalette';
 import { DistrictProvider, useDistrictFilter } from './DistrictContext';
+import TopbarWeatherPill from './TopbarWeatherPill';
 import './ap-atlas.css';
 import './ap-modern.css';
 
@@ -17,6 +19,7 @@ const navigation = [
       ['AP Encyclopedia', '/encyclopedia', 'DICT'],
       ['Constituencies & Votes', '/constituencies', '175/25'],
       ['AP Tourism (APTDC)', '/tourism', 'NEW'],
+      ['Weather & Climate Radar', '/weather', 'LIVE'],
       ['AI Agents Studio', '/ai-agents', 'AI'],
       ['AI Impact Lab & Quiz', '/ai-lab', 'LAB'],
     ],
@@ -83,7 +86,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
       >
         <div className="ap-sidebar-top">
           <Link href="/" className="ap-brand" onClick={() => setOpenedAt(null)}>
-            <span className="ap-brand-badge">AP</span>
+            <APLogo size={40} />
             <span className="ap-brand-text">
               <strong>{language === 'te' ? 'ఆంధ్రప్రదేశ్' : 'ANDHRA PRADESH'}</strong>
               <small>INTELLIGENCE &amp; ATLAS</small>
@@ -201,6 +204,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
             )}
           </div>
           <div className="ap-topbar-actions">
+            <TopbarWeatherPill />
             <CommandPalette />
             <button
               type="button"
@@ -220,11 +224,11 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
             </button>
             <button
               type="button"
-              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+              onClick={() => setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'holo' : 'light')}
               className="ap-chip-btn"
-              title="Toggle Light / Obsidian Dark Theme"
+              title="Cycle Light / Obsidian Dark / Experimental Holo-Glass UI"
             >
-              {theme === 'light' ? '☾ Dark' : '☀ Light'}
+              {theme === 'light' ? '☾ Dark' : theme === 'dark' ? '✦ Holo-FX' : '☀ Light'}
             </button>
             <Link href="/ai-agents" className="ap-chip-btn primary">
               ✦ AI Agents

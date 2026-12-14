@@ -5,7 +5,7 @@ import { DISTRICT_TELUGU, TELUGU_LABELS } from '../lib/apExtended';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 
 export type AppLanguage = 'en' | 'te';
-export type AppTheme = 'light' | 'dark';
+export type AppTheme = 'light' | 'dark' | 'holo';
 
 export interface WatchlistItem {
   id: string;
@@ -98,7 +98,7 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
     () => readStorage(STORAGE_THEME, 'light'),
     () => 'light'
   );
-  const theme: AppTheme = rawTheme === 'dark' ? 'dark' : 'light';
+  const theme: AppTheme = rawTheme === 'dark' ? 'dark' : rawTheme === 'holo' ? 'holo' : 'light';
 
   const rawWatch = useSyncExternalStore(
     subscribeStore,

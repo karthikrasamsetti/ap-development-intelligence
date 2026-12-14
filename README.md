@@ -51,7 +51,8 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
 | [Satellite Map](http://127.0.0.1:3000/ap-map) | Esri World Imagery satellite GIS with GPS pins & electoral/dev layers |
 | [Compare Districts](http://127.0.0.1:3000/compare) | Side-by-side comparison across any two AP districts |
 | [AI Agents Studio](http://127.0.0.1:3000/ai-agents) | Voice & streaming multi-agent workbench |
-| [AI Impact Lab & Quiz](http://127.0.0.1:3000/ai-lab) | Swarna Andhra 2047 GSDP What-If Simulator, 4-Agent AI Council Debate & AP Quiz |
+| [AI Impact Lab & Quiz](http://127.0.0.1:3000/ai-lab) | Swarna Andhra 2047 GSDP What-If Simulator, 4-Agent AI Council Debate, Sector Radar & AP Quiz |
+| [Weather & Climate Radar](http://127.0.0.1:3000/weather) | Live 28-district temperature, AQI, coastal wind advisories & 5-day forecast |
 | [Daily Briefing](http://127.0.0.1:3000/briefing-history) | Published editions and source links |
 | [Review Queue](http://127.0.0.1:3000/admin/review-workflow) | Drafts, search leads, and linked evidence (requires `APDI_ADMIN_TOKEN`) |
 | [API Docs](http://127.0.0.1:8000/docs) | Interactive FastAPI reference |

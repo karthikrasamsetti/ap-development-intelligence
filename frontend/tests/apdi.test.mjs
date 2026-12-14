@@ -51,3 +51,12 @@ test('All local /media/*.webp images referenced in knowledge & tourism exist on 
     }
   }
 });
+
+test('Backend FastAPI weather_api.py covers all 28 AP districts', () => {
+  const geo = JSON.parse(fs.readFileSync(path.join(root, 'public/data/ap-districts-28.geojson'), 'utf8'));
+  const weatherPy = fs.readFileSync(path.resolve(root, '../backend/app/weather_api.py'), 'utf8');
+  for (const feat of geo.features) {
+    const name = feat.properties.district;
+    assert.ok(weatherPy.includes(`"${name}"`), `Missing district in weather_api.py: ${name}`);
+  }
+});

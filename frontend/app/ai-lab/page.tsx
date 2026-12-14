@@ -5,7 +5,18 @@ import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { AP_QUIZ_QUESTIONS } from '../../lib/apQuiz';
 
-type LabTab = 'simulator' | 'council' | 'quiz';
+type LabTab = 'simulator' | 'council' | 'quiz' | 'radar';
+
+const RADAR_AXES = [
+  { key: 'it', label: 'IT / AI & Talent', benchmark: 76 },
+  { key: 'ports', label: 'Ports & Logistics', benchmark: 80 },
+  { key: 'energy', label: 'Green Energy', benchmark: 84 },
+  { key: 'agri', label: 'Agri & Water Grid', benchmark: 78 },
+  { key: 'tourism', label: 'APTDC Heritage', benchmark: 72 },
+  { key: 'civic', label: 'Urban & Rail Infra', benchmark: 74 },
+] as const;
+
+type RadarKey = (typeof RADAR_AXES)[number]['key'];
 
 type CouncilResponse = {
   topic: string;
@@ -88,6 +99,35 @@ export default function AILabPage() {
   const answeredCount = Object.keys(answers).length;
   const score = AP_QUIZ_QUESTIONS.filter((q) => answers[q.id] === q.answerIndex).length;
 
+  // 4. Sector Readiness Radar State
+  const [radarScores, setRadarScores] = useState<Record<RadarKey, number>>({
+    it: 85,
+    ports: 88,
+    energy: 91,
+    agri: 76,
+    tourism: 82,
+    civic: 79,
+  });
+
+  const radarComposite = Math.round(
+    (Object.values(radarScores).reduce((s, n) => s + n, 0) / RADAR_AXES.length)
+  );
+
+  function radarPolygonPoints(values: number[]) {
+    const cx = 160;
+    const cy = 150;
+    const radius = 108;
+    return values
+      .map((val, i) => {
+        const angle = (Math.PI * 2 * i) / values.length - Math.PI / 2;
+        const r = (Math.max(10, Math.min(100, val)) / 100) * radius;
+        const x = cx + r * Math.cos(angle);
+        const y = cy + r * Math.sin(angle);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
+  }
+
   return (
     <main className="ap-portal">
       <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
@@ -125,6 +165,13 @@ export default function AILabPage() {
               onClick={() => setTab('quiz')}
             >
               3. AP Explorer &amp; APPSC Quiz ({score}/{AP_QUIZ_QUESTIONS.length})
+            </button>
+            <button
+              type="button"
+              className={`ap-tab-btn ${tab === 'radar' ? 'active' : ''}`}
+              onClick={() => setTab('radar')}
+            >
+              4. Sector Readiness Radar ({radarComposite}/100)
             </button>
           </div>
         </div>
@@ -390,6 +437,107 @@ export default function AILabPage() {
                 </article>
               );
             })}
+          </div>
+        </section>
+      )}
+
+      {/* TAB 4: SECTOR READINESS RADAR */}
+      {tab === 'radar' && (
+        <section className="ap-grid-2">
+          <div className="ap-card" style={{ padding: 22, background: '#04111c', color: '#f8fafc', borderColor: 'rgba(94,234,212,0.3)' }}>
+            <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+              6-AXIS SVG CAPABILITY SPIDER CHART
+            </span>
+            <h2 style={{ margin: '6px 0 10px', color: '#fff' }}>
+              {selectedDistrict || 'AP Corridor'} Sector Radar ({radarComposite}/100)
+            </h2>
+            <svg viewBox="0 0 320 300" style={{ width: '100%', maxWidth: 380, height: 'auto', display: 'block', margin: '0 auto' }}>
+              {[25, 50, 75, 100].map((ring) => (
+                <polygon
+                  key={ring}
+                  points={radarPolygonPoints(RADAR_AXES.map(() => ring))}
+                  fill="none"
+                  stroke="rgba(148,163,184,0.22)"
+                  strokeWidth="1"
+                />
+              ))}
+              {RADAR_AXES.map((ax, i) => {
+                const angle = (Math.PI * 2 * i) / RADAR_AXES.length - Math.PI / 2;
+                const x2 = 160 + 108 * Math.cos(angle);
+                const y2 = 150 + 108 * Math.sin(angle);
+                const lx = 160 + 128 * Math.cos(angle);
+                const ly = 150 + 128 * Math.sin(angle);
+                return (
+                  <g key={ax.key}>
+                    <line x1={160} y1={150} x2={x2} y2={y2} stroke="rgba(148,163,184,0.25)" />
+                    <text
+                      x={lx}
+                      y={ly}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fill="#cbd5e1"
+                      fontSize="9.5"
+                      fontWeight="700"
+                    >
+                      {ax.label}
+                    </text>
+                  </g>
+                );
+              })}
+              <polygon
+                points={radarPolygonPoints(RADAR_AXES.map((a) => a.benchmark))}
+                fill="rgba(56,189,248,0.14)"
+                stroke="#38bdf8"
+                strokeDasharray="4 3"
+                strokeWidth="1.5"
+              />
+              <polygon
+                points={radarPolygonPoints(RADAR_AXES.map((a) => radarScores[a.key]))}
+                fill="rgba(45,212,191,0.28)"
+                stroke="#2dd4bf"
+                strokeWidth="2.5"
+              />
+            </svg>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 18, fontSize: 11.5, color: '#cbd5e1', marginTop: 8 }}>
+              <span>■ Solid Teal: Your District Tuning</span>
+              <span>┄ Dashed Sky: AP 2030 Benchmark</span>
+            </div>
+          </div>
+
+          <div className="ap-card" style={{ padding: 22, display: 'grid', gap: 14, alignContent: 'start' }}>
+            <span className="ap-card-meta">TUNE CAPABILITY PILLARS FOR {selectedDistrict || 'AP'}</span>
+            {RADAR_AXES.map((ax) => (
+              <label key={ax.key} style={{ display: 'grid', gap: 5, fontSize: 13 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <strong>{ax.label}</strong>
+                  <span>{radarScores[ax.key]}/100 (Target {ax.benchmark})</span>
+                </div>
+                <input
+                  type="range"
+                  min={25}
+                  max={100}
+                  step={1}
+                  value={radarScores[ax.key]}
+                  onChange={(e) =>
+                    setRadarScores((prev) => ({ ...prev, [ax.key]: Number(e.target.value) }))
+                  }
+                />
+              </label>
+            ))}
+
+            <button
+              type="button"
+              className="ap-btn ap-btn-teal"
+              onClick={() => {
+                const weakest = [...RADAR_AXES].sort((a, b) => radarScores[a.key] - radarScores[b.key])[0];
+                const q = `How can ${selectedDistrict || 'Andhra Pradesh'} close the ${weakest.label} gap (currently ${radarScores[weakest.key]}/100) while sustaining ${radarComposite}/100 statewide competitiveness?`;
+                setTopic(q);
+                setTab('council');
+                runCouncil(q);
+              }}
+            >
+              ✦ Debate Weakest Pillar in 4-Agent AI Council →
+            </button>
           </div>
         </section>
       )}
