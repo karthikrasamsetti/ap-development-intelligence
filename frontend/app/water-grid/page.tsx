@@ -1,10 +1,12 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import SourceBadge from '../../components/SourceBadge';
+import { getBasinMedia } from '../../lib/apMedia';
 import { safeExternal } from '../../lib/liveFeed';
 
 type Basin = 'All' | 'Godavari' | 'Krishna' | 'Pennar & North Coast';
@@ -214,12 +216,23 @@ export default function WaterGridPage() {
       ) : (
         <section className="ap-grid-3">
         {visible.map((r) => (
-          <article key={r.id} className="ap-card" style={{ padding: 20, display: 'grid', gap: 10, alignContent: 'start' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span className="ap-card-meta">{r.basin.toUpperCase()} BASIN</span>
-              <span className="ap-chip-pill">{r.simFill}% {monsoonBoost === 0 ? 'Ref' : 'Sim'}</span>
+          <article key={r.id} className="ap-card" style={{ display: 'grid', alignContent: 'start' }}>
+            <div className="ap-card-media-sm">
+              <Image
+                src={getBasinMedia(r.basin, r.id)}
+                alt={r.name}
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                style={{ objectFit: 'cover' }}
+              />
+              <span className="ap-card-badge">{r.basin.toUpperCase()}</span>
             </div>
-            <h3 style={{ margin: 0, fontSize: 18 }}>{r.name}</h3>
+            <div style={{ padding: 18, display: 'grid', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="ap-card-meta">{r.district} HQ</span>
+                <span className="ap-chip-pill">{r.simFill}% {monsoonBoost === 0 ? 'Ref' : 'Sim'}</span>
+              </div>
+              <h3 style={{ margin: 0, fontSize: 18 }}>{r.name}</h3>
             <div style={{ height: 8, borderRadius: 999, background: 'var(--ap-line)', overflow: 'hidden' }}>
               <div
                 style={{
@@ -274,6 +287,7 @@ export default function WaterGridPage() {
                   {src.label} ↗
                 </a>
               ))}
+            </div>
             </div>
           </article>
         ))}

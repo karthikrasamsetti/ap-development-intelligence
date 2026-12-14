@@ -80,7 +80,6 @@ const navigation: ReadonlyArray<{
     links: [
       ['AI Agents Studio', '/ai-agents', 'AI', 'spark'],
       ['AI Impact Lab & Quiz', '/ai-lab', 'LAB', 'lab'],
-      ['Ask AP Search', '/ask-ap', 'Q&A', 'search'],
     ],
   },
   {

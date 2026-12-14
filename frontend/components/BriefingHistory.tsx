@@ -1,7 +1,14 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useDistrictFilter } from "./DistrictContext";
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
+import AudioBriefButton from './AudioBriefButton';
+import { useDistrictFilter } from './DistrictContext';
+import SourceBadge from './SourceBadge';
+import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
+import { AP_MEDIA, getDistrictMedia } from '../lib/apMedia';
+import { safeExternal } from '../lib/liveFeed';
 
 type Evidence = { title: string; url: string; published_on: string | null };
 type Item = {
@@ -24,148 +31,357 @@ type Briefing = {
 };
 type Payload = { items: Briefing[]; count: number };
 
-function safeHttpUrl(url: string): boolean {
-  try {
-    return ["https:", "http:"].includes(new URL(url).protocol);
-  } catch {
-    return false;
-  }
-}
+type LiveStory = {
+  id: string;
+  title: string;
+  summary: string;
+  url: string;
+  source: string;
+  published: string | null;
+  category: string;
+};
 
-const dateFormat = new Intl.DateTimeFormat("en-IN", {
-  dateStyle: "long",
-  timeZone: "Asia/Kolkata",
+type DigestPayload = {
+  total: number;
+  takeaways: string[];
+  counts: Record<string, number>;
+};
+
+const dateFormat = new Intl.DateTimeFormat('en-IN', {
+  dateStyle: 'long',
+  timeZone: 'Asia/Kolkata',
 });
+
 function reportDate(value: string) {
-  return dateFormat.format(new Date(value + "T00:00:00+05:30"));
+  return dateFormat.format(new Date(`${value}T00:00:00+05:30`));
 }
 
 export default function BriefingHistory() {
-  const { selectedDistrict } = useDistrictFilter();
+  const { selectedDistrict, setSelectedDistrict, allDistricts } = useDistrictFilter();
+  const [tab, setTab] = useState<'magazine' | 'archive'>('magazine');
   const [data, setData] = useState<Payload | null>(null);
-  const [error, setError] = useState("");
+  const [dbUnavailable, setDbUnavailable] = useState(false);
+  const [selected, setSelected] = useState('');
+  const [liveNews, setLiveNews] = useState<LiveStory[]>([]);
+  const [digest, setDigest] = useState<DigestPayload | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/briefings", { signal: controller.signal, cache: "no-store" })
-      .then(async (r) => {
-        if (!r.ok) throw new Error("Briefing API is unavailable");
-        return r.json();
+    Promise.all([
+      fetch('/api/briefings', { signal: controller.signal, cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch('/api/ap-pulse', { signal: controller.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch(`/api/ai-news-digest${selectedDistrict ? `?district=${encodeURIComponent(selectedDistrict)}` : ''}`, {
+        signal: controller.signal,
       })
-      .then((payload: Payload) => {
-        if (!Array.isArray(payload.items)) throw new Error("Invalid briefing response");
-        setData(payload);
-      })
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(e.message || "Could not load briefings");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]).then(([dbRes, pulseRes, digRes]) => {
+      if (controller.signal.aborted) return;
+      if (dbRes && Array.isArray(dbRes.items)) setData(dbRes);
+      else setDbUnavailable(true);
+
+      if (pulseRes && Array.isArray(pulseRes.news)) setLiveNews(pulseRes.news);
+      if (digRes && Array.isArray(digRes.takeaways)) setDigest(digRes);
+      setLoading(false);
+    });
+
     return () => controller.abort();
-  }, []);
+  }, [selectedDistrict]);
 
   const active = data?.items.find((b) => b.report_date === selected) ?? data?.items[0];
+  const heroPhoto = useMemo(() => {
+    const dObj = DISTRICT_DOSSIERS.find((d) => d.name === selectedDistrict);
+    return selectedDistrict ? getDistrictMedia(selectedDistrict, dObj?.region) : AP_MEDIA.amaravatiFuture;
+  }, [selectedDistrict]);
+
+  const filteredLive = useMemo(() => {
+    const q = selectedDistrict.toLowerCase();
+    return liveNews
+      .filter((n) => !q || `${n.title} ${n.summary}`.toLowerCase().includes(q))
+      .slice(0, 12);
+  }, [liveNews, selectedDistrict]);
+
+  const spokenEdition = useMemo(() => {
+    if (tab === 'archive' && active) {
+      const titles = active.content.sections
+        .flatMap((s) => s.items)
+        .slice(0, 4)
+        .map((i) => i.title)
+        .join('. ');
+      return `Published AP Briefing edition for ${reportDate(active.report_date)}. Top updates: ${titles || 'No entries filtered.'}`;
+    }
+    const lead = digest?.takeaways?.slice(0, 3).join('. ') || filteredLive.slice(0, 3).map((x) => x.title).join('. ');
+    return `Andhra Pradesh Executive Briefing for ${selectedDistrict || 'all 28 districts'}. ${lead || 'Live briefing edition ready.'}`;
+  }, [tab, active, digest, filteredLive, selectedDistrict]);
 
   return (
     <main className="ap-portal">
-      <section className="ap-hero-card" style={{ marginBottom: 24 }}>
-        <span className="ap-eyebrow">PUBLISHED EDITIONS · TWO-SOURCE CORROBORATED</span>
-        <h1>Daily Andhra Pradesh Briefing Archive</h1>
-        <p className="ap-hero-lead">
-          {selectedDistrict
-            ? `Filtered to ${selectedDistrict} items inside published editions.`
-            : "Read source-backed daily briefings across Andhra Pradesh."}
-        </p>
+      {/* Editorial Magazine Hero Cover */}
+      <section
+        className="ap-sat-banner"
+        style={{
+          marginBottom: 24,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+          gap: 24,
+          alignItems: 'center',
+        }}
+      >
+        <div className="ap-sat-grid-bg" aria-hidden="true" />
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+            <SourceBadge tier="Live API" label="Google News AP RSS + Digest" href="/sources" />
+            <SourceBadge tier="Official Portal" label="2-Source DB Briefings" href="/sources" />
+          </div>
+          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+            EXECUTIVE AP EDITION · DAILY DISPATCH &amp; VERIFIED ARCHIVE
+          </span>
+          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 3.8vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
+            Andhra Pradesh Briefing Desk
+          </h1>
+          <p style={{ color: '#cbd5e1', maxWidth: '64ch', margin: '0 0 16px', fontSize: 14.5 }}>
+            Magazine-grade executive edition pairing live categorized AP publisher headlines with two-source corroborated database briefings.
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <AudioBriefButton label="Listen Edition" text={spokenEdition} />
+            <button type="button" onClick={() => window.print()} className="ap-btn no-print">
+              🖨 Print / Save Edition PDF
+            </button>
+            <select
+              aria-label="Filter briefing by district"
+              value={selectedDistrict}
+              onChange={(e) => setSelectedDistrict(e.target.value)}
+              className="ap-select"
+              style={{ maxWidth: 210 }}
+            >
+              <option value="">All 28 Districts</option>
+              {allDistricts.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            height: 220,
+            borderRadius: 16,
+            overflow: 'hidden',
+            border: '1px solid rgba(94,234,212,0.3)',
+          }}
+        >
+          <Image src={heroPhoto} alt={selectedDistrict || 'Andhra Pradesh Edition Cover'} fill sizes="(max-width: 768px) 100vw, 480px" style={{ objectFit: 'cover' }} />
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'linear-gradient(to top, rgba(4,14,23,0.85), transparent 55%)',
+              display: 'flex',
+              alignItems: 'flex-end',
+              padding: 16,
+            }}
+          >
+            <div>
+              <span style={{ fontSize: 10, fontWeight: 800, color: '#5eead4', letterSpacing: '0.1em' }}>
+                COVER SPOTLIGHT
+              </span>
+              <div style={{ color: '#fff', fontWeight: 800, fontSize: 15 }}>
+                {selectedDistrict ? `${selectedDistrict} Dispatch` : 'Amaravati · Visakhapatnam · Rayalaseema'}
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {loading && (
-        <div className="ap-card" style={{ padding: 24 }}>
-          <p role="status" style={{ margin: 0 }}>
-            Loading briefing editions…
-          </p>
-        </div>
-      )}
-      {error && (
-        <div className="ap-card" style={{ padding: 24 }}>
-          <p role="alert" style={{ margin: 0, color: "#b91c1c" }}>
-            {error} — Start the FastAPI backend to load stored briefing editions, or view live publisher updates on the News Pulse page.
-          </p>
-        </div>
-      )}
-      {!loading && !error && !active && (
-        <div className="ap-card" style={{ padding: 24 }}>
-          <p style={{ margin: 0 }}>No editions have been published yet.</p>
-        </div>
-      )}
+      {/* Mode Switcher */}
+      <div className="ap-tabs" style={{ marginBottom: 20 }}>
+        <button
+          type="button"
+          className={`ap-tab-btn ${tab === 'magazine' ? 'active' : ''}`}
+          onClick={() => setTab('magazine')}
+        >
+          1. Today’s Live Executive Magazine ({filteredLive.length})
+        </button>
+        <button
+          type="button"
+          className={`ap-tab-btn ${tab === 'archive' ? 'active' : ''}`}
+          onClick={() => setTab('archive')}
+        >
+          2. Published DB Editions Archive ({data?.items.length ?? 0})
+        </button>
+      </div>
 
-      {active && (
-        <article className="ap-card" style={{ padding: 24 }}>
-          <header style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
-            <div>
-              <h2 style={{ margin: 0 }}>{reportDate(active.report_date)}</h2>
-              <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>
-                {active.content.sections.reduce((count, section) => count + section.items.length, 0)} verified updates
-              </p>
+      {/* TAB 1: LIVE EXECUTIVE MAGAZINE */}
+      {tab === 'magazine' && (
+        <section style={{ display: 'grid', gap: 22 }}>
+          {loading && (
+            <div className="ap-grid-3">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="ap-skeleton" style={{ height: 220 }} />
+              ))}
             </div>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}>
-              Edition
-              <select className="ap-select" value={active.report_date} onChange={(e) => setSelected(e.target.value)}>
-                {data?.items.map((b) => (
-                  <option key={b.id} value={b.report_date}>
-                    {reportDate(b.report_date)}
-                  </option>
+          )}
+
+          {digest && digest.takeaways.length > 0 && (
+            <article className="ap-card" style={{ padding: 22 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+                <span className="ap-card-meta">AI EXECUTIVE TAKEAWAYS · {selectedDistrict || 'STATEWIDE'}</span>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {Object.entries(digest.counts).map(([cat, count]) => (
+                    <span key={cat} className="ap-chip-pill">
+                      {cat}: {count}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8, fontSize: 13.5, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>
+                {digest.takeaways.map((tk) => (
+                  <li key={tk}>{tk}</li>
                 ))}
-              </select>
-            </label>
-          </header>
+              </ul>
+            </article>
+          )}
 
-          <details style={{ marginBottom: 18 }}>
-            <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13 }}>About this edition</summary>
-            <p style={{ fontSize: 13, color: "#475569" }}>{active.content.methodology}</p>
-          </details>
-
-          {active.content.sections.map((section) => {
-            const visibleItems = section.items.filter(
-              (item) => !selectedDistrict || (item.district || "").toLowerCase() === selectedDistrict.toLowerCase()
-            );
-            return (
-              <section key={section.category} style={{ marginTop: 18 }}>
-                <h3 style={{ textTransform: "capitalize", marginBottom: 10 }}>
-                  {section.category} ({visibleItems.length})
-                </h3>
-                {visibleItems.length === 0 ? (
-                  <p style={{ fontSize: 13, color: "#64748b" }}>No entries for {selectedDistrict} in this category.</p>
-                ) : (
-                  <div className="ap-grid-2">
-                    {visibleItems.map((item) => (
-                      <div key={item.id} className="ap-card" style={{ padding: 16 }}>
-                        <span className="ap-card-meta">
-                          {item.district || "District unspecified"} · {item.stage.replaceAll("_", " ")}
-                        </span>
-                        <h4 style={{ margin: "6px 0" }}>{item.title}</h4>
-                        <p style={{ fontSize: 13, color: "#475569" }}>{item.summary}</p>
-                        <ul style={{ paddingLeft: 18, margin: "8px 0 0", fontSize: 12 }}>
-                          {[item.source, ...(item.corroborating_sources ?? [])]
-                            .filter((source) => safeHttpUrl(source.url))
-                            .map((source) => (
-                              <li key={source.url}>
-                                <a href={source.url} target="_blank" rel="noopener noreferrer" style={{ color: "#0f766e", fontWeight: 700 }}>
-                                  {source.title || "Original source"} ↗
-                                </a>
-                              </li>
-                            ))}
-                        </ul>
-                      </div>
-                    ))}
+          <div className="ap-grid-3">
+            {filteredLive.map((story, idx) => {
+              const coverImgs = [
+                AP_MEDIA.vizagCoast,
+                AP_MEDIA.amaravatiFuture,
+                AP_MEDIA.quantumHydrogen,
+                AP_MEDIA.konaseemaDelta,
+                AP_MEDIA.arakuValley,
+                AP_MEDIA.gandikotaCanyon,
+              ];
+              const img = selectedDistrict ? heroPhoto : coverImgs[idx % coverImgs.length];
+              const ext = safeExternal(story.url);
+              return (
+                <article key={story.id} className="ap-card" style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div className="ap-card-media-sm">
+                    <Image src={img} alt={story.title} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                    <span className="ap-card-badge">{story.category.toUpperCase()}</span>
                   </div>
-                )}
-              </section>
-            );
-          })}
-        </article>
+                  <div className="ap-card-body">
+                    <span className="ap-card-meta">{story.source}</span>
+                    <h3>{story.title}</h3>
+                    <p>{story.summary}</p>
+                    <div className="ap-card-foot">
+                      <span>{story.published ? new Date(story.published).toLocaleDateString('en-IN') : 'Recent'}</span>
+                      {ext ? (
+                        <a href={ext} target="_blank" rel="noopener noreferrer">
+                          Read Original ↗
+                        </a>
+                      ) : (
+                        <Link href="/news">News Pulse →</Link>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* TAB 2: PUBLISHED DB ARCHIVE */}
+      {tab === 'archive' && (
+        <section style={{ display: 'grid', gap: 18 }}>
+          {!loading && !active && (
+            <div className="ap-card" style={{ padding: 24 }}>
+              <span className="ap-card-meta">DATABASE EDITION ARCHIVE</span>
+              <h2 style={{ margin: '6px 0 8px' }}>
+                {dbUnavailable ? 'FastAPI Backend Offline' : 'No Published DB Editions Yet'}
+              </h2>
+              <p style={{ margin: '0 0 14px', fontSize: 13.5, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>
+                Published database briefings appear here once two-source corroborated editions are generated in PostgreSQL via the FastAPI pipeline. Switch to <strong>Today’s Live Executive Magazine</strong> tab to read real-time categorized dispatches right now.
+              </p>
+              <button type="button" className="ap-btn ap-btn-teal" onClick={() => setTab('magazine')}>
+                Open Live Executive Magazine →
+              </button>
+            </div>
+          )}
+
+          {active && (
+            <article className="ap-card" style={{ padding: 24 }}>
+              <header style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+                <div>
+                  <h2 style={{ margin: 0 }}>{reportDate(active.report_date)}</h2>
+                  <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ap-muted)' }}>
+                    {active.content.sections.reduce((count, section) => count + section.items.length, 0)} verified updates
+                  </p>
+                </div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700 }}>
+                  Edition
+                  <select className="ap-select" value={active.report_date} onChange={(e) => setSelected(e.target.value)}>
+                    {data?.items.map((b) => (
+                      <option key={b.id} value={b.report_date}>
+                        {reportDate(b.report_date)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </header>
+
+              <details style={{ marginBottom: 18 }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>About this edition</summary>
+                <p style={{ fontSize: 13, color: 'var(--ap-ink-soft)' }}>{active.content.methodology}</p>
+              </details>
+
+              {active.content.sections.map((section) => {
+                const visibleItems = section.items.filter(
+                  (item) => !selectedDistrict || (item.district || '').toLowerCase() === selectedDistrict.toLowerCase()
+                );
+                return (
+                  <section key={section.category} style={{ marginTop: 18 }}>
+                    <h3 style={{ textTransform: 'capitalize', marginBottom: 10 }}>
+                      {section.category} ({visibleItems.length})
+                    </h3>
+                    {visibleItems.length === 0 ? (
+                      <p style={{ fontSize: 13, color: 'var(--ap-muted)' }}>No entries for {selectedDistrict} in this category.</p>
+                    ) : (
+                      <div className="ap-grid-2">
+                        {visibleItems.map((item) => (
+                          <div key={item.id} className="ap-card" style={{ padding: 16 }}>
+                            <span className="ap-card-meta">
+                              {item.district || 'District unspecified'} · {item.stage.replaceAll('_', ' ')}
+                            </span>
+                            <h4 style={{ margin: '6px 0' }}>{item.title}</h4>
+                            <p style={{ fontSize: 13, color: 'var(--ap-ink-soft)' }}>{item.summary}</p>
+                            <ul style={{ paddingLeft: 18, margin: '8px 0 0', fontSize: 12 }}>
+                              {[item.source, ...(item.corroborating_sources ?? [])]
+                                .map((source) => ({ source, url: safeExternal(source.url) }))
+                                .filter((row): row is { source: Evidence; url: string } => Boolean(row.url))
+                                .map((row) => (
+                                  <li key={row.url}>
+                                    <a
+                                      href={row.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      style={{ color: 'var(--ap-teal-dark)', fontWeight: 700 }}
+                                    >
+                                      {row.source.title || 'Original source'} ↗
+                                    </a>
+                                  </li>
+                                ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </article>
+          )}
+        </section>
       )}
     </main>
   );

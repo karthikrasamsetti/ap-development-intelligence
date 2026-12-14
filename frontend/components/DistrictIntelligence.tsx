@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
@@ -7,6 +8,7 @@ import AudioBriefButton from './AudioBriefButton';
 import { useDistrictFilter } from './DistrictContext';
 import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
+import { getDistrictMedia } from '../lib/apMedia';
 
 type Development = {
   id: string;
@@ -380,38 +382,44 @@ function DistrictIntelligenceInner() {
                 key={d.name}
                 className="ap-card"
                 style={{
-                  padding: 18,
                   borderColor: active ? '#0d9488' : undefined,
                   boxShadow: active ? '0 0 0 2px #0d9488' : undefined,
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div className="ap-card-media-sm">
+                  <Image
+                    src={getDistrictMedia(d.name, d.region)}
+                    alt={d.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    style={{ objectFit: 'cover' }}
+                  />
+                  <span className="ap-card-badge">{seatCount} MLAs</span>
+                </div>
+                <div style={{ padding: 16 }}>
                   <span className="ap-card-meta">
                     {d.region} · HQ: {d.hq}
                   </span>
-                  <span className="ap-nav-pill" style={{ background: '#0f172a', color: '#5eead4' }}>
-                    {seatCount} MLAs
-                  </span>
-                </div>
-                <h3 style={{ margin: '6px 0 4px', fontSize: 18 }}>{d.name}</h3>
-                <p style={{ fontSize: 12.5, color: '#0f766e', fontWeight: 700, margin: '0 0 8px' }}>{d.tagline}</p>
-                <p style={{ fontSize: 12.5, color: '#475569', lineHeight: 1.5, margin: 0 }}>{d.future}</p>
-                <div className="ap-card-foot" style={{ marginTop: 12 }}>
-                  <span>{feed ? `${count} verified records` : d.keySectors.slice(0, 2).join(' · ')}</span>
-                  <button
-                    type="button"
-                    onClick={() => setGlobalDistrict(active ? '' : d.name)}
-                    style={{
-                      border: 0,
-                      background: 'transparent',
-                      color: '#0f766e',
-                      fontWeight: 800,
-                      fontSize: 12,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {active ? 'Active Scope ✓' : 'Select District →'}
-                  </button>
+                  <h3 style={{ margin: '6px 0 4px', fontSize: 18 }}>{d.name}</h3>
+                  <p style={{ fontSize: 12.5, color: 'var(--ap-teal-dark)', fontWeight: 700, margin: '0 0 8px' }}>{d.tagline}</p>
+                  <p style={{ fontSize: 12.5, color: 'var(--ap-ink-soft)', lineHeight: 1.5, margin: 0 }}>{d.future}</p>
+                  <div className="ap-card-foot" style={{ marginTop: 12 }}>
+                    <span>{feed ? `${count} verified records` : d.keySectors.slice(0, 2).join(' · ')}</span>
+                    <button
+                      type="button"
+                      onClick={() => setGlobalDistrict(active ? '' : d.name)}
+                      style={{
+                        border: 0,
+                        background: 'transparent',
+                        color: 'var(--ap-teal-dark)',
+                        fontWeight: 800,
+                        fontSize: 12,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {active ? 'Active Scope ✓' : 'Select District →'}
+                    </button>
+                  </div>
                 </div>
               </article>
             );
