@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import {
   AP_STATE_SNAPSHOT,
@@ -12,8 +13,9 @@ import {
   FUTURE_AP_PROJECTS,
   type EraKey,
 } from '../../lib/apKnowledge';
+import { AP_FOOD_CRAFT_TRAIL, AP_PIONEERS } from '../../lib/apPhase2';
 
-type Tab = 'all' | EraKey | 'culture' | 'districts';
+type Tab = 'all' | EraKey | 'culture' | 'pioneers' | 'food' | 'districts';
 
 const TIMELINE_MILESTONES = [
   { year: '230 BCE', label: 'Satavahana Dharanikota', era: 'history' as EraKey, entryId: 'hist-satavahana' },
@@ -37,7 +39,7 @@ export default function EncyclopediaPage() {
   const entries = ENCYCLOPEDIA_ENTRIES.filter((item) => {
     if (tab === 'history' || tab === 'present' || tab === 'future') {
       if (item.era !== tab) return false;
-    } else if (tab === 'culture' || tab === 'districts') {
+    } else if (tab === 'culture' || tab === 'districts' || tab === 'pioneers' || tab === 'food') {
       return false;
     }
     if (selectedDistrict && !item.districts.some((d) => d.toLowerCase() === selectedDistrict.toLowerCase())) {
@@ -48,6 +50,20 @@ export default function EncyclopediaPage() {
       .join(' ')
       .toLowerCase()
       .includes(q);
+  });
+
+  const pioneers = AP_PIONEERS.filter((p) => {
+    if (tab !== 'all' && tab !== 'pioneers') return false;
+    if (selectedDistrict && p.district.toLowerCase() !== selectedDistrict.toLowerCase()) return false;
+    if (!q) return true;
+    return [p.name, p.domain, p.district, p.contribution].join(' ').toLowerCase().includes(q);
+  });
+
+  const foodTrail = AP_FOOD_CRAFT_TRAIL.filter((f) => {
+    if (tab !== 'all' && tab !== 'food') return false;
+    if (selectedDistrict && f.district.toLowerCase() !== selectedDistrict.toLowerCase()) return false;
+    if (!q) return true;
+    return [f.name, f.kind, f.district, f.origin, f.note].join(' ').toLowerCase().includes(q);
   });
 
   const cultural = CULTURAL_HERITAGE_DICTIONARY.filter((item) => {
@@ -108,7 +124,9 @@ export default function EncyclopediaPage() {
               ['history', 'History (230 BCE–2024)'],
               ['present', 'Present AP'],
               ['future', 'Future AP & 2047'],
-              ['culture', 'Culture, Arts & GI Tags'],
+              ['pioneers', 'AP Pioneers & Icons'],
+              ['food', 'Food & GI Craft Trail'],
+              ['culture', 'Culture & Heritage'],
               ['districts', 'All 28 Districts'],
             ] as const
           ).map(([k, label]) => (
@@ -121,6 +139,10 @@ export default function EncyclopediaPage() {
               {label}
             </button>
           ))}
+          <AudioBriefButton
+            label="Listen Overview"
+            text={milestoneEntry ? `${milestoneEntry.title}. ${milestoneEntry.summary}` : 'Welcome to the Andhra Pradesh Encyclopedia covering Satavahanas to Swarna Andhra 2047.'}
+          />
           {selectedDistrict && (
             <button type="button" className="ap-tab-btn" onClick={() => setSelectedDistrict('')}>
               Clear {selectedDistrict} ✕
@@ -322,6 +344,58 @@ export default function EncyclopediaPage() {
                   <span className="ap-card-meta">{c.origin}</span>
                   <h3>{c.name}</h3>
                   <p>{c.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* AP Pioneers & Icons */}
+      {pioneers.length > 0 && (
+        <section className="ap-section">
+          <div className="ap-section-head">
+            <div>
+              <span className="ap-eyebrow">MAKERS OF ANDHRA PRADESH</span>
+              <h2>AP Pioneers, Freedom Fighters &amp; Scientists</h2>
+            </div>
+          </div>
+          <div className="ap-grid-3">
+            {pioneers.map((p) => (
+              <article className="ap-card" key={p.id} style={{ padding: 20 }}>
+                <span className="ap-card-meta">
+                  {p.domain} · {p.era}
+                </span>
+                <h3 style={{ margin: '6px 0' }}>{p.name}</h3>
+                <p style={{ fontSize: 13 }}>{p.contribution}</p>
+                <div className="ap-card-foot">
+                  <span>{p.district}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Food & GI Craft Trail */}
+      {foodTrail.length > 0 && (
+        <section className="ap-section">
+          <div className="ap-section-head">
+            <div>
+              <span className="ap-eyebrow">CULINARY &amp; HANDLOOM HERITAGE</span>
+              <h2>Andhra Food &amp; GI Craft Trail</h2>
+            </div>
+          </div>
+          <div className="ap-grid-4">
+            {foodTrail.map((f) => (
+              <article className="ap-card" key={f.id} style={{ padding: 18 }}>
+                <span className="ap-card-meta">
+                  {f.kind} · {f.origin}
+                </span>
+                <h3 style={{ margin: '6px 0', fontSize: 16 }}>{f.name}</h3>
+                <p style={{ fontSize: 12.5 }}>{f.note}</p>
+                <div className="ap-card-foot">
+                  <span>{f.district}</span>
                 </div>
               </article>
             ))}

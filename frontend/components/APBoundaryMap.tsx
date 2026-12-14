@@ -7,6 +7,7 @@ import LiveIntelligenceDesk, { useIntelligence, type Developments } from './Live
 import { ASSEMBLY_CONSTITUENCIES } from '../lib/apElectoral';
 import { SATELLITE_PINS, type PinCategory, type SatellitePin } from '../lib/apGeoPins';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
+import { AP_CORRIDOR_PATHS, AP_RIVER_PATHS } from '../lib/apPhase2';
 
 type Point = [number, number];
 type Polygon = Point[][];
@@ -71,6 +72,8 @@ export default function APBoundaryMap({
   const [localSelected, setLocalSelected] = useState(initialDistrict);
   const [layer, setLayer] = useState<Layer>('satellite');
   const [showLabels, setShowLabels] = useState(true);
+  const [showRivers, setShowRivers] = useState(true);
+  const [showCorridors, setShowCorridors] = useState(false);
   const [zoomOffset, setZoomOffset] = useState(0);
   const [activePinCats, setActivePinCats] = useState<Record<PinCategory, boolean>>({
     future: true,
@@ -255,7 +258,15 @@ export default function APBoundaryMap({
       }))
       .filter((item) => item.sx >= -20 && item.sx <= 940 && item.sy >= -20 && item.sy <= 620);
 
-    return { z, tiles, features, pins };
+    const projectLine = (pts: [number, number][]) =>
+      pts
+        .map(([lon, lat]) => `${(460 + (lonToWorldX(lon, z) - cx) * scale).toFixed(1)},${(300 + (latToWorldY(lat, z) - cy) * scale).toFixed(1)}`)
+        .join(' ');
+
+    const rivers = AP_RIVER_PATHS.map((r) => ({ ...r, pointsAttr: projectLine(r.points) }));
+    const corridors = AP_CORRIDOR_PATHS.map((c) => ({ ...c, pointsAttr: projectLine(c.points) }));
+
+    return { z, tiles, features, pins, rivers, corridors };
   }, [data, selected, zoomOffset, activePinCats]);
 
   const activeDossier = DISTRICT_DOSSIERS.find((d) => d.name.toLowerCase() === selected.toLowerCase());
@@ -428,6 +439,42 @@ export default function APBoundaryMap({
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setShowRivers((v) => !v)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '4px 10px',
+                borderRadius: 999,
+                border: `1px solid ${showRivers ? '#38bdf8' : 'rgba(148,163,184,0.28)'}`,
+                background: showRivers ? 'rgba(56,189,248,0.16)' : 'transparent',
+                color: showRivers ? '#fff' : '#94a3b8',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Rivers
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCorridors((v) => !v)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '4px 10px',
+                borderRadius: 999,
+                border: `1px solid ${showCorridors ? '#f59e0b' : 'rgba(148,163,184,0.28)'}`,
+                background: showCorridors ? 'rgba(245,158,11,0.16)' : 'transparent',
+                color: showCorridors ? '#fff' : '#94a3b8',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Corridors
+            </button>
           </div>
 
           <div className="ap-sat-svg-wrap" style={{ padding: 0, position: 'relative' }}>
@@ -536,6 +583,41 @@ export default function APBoundaryMap({
                     </g>
                   );
                 })}
+
+                {/* River Basins & Industrial Corridors */}
+                {showRivers &&
+                  mapScene.rivers.map((r) => (
+                    <polyline
+                      key={r.name}
+                      points={r.pointsAttr}
+                      fill="none"
+                      stroke={r.color}
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity={0.85}
+                      pointerEvents="none"
+                    >
+                      <title>{r.name}</title>
+                    </polyline>
+                  ))}
+
+                {showCorridors &&
+                  mapScene.corridors.map((c) => (
+                    <polyline
+                      key={c.name}
+                      points={c.pointsAttr}
+                      fill="none"
+                      stroke={c.color}
+                      strokeWidth={2.6}
+                      strokeDasharray="6 4"
+                      strokeLinecap="round"
+                      opacity={0.9}
+                      pointerEvents="none"
+                    >
+                      <title>{c.name}</title>
+                    </polyline>
+                  ))}
 
                 {/* Interactive GPS Pins */}
                 {mapScene.pins.map(({ pin, sx, sy }) => {

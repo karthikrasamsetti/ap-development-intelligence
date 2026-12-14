@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { AP_ECONOMY_METRICS } from '../../lib/apExtended';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
+import { AP_UNIVERSITIES } from '../../lib/apPhase2';
 
 export default function EconomyPage() {
   const { selectedDistrict, setSelectedDistrict, districtLabel } = useDistrictFilter();
@@ -19,6 +20,9 @@ export default function EconomyPage() {
   );
   const irrigation = AP_ECONOMY_METRICS.irrigationProjects.filter(
     (i) => !selectedDistrict || i.districts.some((d) => d.toLowerCase() === selectedDistrict.toLowerCase())
+  );
+  const universities = AP_UNIVERSITIES.filter(
+    (u) => !selectedDistrict || u.district.toLowerCase() === selectedDistrict.toLowerCase()
   );
 
   return (
@@ -188,6 +192,36 @@ export default function EconomyPage() {
         ) : (
           <div className="ap-card" style={{ padding: 20 }}>
             <p style={{ margin: 0 }}>Regional basin tanks and canal grids serve {selectedDistrict}.</p>
+          </div>
+        )}
+      </section>
+
+      {/* Universities & Tech Talent Ecosystem */}
+      <section className="ap-section">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">IIT · IISER · IIM · AIIMS · NIT · IIIT · UNIVERSITIES</span>
+            <h2>Higher Education &amp; Research Talent Hub ({universities.length})</h2>
+          </div>
+        </div>
+        {universities.length ? (
+          <div className="ap-grid-3">
+            {universities.map((u) => (
+              <article key={u.id} className="ap-card" style={{ padding: 18 }}>
+                <span className="ap-card-meta">{u.kind}</span>
+                <h3 style={{ margin: '6px 0 4px', fontSize: 17 }}>{u.name}</h3>
+                <p style={{ fontSize: 12.5 }}>{u.focus}</p>
+                <div className="ap-card-foot">
+                  <span>
+                    {u.city} · {u.district}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="ap-card" style={{ padding: 20 }}>
+            <p style={{ margin: 0 }}>No national/research university entry pinned directly in {selectedDistrict} in this registry.</p>
           </div>
         )}
       </section>

@@ -7,6 +7,13 @@ import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 export type AppLanguage = 'en' | 'te';
 export type AppTheme = 'light' | 'dark';
 
+export interface WatchlistItem {
+  id: string;
+  kind: 'District' | 'Project' | 'Tourism' | 'Scheme';
+  title: string;
+  href: string;
+}
+
 type DistrictContextValue = {
   selectedDistrict: string;
   setSelectedDistrict: (district: string) => void;
@@ -17,11 +24,15 @@ type DistrictContextValue = {
   setTheme: (theme: AppTheme) => void;
   t: (en: string, te?: string) => string;
   districtLabel: (name: string) => string;
+  watchlist: WatchlistItem[];
+  toggleWatchlist: (item: WatchlistItem) => void;
+  isWatched: (id: string) => boolean;
 };
 
 const STORAGE_DISTRICT = 'apdi:selectedDistrict';
 const STORAGE_LANG = 'apdi:language';
 const STORAGE_THEME = 'apdi:theme';
+const STORAGE_WATCH = 'apdi:watchlist';
 
 const DistrictContext = createContext<DistrictContextValue>({
   selectedDistrict: '',
@@ -33,6 +44,9 @@ const DistrictContext = createContext<DistrictContextValue>({
   setTheme: () => {},
   t: (en) => en,
   districtLabel: (name) => name,
+  watchlist: [],
+  toggleWatchlist: () => {},
+  isWatched: () => false,
 });
 
 export function DistrictProvider({ children }: { children: ReactNode }) {
@@ -64,6 +78,16 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
       return window.localStorage.getItem(STORAGE_THEME) === 'dark' ? 'dark' : 'light';
     } catch {
       return 'light';
+    }
+  });
+
+  const [watchlist, setWatchlist] = useState<WatchlistItem[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = window.localStorage.getItem(STORAGE_WATCH);
+      return raw ? (JSON.parse(raw) as WatchlistItem[]) : [];
+    } catch {
+      return [];
     }
   });
 
@@ -99,6 +123,21 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function toggleWatchlist(item: WatchlistItem) {
+    setWatchlist((prev) => {
+      const exists = prev.some((w) => w.id === item.id);
+      const next = exists ? prev.filter((w) => w.id !== item.id) : [item, ...prev].slice(0, 24);
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(STORAGE_WATCH, JSON.stringify(next));
+        } catch {}
+      }
+      return next;
+    });
+  }
+
+  const isWatched = (id: string) => watchlist.some((w) => w.id === id);
+
   function t(en: string, te?: string): string {
     if (language === 'en') return en;
     return te || TELUGU_LABELS[en] || en;
@@ -125,6 +164,9 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
         setTheme,
         t,
         districtLabel,
+        watchlist,
+        toggleWatchlist,
+        isWatched,
       }}
     >
       {children}

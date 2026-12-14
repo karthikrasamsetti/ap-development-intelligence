@@ -81,6 +81,15 @@ export default function APDaily({ section }: { section: Section }) {
   const meta = SECTION_META[section];
 
   const pulse = useIntelligence<{ news: NewsStory[]; archive: NewsStory[]; message?: string }>('/api/ap-pulse');
+  const digest = useIntelligence<{
+    total: number;
+    takeaways: string[];
+    counts: Record<string, number>;
+  }>(
+    section === 'news'
+      ? `/api/ai-news-digest${selectedDistrict ? `?district=${encodeURIComponent(selectedDistrict)}` : ''}`
+      : null
+  );
   const stories = useMemo(() => {
     const all = [...(pulse?.data?.news ?? []), ...(pulse?.data?.archive ?? [])];
     const dist = selectedDistrict.toLowerCase();
@@ -137,6 +146,26 @@ export default function APDaily({ section }: { section: Section }) {
           </Link>
         </div>
       </section>
+
+      {section === 'news' && digest?.data && (
+        <section className="ap-agent-panel" style={{ marginBottom: 24 }}>
+          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+            ✦ LIVE AI NEWS DIGEST · {selectedDistrict ? selectedDistrict.toUpperCase() : 'STATEWIDE'} ({digest.data.total} HEADLINES)
+          </span>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0' }}>
+            {Object.entries(digest.data.counts).map(([cat, count]) => (
+              <span key={cat} className="ap-glass-pill">
+                {cat.toUpperCase()}: {count}
+              </span>
+            ))}
+          </div>
+          <ul style={{ margin: 0, paddingLeft: 18, color: '#e2e8f0', fontSize: 13.5, lineHeight: 1.6 }}>
+            {digest.data.takeaways.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {!pulse?.data ? (
         <div className="ap-card" style={{ padding: 24 }}>

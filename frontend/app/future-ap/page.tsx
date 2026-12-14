@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { DevelopmentArea } from '../../components/LiveIntelligenceDesk';
 import { AP_STATE_SNAPSHOT, FUTURE_AP_PROJECTS } from '../../lib/apKnowledge';
+import { FUTURE_GANTT_MILESTONES } from '../../lib/apPhase2';
 
 const HUBS = ['All Hubs', 'Visakhapatnam', 'Amaravati', 'Tirupati', 'Coastal Corridor', 'Rayalaseema', 'Statewide'] as const;
 
@@ -105,6 +106,40 @@ export default function FutureAPPage() {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* 2025-2047 Milestone Gantt Tracker */}
+      <section className="ap-section">
+        <div className="ap-card" style={{ padding: 22 }}>
+          <span className="ap-card-meta">EXECUTION TIMELINE · 2025 → 2030+</span>
+          <h2 style={{ margin: '6px 0 16px' }}>Future AP Milestone Progress Tracker</h2>
+          <div style={{ display: 'grid', gap: 14 }}>
+            {FUTURE_GANTT_MILESTONES.filter(
+              (g) => !selectedDistrict || g.district.toLowerCase() === selectedDistrict.toLowerCase()
+            ).map((g) => (
+              <div key={g.id} style={{ paddingBottom: 12, borderBottom: '1px solid var(--ap-line)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: 13.5 }}>
+                  <strong>{g.title}</strong>
+                  <span style={{ fontFamily: 'var(--ap-font-mono)', fontSize: 12, color: 'var(--ap-teal-dark)', fontWeight: 700 }}>
+                    {g.window} · {g.progressPct}% ({g.status})
+                  </span>
+                </div>
+                <div style={{ height: 9, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden', margin: '6px 0' }}>
+                  <div
+                    style={{
+                      width: `${g.progressPct}%`,
+                      height: '100%',
+                      background: 'linear-gradient(90deg, #0d9488, #0284c7)',
+                    }}
+                  />
+                </div>
+                <small style={{ color: 'var(--ap-muted)' }}>
+                  {g.district} · {g.milestone}
+                </small>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

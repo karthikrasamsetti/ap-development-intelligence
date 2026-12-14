@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
+import AudioBriefButton from './AudioBriefButton';
 import { useDistrictFilter } from './DistrictContext';
 import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
@@ -46,10 +47,18 @@ const safe = (url: string) => {
 function DistrictIntelligenceInner() {
   const searchParams = useSearchParams();
   const paramDistrict = searchParams.get('selected') || '';
-  const { selectedDistrict: globalDistrict, setSelectedDistrict: setGlobalDistrict } = useDistrictFilter();
+  const { selectedDistrict: globalDistrict, setSelectedDistrict: setGlobalDistrict, toggleWatchlist, isWatched } =
+    useDistrictFilter();
 
   const [feed, setFeed] = useState<Feed | null>(null);
-  const [weather, setWeather] = useState<{ temperatureC: number | null; condition: string; windKmh: number | null } | null>(null);
+  const [weather, setWeather] = useState<{
+    temperatureC: number | null;
+    condition: string;
+    windKmh: number | null;
+    usAqi: number | null;
+    aqiLabel: string;
+    pm25: number | null;
+  } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [regionFilter, setRegionFilter] = useState('All regions');
@@ -230,8 +239,27 @@ function DistrictIntelligenceInner() {
                 {weather && weather.temperatureC != null && (
                   <span className="ap-glass-pill">
                     {weather.temperatureC}°C · {weather.condition}
+                    {weather.usAqi != null ? ` · AQI ${weather.usAqi} (${weather.aqiLabel})` : ''}
                   </span>
                 )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    toggleWatchlist({
+                      id: `dist-${selectedDossier.name}`,
+                      kind: 'District',
+                      title: selectedDossier.name,
+                      href: '/districts',
+                    })
+                  }
+                  className="ap-btn no-print"
+                >
+                  {isWatched(`dist-${selectedDossier.name}`) ? '★ Saved' : '☆ Save District'}
+                </button>
+                <AudioBriefButton
+                  label="Listen Dossier"
+                  text={`${selectedDossier.name} district, headquarters ${selectedDossier.hq}. ${selectedDossier.tagline}. History: ${selectedDossier.history} Present: ${selectedDossier.present} Future: ${selectedDossier.future}`}
+                />
                 <button
                   type="button"
                   onClick={() => window.print()}

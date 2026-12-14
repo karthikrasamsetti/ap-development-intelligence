@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+
+test('28-district GeoJSON contains all 28 AP districts including Markapuram & Polavaram', () => {
+  const geo = JSON.parse(fs.readFileSync(path.join(root, 'public/data/ap-districts-28.geojson'), 'utf8'));
+  assert.equal(geo.type, 'FeatureCollection');
+  assert.equal(geo.features.length, 28);
+  const names = new Set(geo.features.map((f) => f.properties.district));
+  assert.ok(names.has('Markapuram'));
+  assert.ok(names.has('Polavaram'));
+  assert.ok(names.has('Visakhapatnam'));
+  assert.ok(names.has('Tirupati'));
+});
+
+test('Electoral dataset contains exact 25 Lok Sabha & 175 Assembly seats with 2024 totals', () => {
+  const src = fs.readFileSync(path.join(root, 'lib/apElectoral.ts'), 'utf8');
+  const lsMatches = src.match(/no:\s*\d+/g) || [];
+  assert.equal(lsMatches.length, 25);
+
+  const acRows = src.match(/row\([^\n]+\)/g) || [];
+  assert.equal(acRows.length, 175);
+
+  const countParty = (p) => (src.match(new RegExp(`,\\s*'${p}'`, 'g')) || []).length;
+  assert.equal(countParty('TDP'), 135);
+  assert.equal(countParty('JSP'), 21);
+  assert.equal(countParty('BJP'), 8);
+  assert.equal(countParty('YSRCP'), 11);
+});
+
+test('All 28 district HQs have coordinates in apGeoPins.ts', () => {
+  const geo = JSON.parse(fs.readFileSync(path.join(root, 'public/data/ap-districts-28.geojson'), 'utf8'));
+  const pinsSrc = fs.readFileSync(path.join(root, 'lib/apGeoPins.ts'), 'utf8');
+  for (const feat of geo.features) {
+    const name = feat.properties.district;
+    assert.ok(pinsSrc.includes(name), `Missing coordinates for district: ${name}`);
+  }
+});
+
+test('All local /media/*.webp images referenced in knowledge & tourism exist on disk', () => {
+  const mediaFiles = new Set(fs.readdirSync(path.join(root, 'public/media')));
+  for (const file of ['lib/apKnowledge.ts', 'lib/apTourism.ts', 'components/APAtlas.tsx']) {
+    const txt = fs.readFileSync(path.join(root, file), 'utf8');
+    const refs = txt.match(/\/media\/([a-zA-Z0-9._-]+)/g) || [];
+    for (const ref of refs) {
+      const name = ref.replace('/media/', '');
+      assert.ok(mediaFiles.has(name), `Missing image ${name} referenced in ${file}`);
+    }
+  }
+});

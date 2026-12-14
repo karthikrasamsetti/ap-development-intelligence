@@ -50,10 +50,22 @@ const navigation = [
 function WorkspaceShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [openedAt, setOpenedAt] = useState<string | null>(null);
+  const [watchOpen, setWatchOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const open = openedAt === path;
-  const { selectedDistrict, setSelectedDistrict, allDistricts, language, setLanguage, theme, setTheme, t, districtLabel } =
-    useDistrictFilter();
+  const {
+    selectedDistrict,
+    setSelectedDistrict,
+    allDistricts,
+    language,
+    setLanguage,
+    theme,
+    setTheme,
+    t,
+    districtLabel,
+    watchlist,
+    toggleWatchlist,
+  } = useDistrictFilter();
 
   if (path === '/design-preview' || path === '/admin' || path.startsWith('/admin/')) return children;
 
@@ -191,6 +203,14 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
             <CommandPalette />
             <button
               type="button"
+              onClick={() => setWatchOpen((v) => !v)}
+              className="ap-chip-btn"
+              title="My Saved AP Watchlist"
+            >
+              ★ Saved ({watchlist.length})
+            </button>
+            <button
+              type="button"
               onClick={() => setLanguage(language === 'en' ? 'te' : 'en')}
               className="ap-chip-btn"
               title="Toggle English / Telugu"
@@ -210,6 +230,67 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
         </header>
+
+        {watchOpen && (
+          <div
+            style={{
+              background: 'var(--ap-surface)',
+              borderBottom: '1px solid var(--ap-line)',
+              padding: '12px clamp(16px, 3vw, 40px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <strong style={{ fontSize: 12 }}>★ My AP Watchlist:</strong>
+              {watchlist.length === 0 ? (
+                <span style={{ fontSize: 12, color: 'var(--ap-muted)' }}>
+                  Bookmark any district, project, or destination to pin it here.
+                </span>
+              ) : (
+                watchlist.map((w) => (
+                  <span
+                    key={w.id}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '4px 10px',
+                      borderRadius: 999,
+                      border: '1px solid var(--ap-line-strong)',
+                      fontSize: 12,
+                    }}
+                  >
+                    <Link
+                      href={w.href}
+                      onClick={() => {
+                        if (w.kind === 'District') setSelectedDistrict(w.title);
+                        setWatchOpen(false);
+                      }}
+                      style={{ color: 'var(--ap-teal-dark)', fontWeight: 700 }}
+                    >
+                      {w.kind}: {w.title}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => toggleWatchlist(w)}
+                      aria-label={`Remove ${w.title}`}
+                      style={{ border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--ap-muted)' }}
+                    >
+                      ✕
+                    </button>
+                  </span>
+                ))
+              )}
+            </div>
+            <button type="button" onClick={() => setWatchOpen(false)} className="ap-chip-btn" style={{ padding: '4px 10px' }}>
+              Close
+            </button>
+          </div>
+        )}
 
         <div className="ad-workspace-content">{children}</div>
       </div>
