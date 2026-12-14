@@ -53,6 +53,8 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
 | [AI Agents Studio](http://127.0.0.1:3000/ai-agents) | Voice & streaming multi-agent workbench |
 | [AI Impact Lab & Quiz](http://127.0.0.1:3000/ai-lab) | Swarna Andhra 2047 GSDP What-If Simulator, 4-Agent AI Council Debate, Sector Radar & AP Quiz |
 | [Weather & Climate Radar](http://127.0.0.1:3000/weather) | Live 28-district temperature, AQI, coastal wind advisories & 5-day forecast |
+| [3D Horizon Skyline](http://127.0.0.1:3000/horizon-3d) | Interactive 3D isometric extruded map across all 28 AP districts |
+| [Reservoirs & Water Grid](http://127.0.0.1:3000/water-grid) | Polavaram, Dowleswaram, Prakasam Barrage, Srisailam & Veligonda command simulator |
 | [Daily Briefing](http://127.0.0.1:3000/briefing-history) | Published editions and source links |
 | [Review Queue](http://127.0.0.1:3000/admin/review-workflow) | Drafts, search leads, and linked evidence (requires `APDI_ADMIN_TOKEN`) |
 | [API Docs](http://127.0.0.1:8000/docs) | Interactive FastAPI reference |

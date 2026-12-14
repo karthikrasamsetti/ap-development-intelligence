@@ -1,9 +1,20 @@
 'use client';
 
-import { FormEvent, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { FormEvent, Suspense, useEffect, useMemo, useState } from 'react';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { AP_QUIZ_QUESTIONS } from '../../lib/apQuiz';
+
+type SavedScenario = {
+  id: string;
+  label: string;
+  aiCapexB: number;
+  greenGw: number;
+  portScale: number;
+  irrigationPct: number;
+  gsdp2047: number;
+};
 
 type LabTab = 'simulator' | 'council' | 'quiz' | 'radar';
 
@@ -32,15 +43,18 @@ const COUNCIL_PRESETS = [
   'Maximizing Google $15B Vizag AI Hub & Amaravati Quantum Valley jobs for local AP university graduates',
 ];
 
-export default function AILabPage() {
+function AILabInner() {
+  const searchParams = useSearchParams();
   const { selectedDistrict } = useDistrictFilter();
   const [tab, setTab] = useState<LabTab>('simulator');
 
-  // 1. 2047 Simulator State
-  const [aiCapexB, setAiCapexB] = useState(18); // $B
-  const [greenGw, setGreenGw] = useState(49); // GW
-  const [portScale, setPortScale] = useState(2.2); // x cargo multiplier
-  const [irrigationPct, setIrrigationPct] = useState(80); // %
+  // 1. 2047 Simulator State (initialized from URL params when shared)
+  const [aiCapexB, setAiCapexB] = useState(() => Number(searchParams.get('ai')) || 18); // $B
+  const [greenGw, setGreenGw] = useState(() => Number(searchParams.get('gw')) || 49); // GW
+  const [portScale, setPortScale] = useState(() => Number(searchParams.get('port')) || 2.2); // x cargo multiplier
+  const [irrigationPct, setIrrigationPct] = useState(() => Number(searchParams.get('irr')) || 80); // %
+  const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([]);
+  const [copiedUrl, setCopiedUrl] = useState(false);
 
   const sim = useMemo(() => {
     const base2025 = 0.21; // ~$0.21T GSDP baseline illustrative starting point
@@ -73,6 +87,13 @@ export default function AILabPage() {
   const [councilBusy, setCouncilBusy] = useState(false);
   const [councilErr, setCouncilErr] = useState('');
   const [councilRes, setCouncilRes] = useState<CouncilResponse | null>(null);
+  const [revealCount, setRevealCount] = useState(4);
+
+  useEffect(() => {
+    if (!councilRes || revealCount > councilRes.perspectives.length) return;
+    const t = setTimeout(() => setRevealCount((c) => c + 1), 360);
+    return () => clearTimeout(t);
+  }, [councilRes, revealCount]);
 
   async function runCouncil(text: string) {
     if (text.trim().length < 5) return;
@@ -86,6 +107,7 @@ export default function AILabPage() {
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'Council request failed');
+      setRevealCount(1);
       setCouncilRes(data);
     } catch (e) {
       setCouncilErr(e instanceof Error ? e.message : 'Unable to reach AI Council');
@@ -238,18 +260,73 @@ export default function AILabPage() {
                 <input type="range" min={40} max={100} step={5} value={irrigationPct} onChange={(e) => setIrrigationPct(Number(e.target.value))} />
               </label>
 
-              <button
-                type="button"
-                className="ap-btn ap-btn-teal"
-                onClick={() => {
-                  const q = `Evaluating a ${sim.annualGrowth}% AP growth path reaching $${sim.gsdp2047}T by 2047 with $${aiCapexB}B AI/Quantum capex and ${greenGw} GW clean power`;
-                  setTopic(q);
-                  setTab('council');
-                  runCouncil(q);
-                }}
-              >
-                ✦ Send This Scenario to AI Council Debate →
-              </button>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="ap-btn ap-btn-teal"
+                  onClick={() => {
+                    const q = `Evaluating a ${sim.annualGrowth}% AP growth path reaching $${sim.gsdp2047}T by 2047 with $${aiCapexB}B AI/Quantum capex and ${greenGw} GW clean power`;
+                    setTopic(q);
+                    setTab('council');
+                    runCouncil(q);
+                  }}
+                >
+                  ✦ Debate Scenario in AI Council →
+                </button>
+                <button
+                  type="button"
+                  className="ap-btn"
+                  onClick={() => {
+                    const item: SavedScenario = {
+                      id: `${Date.now()}`,
+                      label: `${selectedDistrict || 'AP'} · $${sim.gsdp2047}T`,
+                      aiCapexB,
+                      greenGw,
+                      portScale,
+                      irrigationPct,
+                      gsdp2047: sim.gsdp2047,
+                    };
+                    setSavedScenarios((prev) => [item, ...prev].slice(0, 4));
+                  }}
+                >
+                  + Pin Snapshot ({savedScenarios.length}/4)
+                </button>
+                <button
+                  type="button"
+                  className="ap-btn"
+                  onClick={() => {
+                    const u = new URL(window.location.href);
+                    u.searchParams.set('ai', String(aiCapexB));
+                    u.searchParams.set('gw', String(greenGw));
+                    u.searchParams.set('port', String(portScale));
+                    u.searchParams.set('irr', String(irrigationPct));
+                    navigator.clipboard?.writeText(u.toString());
+                    setCopiedUrl(true);
+                    setTimeout(() => setCopiedUrl(false), 1800);
+                  }}
+                >
+                  {copiedUrl ? '✓ Share Link Copied' : '🔗 Copy Share URL'}
+                </button>
+              </div>
+              {savedScenarios.length > 0 && (
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
+                  {savedScenarios.map((sc) => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      className="ap-chip-btn"
+                      onClick={() => {
+                        setAiCapexB(sc.aiCapexB);
+                        setGreenGw(sc.greenGw);
+                        setPortScale(sc.portScale);
+                        setIrrigationPct(sc.irrigationPct);
+                      }}
+                    >
+                      Load {sc.label} ({sc.greenGw} GW)
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="ap-card" style={{ padding: 22 }}>
@@ -347,7 +424,7 @@ export default function AILabPage() {
               </div>
 
               <div className="ap-trace-strip">
-                {councilRes.perspectives.map((p) => (
+                {councilRes.perspectives.slice(0, revealCount).map((p) => (
                   <div className="ap-trace-node" key={p.agent} style={{ padding: 16 }}>
                     <strong style={{ fontSize: 14 }}>{p.agent}</strong>
                     <div style={{ color: '#7dd3fc', fontSize: 11, marginBottom: 8 }}>{p.stance}</div>
@@ -356,12 +433,18 @@ export default function AILabPage() {
                 ))}
               </div>
 
-              <div className="ap-synthesis-box" style={{ marginBottom: 0 }}>
-                <strong style={{ color: '#5eead4', display: 'block', marginBottom: 6 }}>
-                  ⚖ Chief Strategist Moderator Consensus
-                </strong>
-                {councilRes.verdict}
-              </div>
+              {revealCount > councilRes.perspectives.length ? (
+                <div className="ap-synthesis-box" style={{ marginBottom: 0 }}>
+                  <strong style={{ color: '#5eead4', display: 'block', marginBottom: 6 }}>
+                    ⚖ Chief Strategist Moderator Consensus
+                  </strong>
+                  {councilRes.verdict}
+                </div>
+              ) : (
+                <div style={{ fontSize: 12, color: '#7dd3fc' }}>
+                  ⏳ Streaming live synthesis from 4-agent policy graph...
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -542,5 +625,13 @@ export default function AILabPage() {
         </section>
       )}
     </main>
+  );
+}
+
+export default function AILabPage() {
+  return (
+    <Suspense fallback={<main className="ap-portal">Loading AI Impact Lab…</main>}>
+      <AILabInner />
+    </Suspense>
   );
 }

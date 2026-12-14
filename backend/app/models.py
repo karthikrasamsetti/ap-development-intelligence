@@ -1,5 +1,5 @@
 from datetime import date, datetime, timezone
-from sqlalchemy import UniqueConstraint, Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import UniqueConstraint, Boolean, Date, DateTime, Float, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .db import Base
 
@@ -144,3 +144,16 @@ class DailyBriefing(Base):
     content_json: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WeatherSnapshot(Base):
+    __tablename__ = "weather_snapshots"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    district: Mapped[str] = mapped_column(String(100), index=True, nullable=False)
+    temperature_c: Mapped[float | None] = mapped_column(Float)
+    humidity_pct: Mapped[float | None] = mapped_column(Float)
+    wind_kmh: Mapped[float | None] = mapped_column(Float)
+    us_aqi: Mapped[int | None] = mapped_column(Integer)
+    condition: Mapped[str] = mapped_column(String(80), default="Clear")
+    advisory_tag: Mapped[str] = mapped_column(String(80), default="Optimal Field Ops")
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)

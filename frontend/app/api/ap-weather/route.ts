@@ -107,6 +107,66 @@ export async function GET(req: NextRequest) {
   const mode = req.nextUrl.searchParams.get('mode') || 'single';
   const cache = globalCache.__apWeatherCache!;
 
+  if (mode === 'history') {
+    const district = req.nextUrl.searchParams.get('district') || 'Guntur';
+    const resolvedName =
+      Object.keys(DISTRICT_COORDS).find((k) => k.toLowerCase() === district.toLowerCase()) || 'Guntur';
+    const coords = DISTRICT_COORDS[resolvedName] || { lat: 16.506, lon: 80.648 };
+
+    const cachedHist = cache.get(`hist:${resolvedName}`);
+    if (cachedHist && Date.now() - cachedHist.ts < CACHE_TTL_MS) {
+      return NextResponse.json({ ...(cachedHist.data as object), cached: true });
+    }
+
+    const api = backendBase();
+    if (api) {
+      try {
+        const res = await fetch(
+          `${api}/api/v1/public/weather/history?district=${encodeURIComponent(resolvedName)}`,
+          { signal: AbortSignal.timeout(4500), cache: 'no-store' }
+        );
+        if (res.ok) {
+          const payload = await res.json();
+          if (Array.isArray(payload?.points) && payload.points.length > 0) {
+            cache.set(`hist:${resolvedName}`, { ts: Date.now(), data: payload });
+          }
+          return NextResponse.json(payload);
+        }
+      } catch {
+        // fallback to direct hourly
+      }
+    }
+
+    try {
+      const hUrl = new URL('https://api.open-meteo.com/v1/forecast');
+      hUrl.searchParams.set('latitude', String(coords.lat));
+      hUrl.searchParams.set('longitude', String(coords.lon));
+      hUrl.searchParams.set('hourly', 'temperature_2m,wind_speed_10m');
+      hUrl.searchParams.set('past_hours', '12');
+      hUrl.searchParams.set('forecast_hours', '12');
+      hUrl.searchParams.set('timezone', 'Asia/Kolkata');
+
+      const res = await fetch(hUrl.toString(), { signal: AbortSignal.timeout(4500), cache: 'no-store' });
+      if (!res.ok) throw new Error('Hourly failed');
+      const data = await res.json();
+      const hourly = data.hourly || {};
+      const times: string[] = Array.isArray(hourly.time) ? hourly.time : [];
+      const temps: number[] = Array.isArray(hourly.temperature_2m) ? hourly.temperature_2m : [];
+      const winds: number[] = Array.isArray(hourly.wind_speed_10m) ? hourly.wind_speed_10m : [];
+      const points = times.slice(0, 24).map((t, i) => ({
+        time: t,
+        temperatureC: temps[i] ?? null,
+        windKmh: winds[i] ?? null,
+        usAqi: null,
+      }));
+      const payload = { district: resolvedName, source: 'next-open-meteo-hourly', points };
+      cache.set(`hist:${resolvedName}`, { ts: Date.now(), data: payload });
+      return NextResponse.json(payload);
+    } catch {
+      return NextResponse.json({ district: resolvedName, source: 'offline', points: [] });
+    }
+  }
+
   if (mode === 'grid') {
     const cached = cache.get('grid:28');
     if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {

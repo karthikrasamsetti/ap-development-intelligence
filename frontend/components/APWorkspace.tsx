@@ -29,6 +29,8 @@ const navigation = [
     links: [
       ['Districts (28)', '/districts', '28'],
       ['Satellite District Map', '/ap-map', 'SAT'],
+      ['3D Horizon Skyline', '/horizon-3d', '3D'],
+      ['Reservoirs & Water Grid', '/water-grid', 'TMC'],
       ['Economy & Corridors', '/economy', 'GSDP'],
       ['Compare Districts', '/compare', 'VS'],
       ['Future AP 2047', '/future-ap', '2026'],

@@ -2,7 +2,21 @@
 
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
+import AudioBriefButton from './AudioBriefButton';
+import { useDistrictFilter } from './DistrictContext';
 import { safeExternal } from '../lib/liveFeed';
+
+type SpeechWin = Window & {
+  SpeechRecognition?: new () => {
+    lang: string;
+    interimResults: boolean;
+    onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+    onerror: (() => void) | null;
+    onend: (() => void) | null;
+    start: () => void;
+  };
+  webkitSpeechRecognition?: SpeechWin['SpeechRecognition'];
+};
 
 type AgentStep = {
   agent: string;
@@ -40,12 +54,38 @@ const QUICK_PROMPTS = [
 ];
 
 export default function APAgentCopilot() {
+  const { language, selectedDistrict } = useDistrictFilter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<'auto' | 'historian' | 'future' | 'tourism'>('auto');
   const [busy, setBusy] = useState(false);
+  const [listening, setListening] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<AgentResponse | null>(null);
+
+  function startVoiceInput() {
+    const win = window as SpeechWin;
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setError('Voice recognition requires Chrome/Edge/Safari SpeechRecognition.');
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = language === 'te' ? 'te-IN' : 'en-IN';
+    rec.interimResults = false;
+    setListening(true);
+    setError('');
+    rec.onresult = (ev) => {
+      const text = ev.results?.[0]?.[0]?.transcript || '';
+      if (text) {
+        setQuery(text);
+        runQuery(text);
+      }
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    rec.start();
+  }
 
   async function runQuery(text: string, selectedMode = mode) {
     const trimmed = text.trim();
@@ -53,10 +93,14 @@ export default function APAgentCopilot() {
     setBusy(true);
     setError('');
     try {
+      const qFinal =
+        selectedDistrict && !trimmed.toLowerCase().includes(selectedDistrict.toLowerCase())
+          ? `${trimmed} (${selectedDistrict})`
+          : trimmed;
       const res = await fetch('/api/ai-agents', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: trimmed, agentMode: selectedMode }),
+        body: JSON.stringify({ query: qFinal, agentMode: selectedMode, lang: language }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Agent execution failed');
@@ -145,7 +189,7 @@ export default function APAgentCopilot() {
             <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 6 }}>
               <input
                 aria-label="Ask AP AI Agents"
-                placeholder="Ask about AP history, future, districts, tourism..."
+                placeholder={language === 'te' ? 'ఆంధ్రప్రదేశ్ గురించి అడగండి...' : 'Ask about AP history, future, districts...'}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 style={{
@@ -157,6 +201,15 @@ export default function APAgentCopilot() {
                 }}
               />
               <button
+                type="button"
+                onClick={startVoiceInput}
+                title={`Voice input (${language === 'te' ? 'Telugu' : 'English'})`}
+                className="ap-chip-btn"
+                style={{ padding: '8px 10px' }}
+              >
+                {listening ? '🔴' : '🎙'}
+              </button>
+              <button
                 type="submit"
                 disabled={busy || query.trim().length < 3}
                 className="ap-btn ap-btn-teal"
@@ -165,6 +218,8 @@ export default function APAgentCopilot() {
                 {busy ? '…' : 'Run'}
               </button>
             </form>
+
+            {result && <AudioBriefButton label="Speak Reply" text={result.synthesis} />}
 
             {!result && !busy && (
               <div style={{ display: 'grid', gap: 6 }}>

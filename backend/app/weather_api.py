@@ -133,6 +133,29 @@ def _resolve_district(name: str) -> str:
     return "Guntur"
 
 
+def _record_weather_snapshot(payload: dict[str, Any]) -> None:
+    """Best-effort PostgreSQL snapshot write; silently skips when DB table isn't migrated."""
+    try:
+        from .db import SessionLocal
+        from .models import WeatherSnapshot
+
+        with SessionLocal() as session:
+            session.add(
+                WeatherSnapshot(
+                    district=str(payload["district"]),
+                    temperature_c=payload.get("temperatureC"),
+                    humidity_pct=payload.get("humidityPct"),
+                    wind_kmh=payload.get("windKmh"),
+                    us_aqi=int(payload["usAqi"]) if payload.get("usAqi") is not None else None,
+                    condition=str(payload.get("condition") or "Clear"),
+                    advisory_tag=str((payload.get("advisory") or {}).get("tag") or "Normal"),
+                )
+            )
+            session.commit()
+    except Exception:
+        pass
+
+
 @router.get("")
 async def get_district_weather(district: str = Query("Guntur")) -> dict[str, Any]:
     resolved = _resolve_district(district)
@@ -211,6 +234,7 @@ async def get_district_weather(district: str = Query("Guntur")) -> dict[str, Any
             "updatedAt": datetime.now(timezone.utc).isoformat(),
         }
         _CACHE[cache_key] = (now, payload)
+        await asyncio.to_thread(_record_weather_snapshot, payload)
         return payload
     except Exception:
         return {
@@ -367,3 +391,74 @@ async def get_statewide_weather_grid() -> dict[str, Any]:
             ],
             "updatedAt": datetime.now(timezone.utc).isoformat(),
         }
+
+
+@router.get("/history")
+async def get_weather_history(district: str = Query("Guntur")) -> dict[str, Any]:
+    """Return DB weather snapshots if available, or 24h Open-Meteo hourly telemetry curve."""
+    resolved = _resolve_district(district)
+    meta = DISTRICT_COORDS[resolved]
+
+    db_points: list[dict[str, Any]] = []
+    try:
+        from sqlalchemy import desc, select
+        from .db import SessionLocal
+        from .models import WeatherSnapshot
+
+        def _query_db() -> list[dict[str, Any]]:
+            with SessionLocal() as session:
+                rows = session.scalars(
+                    select(WeatherSnapshot)
+                    .where(WeatherSnapshot.district == resolved)
+                    .order_by(desc(WeatherSnapshot.recorded_at))
+                    .limit(24)
+                ).all()
+                return [
+                    {
+                        "time": r.recorded_at.isoformat(),
+                        "temperatureC": r.temperature_c,
+                        "windKmh": r.wind_kmh,
+                        "usAqi": r.us_aqi,
+                    }
+                    for r in reversed(rows)
+                ]
+
+        db_points = await asyncio.to_thread(_query_db)
+    except Exception:
+        db_points = []
+
+    if len(db_points) >= 4:
+        return {
+            "district": resolved,
+            "source": "postgresql-snapshots",
+            "points": db_points,
+        }
+
+    qs = urllib.parse.urlencode(
+        {
+            "latitude": meta["lat"],
+            "longitude": meta["lon"],
+            "hourly": "temperature_2m,wind_speed_10m",
+            "past_hours": 12,
+            "forecast_hours": 12,
+            "timezone": "Asia/Kolkata",
+        }
+    )
+    try:
+        data = await asyncio.to_thread(_fetch_json, f"https://api.open-meteo.com/v1/forecast?{qs}", 5.0)
+        hourly = data.get("hourly") or {}
+        times = hourly.get("time") or []
+        temps = hourly.get("temperature_2m") or []
+        winds = hourly.get("wind_speed_10m") or []
+        points = [
+            {
+                "time": times[i],
+                "temperatureC": temps[i] if i < len(temps) else None,
+                "windKmh": winds[i] if i < len(winds) else None,
+                "usAqi": None,
+            }
+            for i in range(min(24, len(times)))
+        ]
+        return {"district": resolved, "source": "open-meteo-hourly", "points": points}
+    except Exception:
+        return {"district": resolved, "source": "offline", "points": []}

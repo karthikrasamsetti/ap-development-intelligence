@@ -70,6 +70,8 @@ export default function WeatherRadarPage() {
   const [gridSource, setGridSource] = useState<string>('loading');
   const [gridUpdated, setGridUpdated] = useState<string>('');
   const [detail, setDetail] = useState<SingleForecast | null>(null);
+  const [historyPts, setHistoryPts] = useState<Array<{ time: string; temperatureC: number | null }>>([]);
+  const [historySource, setHistorySource] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('temp');
   const [zoneFilter, setZoneFilter] = useState<'all' | 'coastal' | 'inland'>('all');
   const [reloadTick, setReloadTick] = useState(0);
@@ -98,6 +100,15 @@ export default function WeatherRadarPage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (!cancelled && json) setDetail(json);
+      })
+      .catch(() => {});
+    fetch(`/api/ap-weather?mode=history&district=${encodeURIComponent(focusDistrict)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!cancelled && json) {
+          setHistoryPts(Array.isArray(json.points) ? json.points : []);
+          setHistorySource(json.source || '');
+        }
       })
       .catch(() => {});
     return () => {
@@ -335,6 +346,31 @@ export default function WeatherRadarPage() {
                   </div>
                 </div>
               )}
+
+              {historyPts.filter((p) => p.temperatureC != null).length > 1 && (() => {
+                const valid = historyPts.filter((p) => p.temperatureC != null) as Array<{ time: string; temperatureC: number }>;
+                const minT = Math.min(...valid.map((p) => p.temperatureC));
+                const maxT = Math.max(...valid.map((p) => p.temperatureC));
+                const span = Math.max(1, maxT - minT);
+                const pts = valid
+                  .map((p, idx) => {
+                    const x = 10 + (idx / Math.max(1, valid.length - 1)) * 340;
+                    const y = 62 - ((p.temperatureC - minT) / span) * 46;
+                    return `${x.toFixed(1)},${y.toFixed(1)}`;
+                  })
+                  .join(' ');
+                return (
+                  <div style={{ padding: 12, borderRadius: 12, border: '1px solid var(--ap-line)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, marginBottom: 6 }}>
+                      <strong style={{ color: 'var(--ap-muted)' }}>24H TEMPERATURE SPARKLINE ({historySource || 'history'})</strong>
+                      <span style={{ fontWeight: 700 }}>{minT.toFixed(1)}°C – {maxT.toFixed(1)}°C</span>
+                    </div>
+                    <svg viewBox="0 0 360 72" style={{ width: '100%', height: 64 }}>
+                      <polyline points={pts} fill="none" stroke="var(--ap-teal)" strokeWidth="2.5" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                );
+              })()}
             </>
           )}
         </div>

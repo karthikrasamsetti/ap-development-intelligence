@@ -28,6 +28,8 @@ const PAGES: SearchHit[] = [
   { id: 'p-ai', kind: 'Page', title: 'AI Agents Studio', subtitle: 'Multi-Agent LangGraph analyst squad', href: '/ai-agents' },
   { id: 'p-lab', kind: 'Page', title: 'AI Impact Lab & 2047 Simulator', subtitle: 'What-If GSDP Simulator, 4-Agent AI Council, Radar & AP Quiz', href: '/ai-lab' },
   { id: 'p-weather', kind: 'Page', title: 'AP Weather & Climate Radar', subtitle: 'Live 28-district telemetry, US AQI, coastal winds & 5-day forecast', href: '/weather' },
+  { id: 'p-3d', kind: 'Page', title: '3D AP Horizon Skyline', subtitle: 'Interactive 3D extruded isometric map of all 28 AP districts', href: '/horizon-3d' },
+  { id: 'p-water', kind: 'Page', title: 'AP Reservoirs & Irrigation Grid', subtitle: 'Polavaram, Srisailam, Prakasam Barrage, Veligonda & HNSS telemetry', href: '/water-grid' },
 ];
 
 export default function CommandPalette() {

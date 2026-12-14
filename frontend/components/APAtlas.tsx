@@ -100,6 +100,8 @@ const modules = [
   ['AI Agents Studio & GO Extractor', '/ai-agents', 'Voice/streaming LangGraph squad, GO/PDF extractor & investor advisor.'],
   ['AI Impact Lab & 2047 Sim', '/ai-lab', 'What-If 2047 GSDP Simulator, 4-Agent AI Council, Radar & AP Quiz.'],
   ['Weather & Climate Radar', '/weather', 'Live 28-district telemetry, AQI, coastal wind radar & 5-day outlooks.'],
+  ['3D Horizon Skyline (28)', '/horizon-3d', 'Interactive isometric 3D district columns for capex, clean energy & weather.'],
+  ['Reservoirs & Water Grid', '/water-grid', 'Polavaram, Dowleswaram, Prakasam, Srisailam & Veligonda command simulator.'],
   ['Economy, Ports & Universities', '/economy', 'GSDP mix, VCIC/CBIC/HBIC corridors, seaports, airports & IIT/IIM/AIIMS hub.'],
   ['Government Schemes Wizard', '/schemes', 'Eligibility finder for Farmers, Students, Women, Seniors & MSMEs.'],
   ['Future AP 2047 & Gantt', '/future-ap', 'Swarna Andhra 2047, Google AI Hub, Quantum Valley & milestone tracker.'],
