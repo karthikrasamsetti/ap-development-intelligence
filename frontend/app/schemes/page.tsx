@@ -79,7 +79,7 @@ export default function SchemesPage() {
               {language === 'te' ? `${s.nameTe} · ${s.name}` : s.name}
             </h3>
             {language === 'en' && (
-              <small style={{ color: '#0f766e', fontWeight: 700, display: 'block', marginBottom: 6 }}>{s.nameTe}</small>
+              <small style={{ color: 'var(--ap-teal-dark)', fontWeight: 700, display: 'block', marginBottom: 6 }}>{s.nameTe}</small>
             )}
             <p style={{ fontSize: 13 }}>
               <strong>Benefit:</strong> {s.benefit}

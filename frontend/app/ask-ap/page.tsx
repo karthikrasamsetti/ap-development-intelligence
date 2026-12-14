@@ -1,2 +1,5 @@
-import AskAP from '../../components/AskAP';
-export default function Page(){return <AskAP/>}
+import { redirect } from 'next/navigation';
+
+export default function AskAPRedirectPage() {
+  redirect('/ai-agents');
+}

@@ -1000,11 +1000,25 @@ body {
   overflow: hidden;
 }
 
-.ap-card-media img {
+.ap-card-media-sm {
+  position: relative;
+  height: 112px;
+  background: #0f2537;
+  overflow: hidden;
+}
+
+.ap-card-media img,
+.ap-card-media-sm img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.35s ease;
+}
+
+.ap-card:hover .ap-card-media img,
+.ap-card:hover .ap-card-media-sm img {
+  transform: scale(1.04);
 }
 
 .ap-card-badge {

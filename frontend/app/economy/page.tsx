@@ -1,9 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { AP_ECONOMY_METRICS } from '../../lib/apExtended';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
+import { AP_MEDIA } from '../../lib/apMedia';
 import { AP_UNIVERSITIES } from '../../lib/apPhase2';
 
 export default function EconomyPage() {
@@ -99,16 +101,24 @@ export default function EconomyPage() {
         </div>
         {corridors.length ? (
           <div className="ap-grid-3">
-            {corridors.map((c) => (
-              <article key={c.name} className="ap-card" style={{ padding: 20 }}>
-                <span className="ap-card-meta">CORRIDOR</span>
-                <h3 style={{ margin: '6px 0' }}>{c.name}</h3>
-                <p style={{ fontSize: 13 }}>{c.focus}</p>
-                <div className="ap-card-foot">
-                  <span>Key Nodes: {c.nodes.join(', ')}</span>
-                </div>
-              </article>
-            ))}
+            {corridors.map((c, idx) => {
+              const corridorImgs = [AP_MEDIA.vizagCoast, AP_MEDIA.amaravatiFuture, AP_MEDIA.quantumHydrogen];
+              return (
+                <article key={c.name} className="ap-card">
+                  <div className="ap-card-media-sm">
+                    <Image src={corridorImgs[idx % corridorImgs.length]} alt={c.name} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                    <span className="ap-card-badge">CORRIDOR</span>
+                  </div>
+                  <div style={{ padding: 18 }}>
+                    <h3 style={{ margin: '0 0 6px' }}>{c.name}</h3>
+                    <p style={{ fontSize: 13 }}>{c.focus}</p>
+                    <div className="ap-card-foot">
+                      <span>Key Nodes: {c.nodes.join(', ')}</span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         ) : (
           <div className="ap-card" style={{ padding: 20 }}>
@@ -131,7 +141,7 @@ export default function EconomyPage() {
                   <div key={p.id} style={{ paddingBottom: 10, borderBottom: '1px solid var(--ap-line)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                       <strong>{p.name}</strong>
-                      <span style={{ color: '#0f766e', fontWeight: 700, fontSize: 11 }}>{p.badge}</span>
+                      <span style={{ color: 'var(--ap-teal-dark)', fontWeight: 700, fontSize: 11 }}>{p.badge}</span>
                     </div>
                     <small style={{ color: '#64748b' }}>
                       {p.district} · {p.summary}

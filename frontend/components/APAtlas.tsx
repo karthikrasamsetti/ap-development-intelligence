@@ -24,6 +24,7 @@ import {
   type EraKey,
 } from '../lib/apKnowledge';
 import { APTDC_PORTAL, TOURISM_DESTINATIONS } from '../lib/apTourism';
+import { getDistrictMedia, getModuleMedia } from '../lib/apMedia';
 import { safeExternal, type LiveItem } from '../lib/liveFeed';
 
 type News = {
@@ -215,13 +216,25 @@ function DistrictImpact({ district }: { district: string }) {
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
+      {dossier && (
+        <div className="ap-card-media-sm" style={{ borderRadius: 12 }}>
+          <Image
+            src={getDistrictMedia(district, dossier.region)}
+            alt={district}
+            fill
+            sizes="(max-width: 768px) 100vw, 400px"
+            style={{ objectFit: 'cover' }}
+          />
+          <span className="ap-card-badge">{dossier.region}</span>
+        </div>
+      )}
       <div>
         <p className="atlas-district-label" style={{ margin: 0, fontFamily: 'var(--ap-font-mono)', fontSize: 11 }}>
           {dossier ? `${dossier.region.toUpperCase()} · HQ: ${dossier.hq.toUpperCase()}` : 'DISTRICT SATELLITE DOSSIER'}
         </p>
         <h3 style={{ margin: '4px 0', fontFamily: 'var(--ap-font-display)' }}>{district}</h3>
         {dossier && (
-          <p style={{ fontSize: 12.5, color: '#0f766e', fontWeight: 700, margin: '2px 0 6px' }}>{dossier.tagline}</p>
+          <p style={{ fontSize: 12.5, color: 'var(--ap-teal-dark)', fontWeight: 700, margin: '2px 0 6px' }}>{dossier.tagline}</p>
         )}
       </div>
 
@@ -232,27 +245,27 @@ function DistrictImpact({ district }: { district: string }) {
             gap: 8,
             padding: 12,
             borderRadius: 12,
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            background: 'var(--ap-bg)',
+            border: '1px solid var(--ap-line)',
             fontSize: 12.5,
             lineHeight: 1.5,
           }}
         >
           <div>
-            <strong style={{ color: '#0f172a' }}>History: </strong>
-            <span style={{ color: '#475569' }}>{dossier.history}</span>
+            <strong style={{ color: 'var(--ap-ink)' }}>History: </strong>
+            <span style={{ color: 'var(--ap-ink-soft)' }}>{dossier.history}</span>
           </div>
           <div>
-            <strong style={{ color: '#0f172a' }}>Present: </strong>
-            <span style={{ color: '#475569' }}>{dossier.present}</span>
+            <strong style={{ color: 'var(--ap-ink)' }}>Present: </strong>
+            <span style={{ color: 'var(--ap-ink-soft)' }}>{dossier.present}</span>
           </div>
           <div>
-            <strong style={{ color: '#0f766e' }}>Future AP: </strong>
-            <span style={{ color: '#334155' }}>{dossier.future}</span>
+            <strong style={{ color: 'var(--ap-teal-dark)' }}>Future AP: </strong>
+            <span style={{ color: 'var(--ap-ink-soft)' }}>{dossier.future}</span>
           </div>
           <div>
-            <strong style={{ color: '#0f172a' }}>Tourism &amp; GI: </strong>
-            <span style={{ color: '#475569' }}>
+            <strong style={{ color: 'var(--ap-ink)' }}>Tourism &amp; GI: </strong>
+            <span style={{ color: 'var(--ap-ink-soft)' }}>
               {dossier.topTourism.join(' · ')} ({dossier.signatureTags.join(', ')})
             </span>
           </div>
@@ -641,7 +654,7 @@ export default function APAtlas() {
             {selectedDistrict
               ? `NDA ${districtSeats.filter((s) => s.alliance === 'NDA').length} · YSRCP ${districtSeats.filter((s) => s.alliance === 'YSRCP').length} · `
               : `2024 Mandate: NDA ${AP_ELECTORAL_SUMMARY.assembly.ndaTotal}/175 · `}
-            <Link href="/constituencies" style={{ color: '#0f766e', fontWeight: 700 }}>
+            <Link href="/constituencies" style={{ color: 'var(--ap-teal-dark)', fontWeight: 700 }}>
               View Seats ↗
             </Link>
           </div>
@@ -663,7 +676,7 @@ export default function APAtlas() {
           <div className="ap-kpi-label">Official AP Tourism</div>
           <div className="ap-kpi-value">{selectedDistrict ? `${tourismHighlights.length} Featured` : '10+ Circuits'}</div>
           <div className="ap-kpi-sub">
-            <a href={APTDC_PORTAL.homeUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#0f766e', fontWeight: 700 }}>
+            <a href={APTDC_PORTAL.homeUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ap-teal-dark)', fontWeight: 700 }}>
               tourism.ap.gov.in Integrated ↗
             </a>
           </div>
@@ -742,7 +755,7 @@ export default function APAtlas() {
                   LS: {s.lokSabha} · {s.reservation}
                 </span>
                 <h3 style={{ margin: '6px 0 4px', fontSize: 16 }}>{s.name}</h3>
-                <p style={{ margin: 0, fontSize: 12.5, color: '#334155' }}>
+                <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ap-ink-soft)' }}>
                   <strong>{s.party}</strong> · {s.winner}
                 </p>
               </article>
@@ -778,11 +791,11 @@ export default function APAtlas() {
                       <div style={{ width: `${(r.seats / 175) * 100}%`, height: '100%', background: '#0d9488' }} />
                     </div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ap-muted)' }}>
                     <span>Mega Future Hubs</span>
                     <strong>{r.projects}</strong>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ap-muted)' }}>
                     <span>APTDC Circuits</span>
                     <strong>{r.tourism}</strong>
                   </div>
@@ -857,7 +870,7 @@ export default function APAtlas() {
             <h3 style={{ margin: '0 0 6px' }}>
               {selectedDossier?.name} — {era.toUpperCase()} Snapshot
             </h3>
-            <p style={{ margin: '0 0 12px', color: '#334155', fontSize: 13.5 }}>
+            <p style={{ margin: '0 0 12px', color: 'var(--ap-ink-soft)', fontSize: 13.5 }}>
               {era === 'history'
                 ? selectedDossier?.history
                 : era === 'present'
@@ -912,7 +925,7 @@ export default function APAtlas() {
         ) : (
           <div className="ap-card" style={{ padding: 20 }}>
             <h3 style={{ margin: '0 0 6px' }}>{selectedDistrict} Future Pipeline</h3>
-            <p style={{ margin: '0 0 12px', color: '#334155', fontSize: 13.5 }}>{selectedDossier?.future}</p>
+            <p style={{ margin: '0 0 12px', color: 'var(--ap-ink-soft)', fontSize: 13.5 }}>{selectedDossier?.future}</p>
             <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
               View Statewide Mega Projects
             </button>
@@ -966,7 +979,7 @@ export default function APAtlas() {
         ) : (
           <div className="ap-card" style={{ padding: 20 }}>
             <h3 style={{ margin: '0 0 6px' }}>Top Attractions in {selectedDistrict}</h3>
-            <p style={{ margin: '0 0 12px', color: '#334155', fontSize: 13.5 }}>
+            <p style={{ margin: '0 0 12px', color: 'var(--ap-ink-soft)', fontSize: 13.5 }}>
               {selectedDossier?.topTourism.join(' · ')}
             </p>
             <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
@@ -1105,10 +1118,21 @@ export default function APAtlas() {
         </div>
         <div className="ap-grid-3">
           {modules.map(([title, href, description]) => (
-            <Link key={href} href={href} className="ap-card" style={{ padding: 20 }}>
-              <span className="ap-card-meta">MODULE</span>
-              <h3 style={{ margin: '6px 0', fontSize: 17, color: '#0f172a' }}>{title} ↗</h3>
-              <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.55 }}>{description}</p>
+            <Link key={href} href={href} className="ap-card">
+              <div className="ap-card-media-sm">
+                <Image
+                  src={getModuleMedia(href)}
+                  alt={title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  style={{ objectFit: 'cover' }}
+                />
+                <span className="ap-card-badge">MODULE</span>
+              </div>
+              <div className="ap-card-body">
+                <h3 style={{ margin: '2px 0 6px', fontSize: 17, color: 'var(--ap-ink)' }}>{title} ↗</h3>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>{description}</p>
+              </div>
             </Link>
           ))}
         </div>

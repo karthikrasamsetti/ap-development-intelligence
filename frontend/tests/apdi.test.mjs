@@ -40,9 +40,9 @@ test('All 28 district HQs have coordinates in apGeoPins.ts', () => {
   }
 });
 
-test('All local /media/*.webp images referenced in knowledge & tourism exist on disk', () => {
+test('All local /media/*.webp images referenced in knowledge, tourism & media mapper exist on disk', () => {
   const mediaFiles = new Set(fs.readdirSync(path.join(root, 'public/media')));
-  for (const file of ['lib/apKnowledge.ts', 'lib/apTourism.ts', 'components/APAtlas.tsx']) {
+  for (const file of ['lib/apKnowledge.ts', 'lib/apTourism.ts', 'lib/apMedia.ts', 'components/APAtlas.tsx']) {
     const txt = fs.readFileSync(path.join(root, file), 'utf8');
     const refs = txt.match(/\/media\/([a-zA-Z0-9._-]+)/g) || [];
     for (const ref of refs) {
