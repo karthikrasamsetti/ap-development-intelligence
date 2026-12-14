@@ -3,7 +3,7 @@
 ## Daily source checks
 
 1. At 08:00 India Standard Time, the Docker worker checks registered government
-   sources and three regional publisher sections. It collects dated original
+   sources and regional publisher sections. It collects dated original
    articles from a rolling three-day window.
 2. It extracts source-backed drafts and actively searches approved publishers
    and government sites for a second source. Each attempt processes up to 24
@@ -22,6 +22,10 @@ The worker catches up on the latest scheduled slot after a restart. A failed or
 partial run can retry twice, with at least 15 minutes between attempt starts.
 Use this Docker worker as the single scheduler. Remove any old cron or launchd
 jobs that also run APDI.
+
+## Candidate sources & APTDC Tourism
+
+Candidate portals in `backend/app/source_registry_v36.py`—including `ap-industries`, `pib-home`, `ap-gov`, and `ap-tourism` (`https://tourism.ap.gov.in/home`)—remain opt-in until explicitly activated via `activate_sources(...)`.
 
 ## Review a development
 
@@ -63,10 +67,16 @@ docker compose exec -T api python -m app.intelligence_agents_v53 --no-collect --
 That manual command saves drafts. The scheduled worker handles active
 second-source research and automatic publication.
 
+## External runtime services (no API keys required)
+
+- **Esri World Imagery & Reference Places**: Loaded in the browser by `APBoundaryMap.tsx` for satellite district rendering.
+- **Open-Meteo Weather (`/api/ap-weather`)**: Fetches 15-minute cached weather per district coordinate.
+- **Google News RSS (`/api/ap-pulse`) & Wikimedia Commons (`/api/ap-photos`)**: Supply live news headlines and attributed landmark photography when reachable, with graceful fallback.
+
 ## Local settings and storage
 
 - `APDI_ADMIN_TOKEN` protects editorial endpoints. `OPENAI_API_KEY` runs
-  extraction and research. Keep both in the ignored root `.env`.
+  LLM extraction, research, and OpenAI-backed multi-agent synthesis (`POST /api/v1/public/ai-agents/run` and `/api/ai-agents`). Keep both in the ignored root `.env`.
 - `APDI_PUBLIC_DRAFT_PREVIEWS=1` enables unverified previews on a personal
   instance. Keep previews off when the app is shared.
 - `APDI_API_BIND_HOST=127.0.0.1` binds the API to localhost. For a frontend

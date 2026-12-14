@@ -2,183 +2,1092 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import APBoundaryMap from './APBoundaryMap';
-import { ActivitySection, BriefingSection, useIntelligence, type Candidate, type Developments } from './LiveIntelligenceDesk';
+import { useDistrictFilter } from './DistrictContext';
+import {
+  ActivitySection,
+  BriefingSection,
+  useIntelligence,
+  type Candidate,
+  type Developments,
+} from './LiveIntelligenceDesk';
+import { AP_ELECTORAL_SUMMARY, ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
+import {
+  AP_STATE_SNAPSHOT,
+  CULTURAL_HERITAGE_DICTIONARY,
+  DISTRICT_DOSSIERS,
+  ENCYCLOPEDIA_ENTRIES,
+  FUTURE_AP_PROJECTS,
+  type EraKey,
+} from '../lib/apKnowledge';
+import { APTDC_PORTAL, TOURISM_DESTINATIONS } from '../lib/apTourism';
 import { safeExternal, type LiveItem } from '../lib/liveFeed';
 
-type News = { id: string; title: string; url: string; source: string; published: string | null; category: string };
+type News = {
+  id: string;
+  title: string;
+  url: string;
+  source: string;
+  published: string | null;
+  category: string;
+};
 type RecordItem = Candidate | LiveItem;
 
+const HERO_SLIDES = [
+  {
+    src: '/media/ap-vizag-coast.webp',
+    badge: 'ECONOMIC & AI POWERHOUSE',
+    title: 'Visakhapatnam Coast & Tech Horizon',
+    caption: 'Google $15B AI Data Center Hub, Bay Tech City, Blue Flag Rushikonda Beach & Eastern Naval Command.',
+    href: '/future-ap',
+    cta: 'Explore Future AP',
+    region: 'Uttarandhra',
+  },
+  {
+    src: '/media/ap-amaravati-future.webp',
+    badge: 'GREENFIELD CAPITAL & QUANTUM VALLEY',
+    title: 'Amaravati Blue-Green Smart Capital',
+    caption: 'Krishna Riverfront masterplan, Quantum Valley (IBM/TCS/L&T ecosystem) & 2,200-year Satavahana heritage.',
+    href: '/encyclopedia',
+    cta: 'History to Future',
+    region: 'Coastal Andhra',
+  },
+  {
+    src: '/media/ap-araku-valley.webp',
+    badge: 'APTDC ECO-TOURISM · EASTERN GHATS',
+    title: 'Araku Valley & Borra Caves',
+    caption: 'GI-tagged tribal Arabica coffee estates, misty Eastern Ghats peaks, and 150-million-year limestone caverns.',
+    href: '/tourism',
+    cta: 'Open AP Tourism',
+    region: 'Uttarandhra',
+  },
+  {
+    src: '/media/ap-quantum-hydrogen.webp',
+    badge: 'CLEAN ENERGY · ₹2.2L CR COMMITMENTS',
+    title: 'Green Hydrogen Valley & Coastal Ports',
+    caption: '48.8 GW clean corridor linked to Pudimadaka, Kakinada, Machilipatnam, Ramayapatnam & Mulapeta ports.',
+    href: '/future-ap',
+    cta: 'See Mega Projects',
+    region: 'Godavari Delta',
+  },
+  {
+    src: '/media/ap-gandikota-canyon.webp',
+    badge: 'RAYALASEEMA WONDER · APTDC',
+    title: 'Gandikota Gorge & Belum Caves',
+    caption: 'Dramatic Pennar River red-sandstone cliffs alongside Kopparthy & Orvakal smart industrial cities.',
+    href: '/tourism',
+    cta: 'Plan Trip',
+    region: 'Rayalaseema',
+  },
+  {
+    src: '/media/ap-tirumala-sunrise.webp',
+    badge: 'SPIRITUAL & SPACE CORRIDOR',
+    title: 'Tirumala Seven Hills & Sriharikota',
+    caption: 'Tirumala Venkateswara sacred heritage paired with ISRO SDSC SHAR spaceport & Sri City electronics.',
+    href: '/constituencies',
+    cta: 'Constituencies',
+    region: 'Rayalaseema',
+  },
+];
+
 const modules = [
-  ['Investments & MoUs', '/investments', 'Capital commitments, jobs projections and implementation stages.'],
-  ['Infrastructure & Projects', '/projects', 'Roads, rail, ports, industrial parks and public infrastructure.'],
-  ['Government Schemes', '/schemes', 'Programme announcements and official source material.'],
-  ['Public Impact', '/public-impact', 'Expected employment and documented jobs created.'],
-  ['District Intelligence', '/ap-map', 'Explore development and available evidence by district.'],
-  ['Future AP', '/future-ap', 'Proposals, approved plans and upcoming projects.'],
-  ['Policies & Opportunities', '/opportunities', 'Policies, tenders and industrial incentives.'],
-  ['Daily AP Briefing', '/briefing-history', 'Read and revisit published, source-linked editions.'],
+  ['AP Encyclopedia (H·P·F)', '/encyclopedia', 'Complete History, Present & Future dictionary + 28 districts & GI tags.'],
+  ['Constituencies & Elections', '/constituencies', 'All 175 Assembly & 25 Lok Sabha seats, 2024 winners & coalition share.'],
+  ['AP Tourism (APTDC)', '/tourism', 'Official tourism.ap.gov.in circuits, Haritha stays, beaches, hills & temples.'],
+  ['AI Agents Studio', '/ai-agents', 'Multi-agent LangGraph squad for history, future projects, districts & travel.'],
+  ['Future AP 2047', '/future-ap', 'Swarna Andhra 2047, Google AI Hub, Quantum Valley, Bhogapuram & Ports.'],
+  ['Districts (28) & Satellite', '/districts', 'Satellite terrain dossiers for all 28 districts including Markapuram & Polavaram.'],
+  ['Real Satellite Map', '/ap-map', 'Esri World Imagery + 2024 electoral & development layers with district auto-zoom.'],
+  ['Compare Districts', '/compare', 'Compare any two AP districts across economy, history, seats & tourism.'],
+  ['Daily AP Briefing', '/briefing-history', 'Read and revisit published, source-linked daily editions.'],
 ] as const;
 
-const stageLabel = (stage: string) => stage === 'mou_signed' ? 'MoU signed' : stage === 'unknown' ? 'Stage unconfirmed' : stage.replaceAll('_', ' ');
-const number = (value?: number | null) => value == null ? 'Unavailable' : value.toLocaleString('en-IN');
-const money = (value?: number | null) => value == null ? 'Unavailable' : `₹${number(value)} crore`;
-const date = (value: string) => new Date(value).toLocaleDateString('en-IN', {
-  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
-});
+const stageLabel = (stage: string) =>
+  stage === 'mou_signed' ? 'MoU signed' : stage === 'unknown' ? 'Stage unconfirmed' : stage.replaceAll('_', ' ');
+const number = (value?: number | null) => (value == null ? '—' : value.toLocaleString('en-IN'));
+const money = (value?: number | null) => (value == null ? '—' : `₹${number(value)} cr`);
+const date = (value: string) =>
+  new Date(value).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
 
 function RecordEntry({ item }: { item: RecordItem }) {
   const draft = 'evidence' in item ? item : null;
   const source = safeExternal(item.source_url);
   const dateValue = item.source_published_on || item.source_collected_at;
-  return <details className="atlas-record">
-    <summary><span className="atlas-record-title">{item.title}</span>
-      <span className="atlas-record-meta">{draft ? 'Unverified AI lead' : 'Verified record'} · {stageLabel(item.stage)}
-        {item.district && ` · ${item.district}`}
-        {dateValue && <> · {item.source_published_on ? 'Published' : 'Collected'} <time dateTime={dateValue}>{date(dateValue)}</time></>}
-      </span></summary>
-    <div className="atlas-record-body">
-      <p>{item.district ?? 'District unconfirmed'} · {item.sector || item.category}</p>
-      <dl className="atlas-record-facts">
-        <div><dt>Reported investment</dt><dd>{money(item.investment_inr_crore)}</dd></div>
-        <div><dt>Expected jobs</dt><dd>{number(item.expected_jobs)}</dd></div>
-        <div><dt>Actual jobs created</dt><dd>{number(item.jobs_created)}</dd></div>
-      </dl>
-      {'summary' in item && item.summary && <p>{item.summary}</p>}
-      {draft?.warnings.length ? <ul>{draft.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul> : null}
-      {source && <a href={source} target="_blank" rel="noopener noreferrer">{item.source_name || 'Original source'} ↗</a>}
-      {draft && Object.entries(draft.field_evidence).map(([field, quote]) =>
-        <blockquote key={field}><strong>{field.replaceAll('_', ' ')}</strong><br />{quote}</blockquote>)}
-      {draft?.evidence.map(evidence => <blockquote key={`${evidence.snapshot_id}-${evidence.quote}`}>
-        {evidence.quote}
-        {safeExternal(evidence.url) && <footer><a href={evidence.url} target="_blank" rel="noopener noreferrer">{evidence.source_name} ↗</a></footer>}
-      </blockquote>)}
-    </div>
-  </details>;
+  return (
+    <details className="atlas-record">
+      <summary>
+        <span className="atlas-record-title">{item.title}</span>
+        <span className="atlas-record-meta">
+          {draft ? 'Unverified AI lead' : 'Verified record'} · {stageLabel(item.stage)}
+          {item.district && ` · ${item.district}`}
+          {dateValue && (
+            <>
+              {' '}
+              · {item.source_published_on ? 'Published' : 'Collected'}{' '}
+              <time dateTime={dateValue}>{date(dateValue)}</time>
+            </>
+          )}
+        </span>
+      </summary>
+      <div className="atlas-record-body">
+        <p>
+          {item.district ?? 'District unconfirmed'} · {item.sector || item.category}
+        </p>
+        <dl className="atlas-record-facts">
+          <div>
+            <dt>Reported investment</dt>
+            <dd>{money(item.investment_inr_crore)}</dd>
+          </div>
+          <div>
+            <dt>Expected jobs</dt>
+            <dd>{number(item.expected_jobs)}</dd>
+          </div>
+          <div>
+            <dt>Actual jobs created</dt>
+            <dd>{number(item.jobs_created)}</dd>
+          </div>
+        </dl>
+        {'summary' in item && item.summary && <p>{item.summary}</p>}
+        {draft?.warnings.length ? (
+          <ul>
+            {draft.warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        ) : null}
+        {source && (
+          <a href={source} target="_blank" rel="noopener noreferrer">
+            {item.source_name || 'Original source'} ↗
+          </a>
+        )}
+        {draft &&
+          Object.entries(draft.field_evidence).map(([field, quote]) => (
+            <blockquote key={field}>
+              <strong>{field.replaceAll('_', ' ')}</strong>
+              <br />
+              {quote}
+            </blockquote>
+          ))}
+        {draft?.evidence.map((evidence) => (
+          <blockquote key={`${evidence.snapshot_id}-${evidence.quote}`}>
+            {evidence.quote}
+            {safeExternal(evidence.url) && (
+              <footer>
+                <a href={evidence.url} target="_blank" rel="noopener noreferrer">
+                  {evidence.source_name} ↗
+                </a>
+              </footer>
+            )}
+          </blockquote>
+        ))}
+      </div>
+    </details>
+  );
 }
 
 function DistrictImpact({ district }: { district: string }) {
   const result = useIntelligence<Developments>(`/api/live-intelligence?district=${encodeURIComponent(district)}`);
   const data = result?.data;
-  return <>
-    <p className="atlas-district-label">District records</p>
-    <h3>{district}</h3>
-    {!data ? <p role="status">{result?.error ? 'District intelligence is temporarily unavailable.' : 'Loading district intelligence…'}</p> : <>
-      <dl className="atlas-district-facts">
-        <div><dt>Proposed investment</dt><dd>{money(data.metrics.proposed_investment_inr_crore)}</dd><small>Source-backed AI leads</small></div>
-        <div><dt>Actual jobs created</dt><dd>{number(data.metrics.verified_jobs_created)}</dd><small>Verified records</small></div>
-      </dl>
-      {data.verified.length === 0 && data.candidates.length === 0
-        ? <p>No matching development records are available for this district.</p>
-        : [...data.verified, ...data.candidates].map(item => <RecordEntry key={item.id} item={item} />)}
-      {(data.verified_count > data.verified.length || data.candidate_count > data.candidates.length) &&
-        <p>Showing the most recent available records.</p>}
-    </>}
-  </>;
+  const dossier = DISTRICT_DOSSIERS.find(
+    (d) => d.name.toLowerCase() === district.toLowerCase() || d.geoKey?.toLowerCase() === district.toLowerCase()
+  );
+  const seats = ASSEMBLY_CONSTITUENCIES.filter((c) => c.district.toLowerCase() === district.toLowerCase());
+  const lokSabha = LOK_SABHA_SEATS.filter((ls) =>
+    ls.districts.some((d) => d.toLowerCase() === district.toLowerCase())
+  );
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <div>
+        <p className="atlas-district-label" style={{ margin: 0, fontFamily: 'var(--ap-font-mono)', fontSize: 11 }}>
+          {dossier ? `${dossier.region.toUpperCase()} · HQ: ${dossier.hq.toUpperCase()}` : 'DISTRICT SATELLITE DOSSIER'}
+        </p>
+        <h3 style={{ margin: '4px 0', fontFamily: 'var(--ap-font-display)' }}>{district}</h3>
+        {dossier && (
+          <p style={{ fontSize: 12.5, color: '#0f766e', fontWeight: 700, margin: '2px 0 6px' }}>{dossier.tagline}</p>
+        )}
+      </div>
+
+      {dossier && (
+        <div
+          style={{
+            display: 'grid',
+            gap: 8,
+            padding: 12,
+            borderRadius: 12,
+            background: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            fontSize: 12.5,
+            lineHeight: 1.5,
+          }}
+        >
+          <div>
+            <strong style={{ color: '#0f172a' }}>History: </strong>
+            <span style={{ color: '#475569' }}>{dossier.history}</span>
+          </div>
+          <div>
+            <strong style={{ color: '#0f172a' }}>Present: </strong>
+            <span style={{ color: '#475569' }}>{dossier.present}</span>
+          </div>
+          <div>
+            <strong style={{ color: '#0f766e' }}>Future AP: </strong>
+            <span style={{ color: '#334155' }}>{dossier.future}</span>
+          </div>
+          <div>
+            <strong style={{ color: '#0f172a' }}>Tourism &amp; GI: </strong>
+            <span style={{ color: '#475569' }}>
+              {dossier.topTourism.join(' · ')} ({dossier.signatureTags.join(', ')})
+            </span>
+          </div>
+        </div>
+      )}
+
+      {seats.length > 0 && (
+        <div
+          style={{
+            padding: 12,
+            borderRadius: 12,
+            background: '#07141f',
+            color: '#e2edf5',
+            fontSize: 12,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+            <strong style={{ color: '#5eead4' }}>Electoral Profile ({seats.length} MLA Seats)</strong>
+            <Link href="/constituencies" style={{ color: '#7dd3fc', fontWeight: 700 }}>
+              Full 2024 Data ↗
+            </Link>
+          </div>
+          {lokSabha.length > 0 && (
+            <div style={{ fontSize: 11.5, color: '#94a3b8', marginBottom: 6 }}>
+              Lok Sabha: {lokSabha.map((ls) => `${ls.name} (${ls.party})`).join(', ')}
+            </div>
+          )}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+            {seats.map((s) => (
+              <span
+                key={s.name}
+                style={{
+                  padding: '3px 8px',
+                  borderRadius: 999,
+                  background: 'rgba(255,255,255,0.08)',
+                  fontSize: 11,
+                }}
+              >
+                {s.name} · <strong style={{ color: '#fbbf24' }}>{s.party}</strong>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!data ? (
+        <p role="status" style={{ fontSize: 12, color: '#64748b' }}>
+          {result?.error
+            ? 'Live backend database offline — showing curated district dossier & electoral seats above.'
+            : 'Checking live district database…'}
+        </p>
+      ) : (
+        <>
+          <dl className="atlas-district-facts" style={{ margin: '6px 0' }}>
+            <div>
+              <dt>Proposed investment</dt>
+              <dd>{money(data.metrics.proposed_investment_inr_crore)}</dd>
+              <small>Source-backed AI leads</small>
+            </div>
+            <div>
+              <dt>Actual jobs created</dt>
+              <dd>{number(data.metrics.verified_jobs_created)}</dd>
+              <small>Verified records</small>
+            </div>
+          </dl>
+          {data.verified.length === 0 && data.candidates.length === 0 ? (
+            <p style={{ fontSize: 12, color: '#64748b' }}>No live database records matched for {district} yet.</p>
+          ) : (
+            [...data.verified, ...data.candidates].slice(0, 4).map((item) => <RecordEntry key={item.id} item={item} />)
+          )}
+        </>
+      )}
+
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, fontWeight: 700 }}>
+        <Link href={`/ai-agents?q=${encodeURIComponent(`Full executive dossier on ${district} district`)}`}>
+          ✦ AI Brief ↗
+        </Link>
+        <Link href="/districts">Satellite Dossier ↗</Link>
+        <Link href="/constituencies">Constituencies ↗</Link>
+        <Link href="/compare">Compare ↗</Link>
+      </div>
+    </div>
+  );
 }
 
 export default function APAtlas() {
+  const router = useRouter();
+  const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
+
   const news = useIntelligence<{ news: News[] }>('/api/ap-pulse');
-  const developments = useIntelligence<Developments>('/api/live-intelligence?limit=6');
+  const developments = useIntelligence<Developments>(
+    selectedDistrict
+      ? `/api/live-intelligence?limit=6&district=${encodeURIComponent(selectedDistrict)}`
+      : '/api/live-intelligence?limit=6'
+  );
   const data = developments?.data;
+
+  const [slide, setSlide] = useState(0);
+  const [era, setEra] = useState<EraKey>('future');
   const [feed, setFeed] = useState<'updates' | 'events'>('updates');
   const [showDrafts, setShowDrafts] = useState(false);
-  const articles = (news?.data?.news ?? []).filter(item => safeExternal(item.url));
-  const events = articles.filter(item => item.category === 'summits' ||
-    /\b(?:summit|conference|expo|conclave|convention|forum)\b/i.test(item.title));
-  const headlines = (feed === 'updates' ? articles : events).slice(0, 5);
+  const [heroPrompt, setHeroPrompt] = useState('');
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, []);
+
+  const selectedDossier = useMemo(
+    () => DISTRICT_DOSSIERS.find((d) => d.name.toLowerCase() === selectedDistrict.toLowerCase()),
+    [selectedDistrict]
+  );
+
+  // Strict filtering when a district is selected!
+  const articles = useMemo(() => {
+    const raw = (news?.data?.news ?? []).filter((item) => safeExternal(item.url));
+    if (!selectedDistrict) return raw;
+    const keys = [selectedDistrict.toLowerCase(), selectedDossier?.hq.toLowerCase()].filter(Boolean) as string[];
+    return raw.filter((item) => keys.some((k) => item.title.toLowerCase().includes(k)));
+  }, [news, selectedDistrict, selectedDossier]);
+
+  const events = articles.filter(
+    (item) =>
+      item.category === 'summits' || /\b(?:summit|conference|expo|conclave|convention|forum)\b/i.test(item.title)
+  );
+  const headlines = (feed === 'updates' ? articles : events).slice(0, 6);
   const records = showDrafts ? data?.candidates : data?.verified;
-  const recordTotal = showDrafts ? data?.candidate_count : data?.verified_count;
 
-  return <main className="atlas">
-    <div className="atlas-inner">
-      <header className="atlas-hero">
-        <div className="atlas-hero-content">
-          <h1>Andhra Pradesh development</h1>
-          <p>Track projects, investment and public programmes across Andhra Pradesh. Start with a district or read the latest verified briefing.</p>
-          <div className="atlas-actions">
-            <a className="atlas-primary" href="#district-atlas">Explore the map <span aria-hidden="true">↓</span></a>
-            <Link href="/briefing-history">Read the daily briefing <span aria-hidden="true">↗</span></Link>
-          </div>
+  const matchingSlides = useMemo(() => {
+    if (!selectedDossier) return HERO_SLIDES;
+    const regional = HERO_SLIDES.filter((s) => s.region === selectedDossier.region);
+    return regional.length ? regional : HERO_SLIDES;
+  }, [selectedDossier]);
+  const activeSlide = matchingSlides[slide % matchingSlides.length];
+
+  const eraEntries = useMemo(() => {
+    const base = ENCYCLOPEDIA_ENTRIES.filter((entry) => entry.era === era);
+    if (!selectedDistrict) return base;
+    return base.filter((e) => e.districts.some((d) => d.toLowerCase() === selectedDistrict.toLowerCase()));
+  }, [era, selectedDistrict]);
+
+  const futureProjects = useMemo(() => {
+    if (!selectedDistrict) return FUTURE_AP_PROJECTS.slice(0, 4);
+    return FUTURE_AP_PROJECTS.filter((p) =>
+      p.districts.some((d) => d.toLowerCase() === selectedDistrict.toLowerCase())
+    );
+  }, [selectedDistrict]);
+
+  const tourismHighlights = useMemo(() => {
+    if (!selectedDistrict) return TOURISM_DESTINATIONS.slice(0, 6);
+    return TOURISM_DESTINATIONS.filter((t) => t.district.toLowerCase() === selectedDistrict.toLowerCase());
+  }, [selectedDistrict]);
+
+  const culturalHighlights = useMemo(() => {
+    if (!selectedDistrict) return CULTURAL_HERITAGE_DICTIONARY.slice(0, 3);
+    return CULTURAL_HERITAGE_DICTIONARY.filter((c) =>
+      c.districts.some((d) => d.toLowerCase() === selectedDistrict.toLowerCase())
+    );
+  }, [selectedDistrict]);
+
+  const districtSeats = useMemo(() => {
+    if (!selectedDistrict) return ASSEMBLY_CONSTITUENCIES;
+    return ASSEMBLY_CONSTITUENCIES.filter((c) => c.district.toLowerCase() === selectedDistrict.toLowerCase());
+  }, [selectedDistrict]);
+
+  const regionalStats = useMemo(() => {
+    const regions = ['Uttarandhra', 'Godavari Delta', 'Coastal Andhra', 'Rayalaseema'] as const;
+    return regions.map((region) => {
+      const dists = DISTRICT_DOSSIERS.filter((d) => d.region === region);
+      const distNames = new Set(dists.map((d) => d.name));
+      const seats = ASSEMBLY_CONSTITUENCIES.filter((c) => distNames.has(c.district)).length;
+      const projects = FUTURE_AP_PROJECTS.filter((p) => p.districts.some((d) => distNames.has(d))).length;
+      const tourism = TOURISM_DESTINATIONS.filter((t) => t.region === region).length;
+      return { region, districts: dists.length, seats, projects, tourism };
+    });
+  }, []);
+
+  function handleHeroAsk(e: FormEvent) {
+    e.preventDefault();
+    const q = heroPrompt.trim();
+    if (!q) return;
+    router.push(`/ai-agents?q=${encodeURIComponent(q)}`);
+  }
+
+  return (
+    <main className="ap-portal">
+      {/* Live AP Ticker */}
+      <div className="ap-ticker">
+        <span className="ap-ticker-badge">{selectedDistrict ? `${selectedDistrict.toUpperCase()} LIVE` : 'LIVE AP PULSE'}</span>
+        <div className="ap-ticker-text">
+          {articles[0]
+            ? `${articles[0].title} (${articles[0].source})`
+            : selectedDistrict && selectedDossier
+              ? `${selectedDossier.name} (${selectedDossier.region}) · HQ: ${selectedDossier.hq} · ${selectedDossier.future}`
+              : 'Swarna Andhra @ 2047 · Amaravati Quantum Valley · Google $15B Vizag AI Hub · 175 Assembly & 25 Lok Sabha Constituencies · APTDC Tourism'}
         </div>
-        <figure className="atlas-hero-photo">
-          <div><Image src="/media/atlas-coast.webp" alt="" fill preload
-            sizes="(max-width: 660px) 90vw, (max-width: 1100px) 45vw, 560px" /></div>
-          <figcaption>Andhra coast · AI-generated illustration</figcaption>
-        </figure>
-      </header>
-
-      {data ? <dl className="atlas-statewide" aria-label="Statewide intelligence">
-        <div><dt>Verified developments</dt><dd>{number(data.verified_count)}</dd></div>
-        <div><dt>Verified grounded projects</dt><dd>{number(data.metrics.verified_stages.grounded ?? 0)}</dd></div>
-        <div><dt>Proposed investment from leads</dt><dd>{money(data.metrics.proposed_investment_inr_crore)}</dd></div>
-        <div><dt>Verified jobs created</dt><dd>{number(data.metrics.verified_jobs_created)}</dd></div>
-      </dl> : <p className="atlas-data-status" role="status">
-        {developments?.error ? 'Live figures are temporarily unavailable.' : 'Loading live figures…'}
-      </p>}
-
-      <section id="district-atlas" className="atlas-section" aria-labelledby="atlas-map-title">
-        <header className="atlas-heading">
-          <h2 id="atlas-map-title">District atlas</h2>
-          <Link href="/ap-map">Open full map <span aria-hidden="true">↗</span></Link>
-        </header>
-        <APBoundaryMap embedded renderDistrict={district => district ? <DistrictImpact key={district} district={district} /> :
-          <div className="atlas-map-empty">
-            <h3>Choose a district</h3>
-            <p>Select an area on the map or use the district menu to see its projects, stages and source evidence.</p>
-            <p>Change the map layer to compare infrastructure, schemes, proposed investment or jobs.</p>
-          </div>} />
-      </section>
-
-      <div className="atlas-reading-grid">
-        <section className="atlas-section" aria-labelledby="atlas-records-title">
-          <header className="atlas-heading">
-            <h2 id="atlas-records-title">Development records</h2>
-            <Link href="/intelligence">All records <span aria-hidden="true">↗</span></Link>
-          </header>
-          {data?.draft_previews_enabled && <div className="atlas-switch" aria-label="Development record type">
-            <button type="button" aria-pressed={!showDrafts} onClick={() => setShowDrafts(false)}>Verified</button>
-            <button type="button" aria-pressed={showDrafts} onClick={() => setShowDrafts(true)}>Unverified leads</button>
-          </div>}
-          {records?.length ? records.map(item => <RecordEntry key={item.id} item={item} />) :
-            <p role="status">{developments?.error ? 'Development records are temporarily unavailable.'
-              : data ? 'No records in this view.' : 'Loading development records…'}</p>}
-          {records && recordTotal != null && recordTotal > records.length &&
-            <p className="atlas-muted">Showing {records.length} of {recordTotal} records</p>}
-        </section>
-
-        <section className="atlas-section" aria-labelledby="atlas-news-title">
-          <header className="atlas-heading">
-            <h2 id="atlas-news-title">Publisher coverage</h2>
-            <Link href={feed === 'updates' ? '/news' : '/events'}>{feed === 'updates' ? 'All headlines' : 'All events'} <span aria-hidden="true">↗</span></Link>
-          </header>
-          <div className="atlas-switch" aria-label="Publisher coverage type">
-            <button type="button" aria-pressed={feed === 'updates'} onClick={() => setFeed('updates')}>Latest headlines</button>
-            <button type="button" aria-pressed={feed === 'events'} onClick={() => setFeed('events')}>Events &amp; summits</button>
-          </div>
-          {headlines.length ? <ul className="atlas-timeline">{headlines.map(item =>
-            <li key={item.id}>
-              <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title} <span aria-hidden="true">↗</span></a>
-              <small>{item.source}{item.published && <> · <time dateTime={item.published}>{date(item.published)}</time></>}</small>
-            </li>)}</ul> :
-            <p role="status">{news?.error ? 'Publisher coverage is temporarily unavailable.'
-              : news ? 'No publisher updates in this view.' : 'Loading publisher coverage…'}</p>}
-        </section>
+        <Link href="/news" className="ap-ticker-link">
+          All News ↗
+        </Link>
       </div>
 
-      <section className="atlas-section" aria-labelledby="atlas-topics-title">
-        <header className="atlas-heading"><h2 id="atlas-topics-title">Explore by topic</h2></header>
-        <ul className="atlas-topics">{modules.map(([title, href, description]) => <li key={href}>
-          <Link href={href}>{title}<span aria-hidden="true">↗</span></Link>
-          <p>{description}</p>
-        </li>)}</ul>
+      {/* Global District Context Banner */}
+      {selectedDistrict && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+            padding: '13px 18px',
+            marginBottom: 20,
+            borderRadius: 14,
+            background: 'linear-gradient(90deg, #07141f, #0d9488)',
+            color: '#fff',
+            boxShadow: 'var(--ap-shadow-sm)',
+          }}
+        >
+          <div style={{ fontSize: 13 }}>
+            <strong>Strict District Filter Active:</strong> {selectedDistrict} · HQ: {selectedDossier?.hq || '—'} ·{' '}
+            {districtSeats.length} MLA Constituencies · All sections below are filtered to {selectedDistrict}.
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link
+              href={`/ai-agents?q=${encodeURIComponent(`Complete briefing on ${selectedDistrict} district history, future projects, constituencies and tourism`)}`}
+              className="ap-chip-btn"
+              style={{ padding: '5px 12px' }}
+            >
+              ✦ AI Brief
+            </Link>
+            <Link href="/constituencies" className="ap-chip-btn" style={{ padding: '5px 12px' }}>
+              {districtSeats.length} Seats ↗
+            </Link>
+            <button
+              type="button"
+              onClick={() => setSelectedDistrict('')}
+              className="ap-chip-btn"
+              style={{ padding: '5px 12px', cursor: 'pointer' }}
+            >
+              Show All 28 Districts ✕
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Hero Bento */}
+      <section className="ap-hero" aria-label="Andhra Pradesh Flagship Overview">
+        <div className="ap-hero-card">
+          <div>
+            <span className="ap-eyebrow">
+              <span>◆</span> {selectedDistrict ? `${selectedDistrict.toUpperCase()} DISTRICT PORTAL` : 'ANDHRA PRADESH · DICTIONARY & LIVE INTELLIGENCE'}
+            </span>
+            <h1>
+              {selectedDistrict ? (
+                <>
+                  <em>{selectedDistrict}</em> in Focus.
+                </>
+              ) : (
+                <>
+                  History, Present &amp; <em>Future AP</em> in one Atlas.
+                </>
+              )}
+            </h1>
+            <p className="ap-hero-lead">
+              {selectedDossier
+                ? `${selectedDossier.tagline}. ${selectedDossier.present} ${selectedDossier.future}`
+                : 'Explore 2,200+ years of Telugu heritage, all 28 districts on real satellite imagery, 175 Assembly & 25 Lok Sabha constituencies, Swarna Andhra @ 2047 mega-projects, official APTDC Tourism & multi-agent AI analysts.'}
+            </p>
+
+            <form onSubmit={handleHeroAsk} className="ap-hero-prompt">
+              <input
+                aria-label="Ask AP AI Agents anything"
+                placeholder={
+                  selectedDistrict
+                    ? `Ask AI Agents about ${selectedDistrict}: future projects, MLA seats, history, tourism...`
+                    : 'Ask AI Agents: Amaravati Quantum Valley, Vizag Google AI, 2024 election, Araku trip...'
+                }
+                value={heroPrompt}
+                onChange={(e) => setHeroPrompt(e.target.value)}
+              />
+              <button type="submit">✦ Ask AI Agents</button>
+            </form>
+          </div>
+
+          <div className="ap-hero-actions">
+            <a className="ap-btn ap-btn-primary" href="#district-atlas">
+              Real Satellite Map ↓
+            </a>
+            <Link href="/constituencies" className="ap-btn">
+              {selectedDistrict ? `${districtSeats.length} MLA Seats` : '175 Constituencies'}
+            </Link>
+            <Link href="/tourism" className="ap-btn ap-btn-teal">
+              AP Tourism (APTDC) ↗
+            </Link>
+            <Link href="/compare" className="ap-btn">
+              Compare Districts
+            </Link>
+          </div>
+        </div>
+
+        <div className="ap-hero-visual">
+          <Image src={activeSlide.src} alt={activeSlide.title} fill priority sizes="(max-width: 980px) 100vw, 50vw" style={{ objectFit: 'cover' }} />
+          <div className="ap-hero-visual-overlay">
+            <div className="ap-visual-top">
+              <span className="ap-glass-pill">{activeSlide.badge}</span>
+              <div className="ap-carousel-nav">
+                <button
+                  type="button"
+                  aria-label="Previous Andhra Pradesh slide"
+                  onClick={() => setSlide((slide - 1 + matchingSlides.length) % matchingSlides.length)}
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next Andhra Pradesh slide"
+                  onClick={() => setSlide((slide + 1) % matchingSlides.length)}
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+
+            <div className="ap-visual-caption">
+              <h2>{activeSlide.title}</h2>
+              <p>{activeSlide.caption}</p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <div className="ap-visual-dots">
+                  {matchingSlides.map((s, idx) => (
+                    <button
+                      key={s.title}
+                      type="button"
+                      aria-label={`View ${s.title}`}
+                      className={idx === slide % matchingSlides.length ? 'active' : ''}
+                      onClick={() => setSlide(idx)}
+                    />
+                  ))}
+                </div>
+                <Link href={activeSlide.href} className="ap-glass-pill">
+                  {activeSlide.cta} →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <details className="atlas-operations">
-        <summary>Daily briefing preview and pipeline activity</summary>
-        <BriefingSection /><ActivitySection />
+      {/* Statewide / District Dynamic KPI Bento */}
+      <section className="ap-kpi-strip" aria-label="Andhra Pradesh Key Indicators">
+        <div className="ap-kpi-card highlight">
+          <div className="ap-kpi-label">{selectedDistrict ? `${selectedDistrict} Region` : 'Swarna Andhra @ 2047'}</div>
+          <div className="ap-kpi-value">{selectedDossier ? selectedDossier.region : '$2.4 Trillion'}</div>
+          <div className="ap-kpi-sub">
+            {selectedDossier ? `HQ: ${selectedDossier.hq} · ${selectedDossier.keySectors.slice(0, 2).join(', ')}` : '3 Mega Hubs: Vizag · Amaravati · Tirupati'}
+          </div>
+        </div>
+        <div className="ap-kpi-card">
+          <div className="ap-kpi-label">Electoral Representation</div>
+          <div className="ap-kpi-value">
+            {selectedDistrict ? `${districtSeats.length} MLA Seats` : '175 MLA · 25 MP'}
+          </div>
+          <div className="ap-kpi-sub">
+            {selectedDistrict
+              ? `NDA ${districtSeats.filter((s) => s.alliance === 'NDA').length} · YSRCP ${districtSeats.filter((s) => s.alliance === 'YSRCP').length} · `
+              : `2024 Mandate: NDA ${AP_ELECTORAL_SUMMARY.assembly.ndaTotal}/175 · `}
+            <Link href="/constituencies" style={{ color: '#0f766e', fontWeight: 700 }}>
+              View Seats ↗
+            </Link>
+          </div>
+        </div>
+        <div className="ap-kpi-card">
+          <div className="ap-kpi-label">{selectedDistrict ? 'Future & Tourism Match' : 'Administrative Scale'}</div>
+          <div className="ap-kpi-value">
+            {selectedDistrict
+              ? `${futureProjects.length} Future · ${tourismHighlights.length} Spots`
+              : `${AP_STATE_SNAPSHOT.districtsCount} Districts`}
+          </div>
+          <div className="ap-kpi-sub">
+            {selectedDistrict
+              ? `${selectedDossier?.topTourism.slice(0, 2).join(', ') || 'District highlights'}`
+              : `${AP_STATE_SNAPSHOT.coastlineKm} km coastline (Incl. Markapuram & Polavaram)`}
+          </div>
+        </div>
+        <div className="ap-kpi-card">
+          <div className="ap-kpi-label">Official AP Tourism</div>
+          <div className="ap-kpi-value">{selectedDistrict ? `${tourismHighlights.length} Featured` : '10+ Circuits'}</div>
+          <div className="ap-kpi-sub">
+            <a href={APTDC_PORTAL.homeUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#0f766e', fontWeight: 700 }}>
+              tourism.ap.gov.in Integrated ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Real Satellite Imagery District Atlas */}
+      <section id="district-atlas" className="ap-section" aria-labelledby="atlas-map-title">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">ESRI WORLD IMAGERY SATELLITE GIS · 28 DISTRICTS &amp; 175 CONSTITUENCIES</span>
+            <h2 id="atlas-map-title">Real Satellite District &amp; Electoral Map</h2>
+            <p>
+              Inspect live satellite imagery aligned with AP district boundaries. Click any district to auto-zoom onto
+              its terrain and strictly filter the entire platform.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={`ap-tab-btn ${selectedDistrict === 'Markapuram' ? 'active' : ''}`}
+              onClick={() => setSelectedDistrict(selectedDistrict === 'Markapuram' ? '' : 'Markapuram')}
+            >
+              Markapuram (New)
+            </button>
+            <button
+              type="button"
+              className={`ap-tab-btn ${selectedDistrict === 'Polavaram' ? 'active' : ''}`}
+              onClick={() => setSelectedDistrict(selectedDistrict === 'Polavaram' ? '' : 'Polavaram')}
+            >
+              Polavaram (New)
+            </button>
+            <Link href="/ap-map" className="ap-btn">
+              Full Satellite View ↗
+            </Link>
+          </div>
+        </div>
+
+        <APBoundaryMap
+          embedded
+          renderDistrict={(district) =>
+            district ? (
+              <DistrictImpact key={district} district={district} />
+            ) : (
+              <div className="atlas-map-empty">
+                <span className="ap-eyebrow">LIVE SATELLITE TELEMETRY</span>
+                <h3 style={{ marginTop: 8 }}>Select a District on the Satellite Map</h3>
+                <p>
+                  Click any polygon or choose one of the 28 districts above to zoom onto real satellite imagery and
+                  inspect its History, Present economy, Future AP flagship pipeline, Assembly &amp; Lok Sabha
+                  representatives, and live database records.
+                </p>
+                <p>Switch layers in the HUD to view 2024 Electoral Mandate or Development Heatmaps over satellite.</p>
+              </div>
+            )
+          }
+        />
+      </section>
+
+      {/* District Constituency Matrix (visible immediately when a district is selected) */}
+      {selectedDistrict && districtSeats.length > 0 && (
+        <section className="ap-section" aria-label={`${selectedDistrict} Assembly Constituencies`}>
+          <div className="ap-section-head">
+            <div>
+              <span className="ap-eyebrow">2024 ELECTORAL MANDATE · {selectedDistrict.toUpperCase()}</span>
+              <h2>Assembly Constituencies in {selectedDistrict} ({districtSeats.length})</h2>
+            </div>
+            <Link href="/constituencies" className="ap-link-more">
+              All 175 Constituencies ↗
+            </Link>
+          </div>
+          <div className="ap-grid-4">
+            {districtSeats.map((s) => (
+              <article className="ap-card" key={s.name} style={{ padding: 16 }}>
+                <span className="ap-card-meta">
+                  LS: {s.lokSabha} · {s.reservation}
+                </span>
+                <h3 style={{ margin: '6px 0 4px', fontSize: 16 }}>{s.name}</h3>
+                <p style={{ margin: 0, fontSize: 12.5, color: '#334155' }}>
+                  <strong>{s.party}</strong> · {s.winner}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Regional Distribution Visual Analytics (when statewide) */}
+      {!selectedDistrict && (
+        <section className="ap-section" aria-label="Regional Intelligence Breakdown">
+          <div className="ap-section-head">
+            <div>
+              <span className="ap-eyebrow">REGIONAL ARCHITECTURE · 4 BELTS</span>
+              <h2>Andhra Pradesh Regional Footprint</h2>
+            </div>
+            <Link href="/compare" className="ap-link-more">
+              Compare Any Two Districts ↗
+            </Link>
+          </div>
+          <div className="ap-grid-4">
+            {regionalStats.map((r) => (
+              <div key={r.region} className="ap-card" style={{ padding: 18 }}>
+                <span className="ap-card-meta">{r.region}</span>
+                <h3 style={{ margin: '6px 0 10px', fontSize: 19 }}>{r.districts} Districts</h3>
+                <div style={{ display: 'grid', gap: 8, fontSize: 12 }}>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                      <span>Assembly Seats</span>
+                      <strong>{r.seats} / 175</strong>
+                    </div>
+                    <div style={{ height: 6, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' }}>
+                      <div style={{ width: `${(r.seats / 175) * 100}%`, height: '100%', background: '#0d9488' }} />
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
+                    <span>Mega Future Hubs</span>
+                    <strong>{r.projects}</strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
+                    <span>APTDC Circuits</span>
+                    <strong>{r.tourism}</strong>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* History · Present · Future Interactive Dictionary */}
+      <section className="ap-section" aria-labelledby="ap-dict-heading">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">COMPLETE ANDHRA PRADESH DICTIONARY</span>
+            <h2 id="ap-dict-heading">
+              History, Present &amp; Future {selectedDistrict ? `in ${selectedDistrict}` : 'AP'}
+            </h2>
+          </div>
+          <Link href="/encyclopedia" className="ap-link-more">
+            Open Full Encyclopedia &amp; GI Tags ↗
+          </Link>
+        </div>
+
+        <div className="ap-tabs" role="tablist" aria-label="Andhra Pradesh Era Filter">
+          {(
+            [
+              ['history', '1. History & Heritage (230 BCE–2024)'],
+              ['present', '2. Present Economy & Culture'],
+              ['future', '3. Future AP & Vision 2047'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={`ap-tab-btn ${era === key ? 'active' : ''}`}
+              aria-pressed={era === key}
+              onClick={() => setEra(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {eraEntries.length > 0 ? (
+          <div className="ap-grid-3">
+            {eraEntries.map((entry) => (
+              <article className="ap-card" key={entry.id}>
+                <div className="ap-card-media">
+                  <Image src={entry.image} alt={entry.title} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <span className="ap-card-badge">{entry.period}</span>
+                </div>
+                <div className="ap-card-body">
+                  <span className="ap-card-meta">{entry.category}</span>
+                  <h3>{entry.title}</h3>
+                  <p>{entry.summary}</p>
+                  <ul className="ap-card-list">
+                    {entry.highlights.slice(0, 2).map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                  <div className="ap-card-foot">
+                    <span>{entry.districts.slice(0, 3).join(', ')}</span>
+                    <Link href={`/encyclopedia?era=${entry.era}`}>Read dossier →</Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="ap-card" style={{ padding: 20 }}>
+            <h3 style={{ margin: '0 0 6px' }}>
+              {selectedDossier?.name} — {era.toUpperCase()} Snapshot
+            </h3>
+            <p style={{ margin: '0 0 12px', color: '#334155', fontSize: 13.5 }}>
+              {era === 'history'
+                ? selectedDossier?.history
+                : era === 'present'
+                  ? selectedDossier?.present
+                  : selectedDossier?.future}
+            </p>
+            <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
+              Show Statewide Chapters
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Latest Future AP 2025-2026 Mega Projects */}
+      <section className="ap-section" aria-labelledby="ap-future-heading">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">LATEST 2025–2026 &amp; FUTURE AP</span>
+            <h2 id="ap-future-heading">
+              Mega Projects {selectedDistrict ? `in ${selectedDistrict}` : 'Shaping Tomorrow’s Andhra Pradesh'}
+            </h2>
+          </div>
+          <Link href="/future-ap" className="ap-link-more">
+            View All Future Projects ↗
+          </Link>
+        </div>
+
+        {futureProjects.length > 0 ? (
+          <div className="ap-grid-4">
+            {futureProjects.map((proj) => (
+              <article className="ap-card" key={proj.id}>
+                <div className="ap-card-media">
+                  <Image src={proj.image} alt={proj.title} fill sizes="(max-width: 768px) 100vw, 25vw" style={{ objectFit: 'cover' }} />
+                  <span className="ap-card-badge">{proj.stage}</span>
+                </div>
+                <div className="ap-card-body">
+                  <span className="ap-card-meta">
+                    {proj.hub} · {proj.sector}
+                  </span>
+                  <h3>{proj.title}</h3>
+                  <p>{proj.summary}</p>
+                  <div className="ap-card-foot">
+                    <strong>{proj.investmentLabel.split('(')[0]}</strong>
+                    <a href={proj.sourceUrl} target="_blank" rel="noopener noreferrer">
+                      Source ↗
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="ap-card" style={{ padding: 20 }}>
+            <h3 style={{ margin: '0 0 6px' }}>{selectedDistrict} Future Pipeline</h3>
+            <p style={{ margin: '0 0 12px', color: '#334155', fontSize: 13.5 }}>{selectedDossier?.future}</p>
+            <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
+              View Statewide Mega Projects
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* AP Tourism (APTDC) Spotlight */}
+      <section className="ap-section" aria-labelledby="ap-tourism-heading">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">INTEGRATED WITH TOURISM.AP.GOV.IN</span>
+            <h2 id="ap-tourism-heading">
+              Andhra Pradesh Tourism {selectedDistrict ? `in ${selectedDistrict}` : '& Heritage Showcase'}
+            </h2>
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <a href={APTDC_PORTAL.homeUrl} target="_blank" rel="noopener noreferrer" className="ap-btn ap-btn-teal">
+              Official APTDC Portal ↗
+            </a>
+            <Link href="/tourism" className="ap-btn">
+              Open Tourism Explorer →
+            </Link>
+          </div>
+        </div>
+
+        {tourismHighlights.length > 0 ? (
+          <div className="ap-grid-3">
+            {tourismHighlights.map((dest) => (
+              <article className="ap-card" key={dest.id}>
+                <div className="ap-card-media">
+                  <Image src={dest.image} alt={dest.name} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <span className="ap-card-badge">{dest.category.toUpperCase()}</span>
+                </div>
+                <div className="ap-card-body">
+                  <span className="ap-card-meta">
+                    {dest.district} · {dest.region}
+                  </span>
+                  <h3>{dest.name}</h3>
+                  <p>{dest.description}</p>
+                  <div className="ap-card-foot">
+                    <span>{dest.harithaStay}</span>
+                    <a href={dest.officialUrl} target="_blank" rel="noopener noreferrer">
+                      APTDC ↗
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="ap-card" style={{ padding: 20 }}>
+            <h3 style={{ margin: '0 0 6px' }}>Top Attractions in {selectedDistrict}</h3>
+            <p style={{ margin: '0 0 12px', color: '#334155', fontSize: 13.5 }}>
+              {selectedDossier?.topTourism.join(' · ')}
+            </p>
+            <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
+              Show All Statewide Tourism Circuits
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Culture & GI Tags */}
+      <section className="ap-section" aria-labelledby="ap-culture-heading">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">ARTS · GI TAGS · GASTRONOMY</span>
+            <h2 id="ap-culture-heading">Cultural Dictionary {selectedDistrict ? `of ${selectedDistrict}` : 'of Andhra Pradesh'}</h2>
+          </div>
+          <Link href="/encyclopedia?tab=culture" className="ap-link-more">
+            Explore All Traditions ↗
+          </Link>
+        </div>
+
+        {culturalHighlights.length > 0 ? (
+          <div className="ap-grid-3">
+            {culturalHighlights.map((item) => (
+              <article className="ap-card" key={item.id}>
+                <div className="ap-card-body">
+                  <span className="ap-card-meta">
+                    {item.kind} · {item.origin}
+                  </span>
+                  <h3>{item.name}</h3>
+                  <p>{item.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="ap-card" style={{ padding: 20 }}>
+            <span className="ap-card-meta">SIGNATURE TAGS · {selectedDistrict}</span>
+            <h3 style={{ margin: '6px 0' }}>{selectedDossier?.signatureTags.join(' · ')}</h3>
+            <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
+              View Statewide GI Tags
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Live Records & News Coverage */}
+      <section className="ap-section">
+        <div className="atlas-reading-grid" style={{ background: '#fff', padding: 24, borderRadius: 18, border: '1px solid #e2e8f0' }}>
+          <section className="atlas-section" style={{ borderBottom: 0, paddingBlock: 8 }} aria-labelledby="atlas-records-title">
+            <header className="atlas-heading">
+              <h2 id="atlas-records-title">
+                Verified Records {selectedDistrict ? `· ${selectedDistrict}` : ''}
+              </h2>
+              <Link href="/intelligence">All records ↗</Link>
+            </header>
+            {data?.draft_previews_enabled && (
+              <div className="atlas-switch" aria-label="Development record type">
+                <button type="button" aria-pressed={!showDrafts} onClick={() => setShowDrafts(false)}>
+                  Verified
+                </button>
+                <button type="button" aria-pressed={showDrafts} onClick={() => setShowDrafts(true)}>
+                  Unverified leads
+                </button>
+              </div>
+            )}
+            {records?.length ? (
+              records.map((item) => <RecordEntry key={item.id} item={item} />)
+            ) : (
+              <p role="status" className="atlas-muted">
+                {developments?.error
+                  ? 'Live backend database is currently offline; curated AP Future, Electoral & Encyclopedia data remains active.'
+                  : data
+                    ? `No verified records in this view${selectedDistrict ? ` for ${selectedDistrict}` : ''}.`
+                    : 'Loading development records…'}
+              </p>
+            )}
+          </section>
+
+          <section className="atlas-section" style={{ borderBottom: 0, paddingBlock: 8 }} aria-labelledby="atlas-news-title">
+            <header className="atlas-heading">
+              <h2 id="atlas-news-title">
+                Live Publisher Coverage {selectedDistrict ? `· ${selectedDistrict}` : ''}
+              </h2>
+              <Link href={feed === 'updates' ? '/news' : '/events'}>
+                {feed === 'updates' ? 'All headlines' : 'All events'} ↗
+              </Link>
+            </header>
+            <div className="atlas-switch" aria-label="Publisher coverage type">
+              <button type="button" aria-pressed={feed === 'updates'} onClick={() => setFeed('updates')}>
+                Latest headlines
+              </button>
+              <button type="button" aria-pressed={feed === 'events'} onClick={() => setFeed('events')}>
+                Events &amp; summits
+              </button>
+            </div>
+            {headlines.length ? (
+              <ul className="atlas-timeline">
+                {headlines.map((item) => (
+                  <li key={item.id}>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      {item.title} <span aria-hidden="true">↗</span>
+                    </a>
+                    <small>
+                      {item.source}
+                      {item.published && (
+                        <>
+                          {' '}
+                          · <time dateTime={item.published}>{date(item.published)}</time>
+                        </>
+                      )}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p role="status" className="atlas-muted">
+                {news?.error
+                  ? 'Publisher RSS is temporarily unavailable.'
+                  : news
+                    ? `No publisher headlines explicitly mention ${selectedDistrict || 'this view'} right now.`
+                    : 'Loading live headlines…'}
+              </p>
+            )}
+          </section>
+        </div>
+      </section>
+
+      {/* Explore All Modules */}
+      <section className="ap-section" aria-labelledby="atlas-topics-title">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">COMPLETE PLATFORM MODULES</span>
+            <h2 id="atlas-topics-title">Explore Everything in APDI</h2>
+          </div>
+        </div>
+        <div className="ap-grid-3">
+          {modules.map(([title, href, description]) => (
+            <Link key={href} href={href} className="ap-card" style={{ padding: 20 }}>
+              <span className="ap-card-meta">MODULE</span>
+              <h3 style={{ margin: '6px 0', fontSize: 17, color: '#0f172a' }}>{title} ↗</h3>
+              <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.55 }}>{description}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <details className="atlas-operations" style={{ marginTop: 28 }}>
+        <summary>Daily briefing preview &amp; AI pipeline telemetry</summary>
+        <BriefingSection />
+        <ActivitySection />
       </details>
-    </div>
-  </main>;
+    </main>
+  );
 }

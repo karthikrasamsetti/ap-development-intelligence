@@ -1,48 +1,458 @@
 'use client';
-import {useEffect,useMemo,useState} from 'react';
-import {districtPins} from '../lib/districtMap';
-type Development={id:string;title:string;summary:string;district:string|null;category:string;stage:string;investment_inr_crore:number|null;expected_jobs:number|null;jobs_created:number|null;source_url:string;source_name:string|null;source_published_on:string|null;verification:string};
-type Feed={items:Development[];limit:number;limited:boolean;notice:string};
-const norm=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
-const aliases:Record<string,string>={'spsrnellore':'sripottisriramulunellore','nellore':'sripottisriramulunellore','kadapa':'ysrkadapa','ysrdistrict':'ysrkadapa','konaseema':'drbrambedkarkonaseema','allurisitaramaraju':'allurisitharamaraju'};
-const canonical=(s:string)=>aliases[norm(s)]||norm(s);
-const safe=(url:string)=>{try{return ['http:','https:'].includes(new URL(url).protocol);}catch{return false;}};
-export default function DistrictIntelligence(){
- const [feed,setFeed]=useState<Feed|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
- const [district,setDistrict]=useState('All districts'),[category,setCategory]=useState('All categories'),[query,setQuery]=useState('');
- useEffect(()=>{const controller=new AbortController();fetch('/api/district-intelligence',{signal:controller.signal,cache:'no-store'})
-  .then(async r=>{const data=await r.json();if(!r.ok)throw Error(data.error||'Unable to load records');if(!Array.isArray(data.items))throw Error('Invalid response');return data as Feed;})
-  .then(setFeed).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[]);
- const districts=useMemo(()=>districtPins.map(d=>d.name).sort((a,b)=>a.localeCompare(b)),[]);
- const categories=useMemo(()=>[...new Set((feed?.items||[]).map(x=>x.category).filter(Boolean))].sort(),[feed]);
- const selected=useMemo(()=>feed?.items.filter(r=>(district==='All districts'||canonical(r.district||'')===canonical(district))&&(category==='All categories'||r.category===category)&&`${r.title} ${r.summary} ${r.district||''}`.toLowerCase().includes(query.toLowerCase()))||[],[feed,district,category,query]);
- const counts=useMemo(()=>districts.map(name=>({name,count:(feed?.items||[]).filter(r=>canonical(r.district||'')===canonical(name)).length})),[feed,districts]);
- const unassigned=(feed?.items||[]).filter(r=>!districts.some(d=>canonical(d)===canonical(r.district||''))).length;
- return <main style={{maxWidth:1120,margin:'auto',padding:'38px 20px',color:'#193d46'}}>
-  <p style={{fontWeight:700,letterSpacing:2,color:'#137d80',fontSize:13}}>ANDHRA PRADESH · EVIDENCE-BACKED INTELLIGENCE</p>
-  <h1 style={{fontSize:'clamp(30px,5vw,48px)'}}>District development intelligence</h1>
-  <p style={{lineHeight:1.7,maxWidth:850}}>Explore reviewed, source-linked developments across 26 Andhra Pradesh districts. Counts reflect records in this feed, not all actual development activity. Proposed investments and expected jobs are not realized outcomes.</p>
-  {loading&&<p role="status">Loading verified developments…</p>}
-  {error&&<p role="alert" style={{color:'#a32b2b'}}>Unable to load verified intelligence: {error}</p>}
-  {feed&&<>
-   <p style={{padding:15,background:'#eef8f7',borderRadius:10}}><strong>{feed.items.length}</strong> verified source-linked records in the current feed. {feed.limited?'The API reached its 100-record limit; counts may be incomplete.':''} {unassigned>0?`${unassigned} records have unspecified or unmatched districts.`:''}</p>
-   <section aria-label="District coverage" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:10,margin:'24px 0'}}>
-    {counts.map(d=><button key={d.name} onClick={()=>setDistrict(d.name)} aria-pressed={district===d.name} style={{textAlign:'left',padding:13,borderRadius:10,border:district===d.name?'2px solid #147e80':'1px solid #c9dddd',background:district===d.name?'#e9f7f5':'white',color:'#193d46',cursor:'pointer'}}><strong>{d.name}</strong><span style={{display:'block',marginTop:6,fontSize:13}}>{d.count} verified {d.count===1?'record':'records'}</span></button>)}
-   </section>
-   <section style={{display:'flex',flexWrap:'wrap',gap:12,margin:'20px 0'}}>
-    <label>District<select value={district} onChange={e=>setDistrict(e.target.value)} style={{display:'block',padding:10,borderRadius:8}}><option>All districts</option>{districts.map(d=><option key={d}>{d}</option>)}</select></label>
-    <label>Category<select value={category} onChange={e=>setCategory(e.target.value)} style={{display:'block',padding:10,borderRadius:8}}><option>All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
-    <label>Search<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search verified developments" style={{display:'block',padding:10,borderRadius:8,border:'1px solid #a5c5c7'}}/></label>
-    <button onClick={()=>{setDistrict('All districts');setCategory('All categories');setQuery('');}} style={{alignSelf:'end',padding:11,borderRadius:8,border:'1px solid #a5c5c7',background:'white'}}>Clear filters</button>
-   </section>
-   <h2>{selected.length} matching verified {selected.length===1?'development':'developments'}</h2>
-   {selected.length===0&&<p>No verified records match these filters. This does not mean the district has no development projects.</p>}
-   <div style={{display:'grid',gap:14}}>{selected.map(r=><article key={r.id} style={{border:'1px solid #d3e3e2',borderRadius:13,padding:20,background:'white'}}>
-    <p style={{fontSize:13,color:'#58767b'}}>{r.district||'District not assigned'} · {r.category} · Reported stage: {r.stage}</p>
-    <h3 style={{margin:'8px 0'}}>{r.title}</h3><p style={{lineHeight:1.7}}>{r.summary}</p>
-    {(r.investment_inr_crore!==null||r.expected_jobs!==null||r.jobs_created!==null)&&<p style={{fontSize:13}}>{r.investment_inr_crore!==null?`Recorded investment figure: ₹${r.investment_inr_crore} crore (stage/context must be checked) · `:''}{r.expected_jobs!==null?`Expected jobs: ${r.expected_jobs} · `:''}{r.jobs_created!==null?`Recorded jobs created: ${r.jobs_created}`:''}</p>}
-    <p style={{fontSize:13}}>Source: {safe(r.source_url)?<a href={r.source_url} target="_blank" rel="noopener noreferrer">{r.source_name||'View original evidence'}</a>:'Unavailable'} · Source publication: {r.source_published_on||'Not specified'}</p>
-   </article>)}</div>
-  </>}
- </main>;
+
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useDistrictFilter } from './DistrictContext';
+import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
+import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
+
+type Development = {
+  id: string;
+  title: string;
+  summary: string;
+  district: string | null;
+  category: string;
+  stage: string;
+  investment_inr_crore: number | null;
+  expected_jobs: number | null;
+  jobs_created: number | null;
+  source_url: string;
+  source_name: string | null;
+  source_published_on: string | null;
+  verification: string;
+};
+type Feed = { items: Development[]; limit: number; limited: boolean; notice: string };
+
+const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+const aliases: Record<string, string> = {
+  spsrnellore: 'sripottisriramulunellore',
+  nellore: 'sripottisriramulunellore',
+  kadapa: 'ysrkadapa',
+  ysrdistrict: 'ysrkadapa',
+  konaseema: 'drbrambedkarkonaseema',
+  allurisitaramaraju: 'allurisitharamaraju',
+  ananthapuramu: 'anantapur',
+};
+const canonical = (s: string) => aliases[norm(s)] || norm(s);
+const safe = (url: string) => {
+  try {
+    return ['http:', 'https:'].includes(new URL(url).protocol);
+  } catch {
+    return false;
+  }
+};
+
+function DistrictIntelligenceInner() {
+  const searchParams = useSearchParams();
+  const paramDistrict = searchParams.get('selected') || '';
+  const { selectedDistrict: globalDistrict, setSelectedDistrict: setGlobalDistrict } = useDistrictFilter();
+
+  const [feed, setFeed] = useState<Feed | null>(null);
+  const [weather, setWeather] = useState<{ temperatureC: number | null; condition: string; windKmh: number | null } | null>(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [regionFilter, setRegionFilter] = useState('All regions');
+  const [category, setCategory] = useState('All categories');
+  const [query, setQuery] = useState('');
+
+  const district = globalDistrict || paramDistrict || 'All districts';
+
+  useEffect(() => {
+    if (district === 'All districts') {
+      return;
+    }
+    const controller = new AbortController();
+    fetch(`/api/ap-weather?district=${encodeURIComponent(district)}`, { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((w) => {
+        if (w && !controller.signal.aborted) setWeather(w);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [district]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/district-intelligence', { signal: controller.signal, cache: 'no-store' })
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) throw Error(data.error || 'Unable to load live DB records');
+        if (!Array.isArray(data.items)) throw Error('Invalid response');
+        return data as Feed;
+      })
+      .then(setFeed)
+      .catch((e) => {
+        if (!controller.signal.aborted) setError(e.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const visibleDossiers = useMemo(
+    () =>
+      DISTRICT_DOSSIERS.filter(
+        (d) =>
+          (regionFilter === 'All regions' || d.region === regionFilter) &&
+          (!query.trim() ||
+            [d.name, d.hq, d.region, d.tagline, d.history, d.present, d.future, ...d.keySectors]
+              .join(' ')
+              .toLowerCase()
+              .includes(query.toLowerCase()))
+      ),
+    [regionFilter, query]
+  );
+
+  const selectedDossier = useMemo(
+    () => DISTRICT_DOSSIERS.find((d) => canonical(d.name) === canonical(district)),
+    [district]
+  );
+
+  const selectedSeats = useMemo(
+    () =>
+      selectedDossier
+        ? ASSEMBLY_CONSTITUENCIES.filter((c) => canonical(c.district) === canonical(selectedDossier.name))
+        : [],
+    [selectedDossier]
+  );
+
+  const selectedLokSabha = useMemo(
+    () =>
+      selectedDossier
+        ? LOK_SABHA_SEATS.filter((ls) => ls.districts.some((d) => canonical(d) === canonical(selectedDossier.name)))
+        : [],
+    [selectedDossier]
+  );
+
+  const categories = useMemo(
+    () => [...new Set((feed?.items || []).map((x) => x.category).filter(Boolean))].sort(),
+    [feed]
+  );
+
+  const selectedRecords = useMemo(
+    () =>
+      feed?.items.filter(
+        (r) =>
+          (district === 'All districts' || canonical(r.district || '') === canonical(district)) &&
+          (category === 'All categories' || r.category === category) &&
+          `${r.title} ${r.summary} ${r.district || ''}`.toLowerCase().includes(query.toLowerCase())
+      ) || [],
+    [feed, district, category, query]
+  );
+
+  return (
+    <main className="ap-portal">
+      {/* Satellite Terrain Hero */}
+      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
+        <div className="ap-sat-grid-bg" aria-hidden="true" />
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+            SATELLITE TERRAIN DOSSIERS · 28 DISTRICTS · CONSTITUENCY MAPPED
+          </span>
+          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3.2rem)', margin: '10px 0 12px', color: '#fff' }}>
+            Andhra Pradesh District Intelligence
+          </h1>
+          <p style={{ color: '#cbd5e1', maxWidth: '72ch', lineHeight: 1.65, margin: '0 0 18px', fontSize: 14.5 }}>
+            Explore all 28 administrative districts (including newly formed <strong>Markapuram</strong> &amp;{' '}
+            <strong>Polavaram</strong>, plus Madanapalle HQ for Annamayya) with satellite regional context, History,
+            Present economy, Future 2047 pipeline, Assembly &amp; Lok Sabha seats, and live APDI records.
+          </p>
+
+          <div className="ap-tabs" style={{ marginBottom: 14 }}>
+            {(['All regions', 'Uttarandhra', 'Godavari Delta', 'Coastal Andhra', 'Rayalaseema'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className={`ap-tab-btn ${regionFilter === r ? 'active' : ''}`}
+                onClick={() => setRegionFilter(r)}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <select
+              aria-label="Filter by District"
+              value={district === 'All districts' ? '' : district}
+              onChange={(e) => setGlobalDistrict(e.target.value)}
+              className="ap-select"
+            >
+              <option value="">All 28 Districts</option>
+              {DISTRICT_DOSSIERS.map((d) => (
+                <option key={d.name} value={d.name}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            <input
+              aria-label="Search districts and developments"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search district, HQ, sector, GI tag, project..."
+              className="ap-input"
+              style={{ flex: '1 1 240px' }}
+            />
+            <button
+              type="button"
+              className="ap-btn"
+              onClick={() => {
+                setGlobalDistrict('');
+                setRegionFilter('All regions');
+                setCategory('All categories');
+                setQuery('');
+              }}
+            >
+              Reset All
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Selected District Satellite Dossier + Electoral Seats */}
+      {selectedDossier && (
+        <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
+          <div className="ap-sat-grid-bg" aria-hidden="true" />
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+              <div>
+                <span className="ap-eyebrow" style={{ color: '#5eead4', fontFamily: 'var(--ap-font-mono)' }}>
+                  SAT-TARGET · {selectedDossier.region.toUpperCase()} · HQ: {selectedDossier.hq.toUpperCase()}
+                </span>
+                <h2 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 30, margin: '6px 0', color: '#fff' }}>
+                  {selectedDossier.name} District
+                </h2>
+                <p style={{ color: '#7dd3fc', margin: 0, fontWeight: 700 }}>{selectedDossier.tagline}</p>
+              </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                {weather && weather.temperatureC != null && (
+                  <span className="ap-glass-pill">
+                    {weather.temperatureC}°C · {weather.condition}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="ap-btn no-print"
+                >
+                  Print / Save PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const md = [
+                      `# ${selectedDossier.name} District Dossier (HQ: ${selectedDossier.hq})`,
+                      `Region: ${selectedDossier.region}`,
+                      `Tagline: ${selectedDossier.tagline}`,
+                      `\n## History\n${selectedDossier.history}`,
+                      `\n## Present Economy\n${selectedDossier.present}`,
+                      `\n## Future AP Pipeline\n${selectedDossier.future}`,
+                      `\n## Tourism & Signature Tags\n${selectedDossier.topTourism.join(', ')} | ${selectedDossier.signatureTags.join(', ')}`,
+                      `\n## 2024 Assembly Constituencies (${selectedSeats.length})\n${selectedSeats.map((s) => `- ${s.name} (${s.reservation}): ${s.winner} [${s.party}]`).join('\n')}`,
+                    ].join('\n');
+                    const blob = new Blob([md], { type: 'text/markdown' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${selectedDossier.name.toLowerCase().replace(/\s+/g, '-')}-dossier.md`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="ap-btn no-print"
+                >
+                  Export Markdown ↓
+                </button>
+                <Link href="/constituencies" className="ap-btn no-print">
+                  {selectedSeats.length} Assembly Seats ↗
+                </Link>
+                <Link
+                  href={`/ai-agents?q=${encodeURIComponent(
+                    `Full intelligence briefing on ${selectedDossier.name} district history, future projects, constituencies, and tourism`
+                  )}`}
+                  className="ap-btn ap-btn-teal no-print"
+                >
+                  ✦ Ask AI About {selectedDossier.name}
+                </Link>
+              </div>
+            </div>
+
+            {selectedDossier.formedNote && (
+              <p style={{ color: '#fde68a', fontSize: 13, marginTop: 12 }}>{selectedDossier.formedNote}</p>
+            )}
+
+            <div className="ap-trace-strip" style={{ marginTop: 18 }}>
+              <div className="ap-trace-node">
+                <strong>History &amp; Heritage</strong>
+                <div>{selectedDossier.history}</div>
+              </div>
+              <div className="ap-trace-node">
+                <strong>Present Economy</strong>
+                <div>{selectedDossier.present}</div>
+              </div>
+              <div className="ap-trace-node">
+                <strong>Future AP Pipeline</strong>
+                <div>{selectedDossier.future}</div>
+              </div>
+              <div className="ap-trace-node">
+                <strong>Tourism &amp; Icons</strong>
+                <div>{selectedDossier.topTourism.join(' · ')}</div>
+              </div>
+            </div>
+
+            {selectedSeats.length > 0 && (
+              <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.14)' }}>
+                <div style={{ fontSize: 12, color: '#5eead4', fontWeight: 800, marginBottom: 8 }}>
+                  ELECTORAL CONSTITUENCIES ({selectedSeats.length} ASSEMBLY ·{' '}
+                  {selectedLokSabha.map((ls) => `${ls.name} LS [${ls.party}]`).join(', ')})
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {selectedSeats.map((s) => (
+                    <span
+                      key={s.name}
+                      style={{
+                        padding: '5px 10px',
+                        borderRadius: 999,
+                        background: 'rgba(255,255,255,0.08)',
+                        border: '1px solid rgba(255,255,255,0.14)',
+                        fontSize: 12,
+                      }}
+                    >
+                      {s.name}
+                      {s.reservation !== 'GEN' ? ` (${s.reservation})` : ''} ·{' '}
+                      <strong style={{ color: '#fbbf24' }}>{s.party}</strong> · {s.winner}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 28 Districts Grid */}
+      <section className="ap-section" style={{ marginTop: 12 }}>
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">SELECT A DISTRICT</span>
+            <h2>All {visibleDossiers.length} Matching Districts</h2>
+          </div>
+          <Link href="/ap-map" className="ap-link-more">
+            Open Satellite Choropleth Map ↗
+          </Link>
+        </div>
+        <div className="ap-grid-3">
+          {visibleDossiers.map((d) => {
+            const count = (feed?.items || []).filter((r) => canonical(r.district || '') === canonical(d.name)).length;
+            const seatCount = ASSEMBLY_CONSTITUENCIES.filter((c) => canonical(c.district) === canonical(d.name)).length;
+            const active = canonical(district) === canonical(d.name);
+            return (
+              <article
+                key={d.name}
+                className="ap-card"
+                style={{
+                  padding: 18,
+                  borderColor: active ? '#0d9488' : undefined,
+                  boxShadow: active ? '0 0 0 2px #0d9488' : undefined,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <span className="ap-card-meta">
+                    {d.region} · HQ: {d.hq}
+                  </span>
+                  <span className="ap-nav-pill" style={{ background: '#0f172a', color: '#5eead4' }}>
+                    {seatCount} MLAs
+                  </span>
+                </div>
+                <h3 style={{ margin: '6px 0 4px', fontSize: 18 }}>{d.name}</h3>
+                <p style={{ fontSize: 12.5, color: '#0f766e', fontWeight: 700, margin: '0 0 8px' }}>{d.tagline}</p>
+                <p style={{ fontSize: 12.5, color: '#475569', lineHeight: 1.5, margin: 0 }}>{d.future}</p>
+                <div className="ap-card-foot" style={{ marginTop: 12 }}>
+                  <span>{feed ? `${count} verified records` : d.keySectors.slice(0, 2).join(' · ')}</span>
+                  <button
+                    type="button"
+                    onClick={() => setGlobalDistrict(active ? '' : d.name)}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      color: '#0f766e',
+                      fontWeight: 800,
+                      fontSize: 12,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {active ? 'Active Scope ✓' : 'Select District →'}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Live DB Records */}
+      <section className="ap-section">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">LIVE VERIFIED DATABASE FEED</span>
+            <h2>Verified Development Records ({selectedRecords.length})</h2>
+          </div>
+          {categories.length > 0 && (
+            <select
+              aria-label="Category filter"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="ap-select"
+            >
+              <option>All categories</option>
+              {categories.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {loading && <p role="status">Checking live verified records…</p>}
+        {error && (
+          <p role="status" style={{ color: '#64748b', fontSize: 13 }}>
+            Live backend database is currently offline ({error}). All 28 district dossiers &amp; electoral records above
+            remain fully available.
+          </p>
+        )}
+        {feed && selectedRecords.length === 0 && (
+          <p style={{ color: '#64748b' }}>No verified database records match the current filter.</p>
+        )}
+        <div className="ap-grid-2">
+          {selectedRecords.map((r) => (
+            <article key={r.id} className="ap-card" style={{ padding: 20 }}>
+              <span className="ap-card-meta">
+                {r.district || 'District unconfirmed'} · {r.category} · {r.stage}
+              </span>
+              <h3 style={{ margin: '6px 0' }}>{r.title}</h3>
+              <p style={{ fontSize: 13, color: '#334155', lineHeight: 1.6 }}>{r.summary}</p>
+              <div className="ap-card-foot">
+                <span>
+                  {r.investment_inr_crore != null ? `₹${r.investment_inr_crore} cr` : 'Investment unlisted'}
+                </span>
+                {safe(r.source_url) && (
+                  <a href={r.source_url} target="_blank" rel="noopener noreferrer">
+                    {r.source_name || 'Original source'} ↗
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default function DistrictIntelligence() {
+  return (
+    <Suspense fallback={<main className="ap-portal">Loading 28 Districts Intelligence…</main>}>
+      <DistrictIntelligenceInner />
+    </Suspense>
+  );
 }

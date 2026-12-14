@@ -1,0 +1,196 @@
+'use client';
+
+import Link from 'next/link';
+import { useDistrictFilter } from '../../components/DistrictContext';
+import { AP_ECONOMY_METRICS } from '../../lib/apExtended';
+import { SATELLITE_PINS } from '../../lib/apGeoPins';
+
+export default function EconomyPage() {
+  const { selectedDistrict, setSelectedDistrict, districtLabel } = useDistrictFilter();
+
+  const airports = SATELLITE_PINS.filter(
+    (p) => p.category === 'airport' && (!selectedDistrict || p.district.toLowerCase() === selectedDistrict.toLowerCase())
+  );
+  const ports = SATELLITE_PINS.filter(
+    (p) => p.category === 'port' && (!selectedDistrict || p.district.toLowerCase() === selectedDistrict.toLowerCase())
+  );
+  const corridors = AP_ECONOMY_METRICS.corridors.filter(
+    (c) => !selectedDistrict || c.nodes.some((n) => n.toLowerCase() === selectedDistrict.toLowerCase())
+  );
+  const irrigation = AP_ECONOMY_METRICS.irrigationProjects.filter(
+    (i) => !selectedDistrict || i.districts.some((d) => d.toLowerCase() === selectedDistrict.toLowerCase())
+  );
+
+  return (
+    <main className="ap-portal">
+      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
+        <div className="ap-sat-grid-bg" aria-hidden="true" />
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+            SWARNA ANDHRA @ 2047 · ECONOMY, PORTS, CORRIDORS &amp; WATER GRID
+          </span>
+          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(1.9rem, 3.8vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
+            {selectedDistrict ? `${districtLabel(selectedDistrict)} Economy & Connectivity` : 'Andhra Pradesh Economy & Infrastructure'}
+          </h1>
+          <p style={{ color: '#cbd5e1', maxWidth: '70ch', margin: '0 0 16px', fontSize: 14 }}>
+            Explore AP’s GSDP sector composition, industrial corridors (VCIC, CBIC, HBIC), 7 airports, 7 major &amp;
+            greenfield seaports, 48.8 GW clean energy targets, and major river irrigation systems.
+          </p>
+          <div className="ap-hero-actions">
+            <Link href="/ap-map" className="ap-btn ap-btn-teal">
+              View Ports &amp; Airports on Satellite Map ↗
+            </Link>
+            <Link href="/future-ap" className="ap-btn">
+              Future AP 2047 Mega Projects
+            </Link>
+            {selectedDistrict && (
+              <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
+                Show Statewide Metrics ✕
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Clean Energy & Vision Targets */}
+      <section className="ap-kpi-strip">
+        {AP_ECONOMY_METRICS.cleanEnergyTargets.map((item, idx) => (
+          <div key={item.label} className={`ap-kpi-card ${idx === 3 ? 'highlight' : ''}`}>
+            <div className="ap-kpi-label">{item.label}</div>
+            <div className="ap-kpi-value">{item.value}</div>
+            <div className="ap-kpi-sub">{item.detail}</div>
+          </div>
+        ))}
+      </section>
+
+      {/* GSDP Sector Mix */}
+      <section className="ap-section" style={{ marginTop: 14 }}>
+        <div className="ap-card" style={{ padding: 22 }}>
+          <span className="ap-card-meta">MACROECONOMIC STRUCTURE</span>
+          <h2 style={{ margin: '6px 0 14px', fontSize: 22 }}>GSDP Sectoral Composition &amp; Growth Drivers</h2>
+          <div style={{ display: 'grid', gap: 14 }}>
+            {AP_ECONOMY_METRICS.gsdpSectors.map((s) => (
+              <div key={s.sector}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
+                  <strong>{s.sector}</strong>
+                  <span style={{ fontFamily: 'var(--ap-font-mono)', fontWeight: 700 }}>{s.sharePct}%</span>
+                </div>
+                <div style={{ height: 10, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden', marginBottom: 4 }}>
+                  <div style={{ width: `${s.sharePct}%`, height: '100%', background: 'linear-gradient(90deg, #0d9488, #0284c7)' }} />
+                </div>
+                <small style={{ color: '#64748b' }}>{s.note}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Industrial Corridors */}
+      <section className="ap-section">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">INDUSTRIAL CORRIDORS</span>
+            <h2>National Industrial &amp; Export Corridors</h2>
+          </div>
+        </div>
+        {corridors.length ? (
+          <div className="ap-grid-3">
+            {corridors.map((c) => (
+              <article key={c.name} className="ap-card" style={{ padding: 20 }}>
+                <span className="ap-card-meta">CORRIDOR</span>
+                <h3 style={{ margin: '6px 0' }}>{c.name}</h3>
+                <p style={{ fontSize: 13 }}>{c.focus}</p>
+                <div className="ap-card-foot">
+                  <span>Key Nodes: {c.nodes.join(', ')}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="ap-card" style={{ padding: 20 }}>
+            <p style={{ margin: 0 }}>
+              {selectedDistrict} connects regionally to AP’s coastal and highway feeder corridors.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Seaports & Airports */}
+      <section className="ap-section">
+        <div className="ap-grid-2">
+          <div className="ap-card" style={{ padding: 20 }}>
+            <span className="ap-card-meta">MARITIME GATEWAYS ({ports.length})</span>
+            <h3 style={{ margin: '6px 0 12px' }}>Major &amp; Greenfield Seaports</h3>
+            {ports.length ? (
+              <div style={{ display: 'grid', gap: 10 }}>
+                {ports.map((p) => (
+                  <div key={p.id} style={{ paddingBottom: 10, borderBottom: '1px solid var(--ap-line)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                      <strong>{p.name}</strong>
+                      <span style={{ color: '#0f766e', fontWeight: 700, fontSize: 11 }}>{p.badge}</span>
+                    </div>
+                    <small style={{ color: '#64748b' }}>
+                      {p.district} · {p.summary}
+                    </small>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ fontSize: 13, color: '#64748b' }}>No coastal port located directly inside {selectedDistrict}.</p>
+            )}
+          </div>
+
+          <div className="ap-card" style={{ padding: 20 }}>
+            <span className="ap-card-meta">AVIATION HUBS ({airports.length})</span>
+            <h3 style={{ margin: '6px 0 12px' }}>International &amp; Regional Airports</h3>
+            {airports.length ? (
+              <div style={{ display: 'grid', gap: 10 }}>
+                {airports.map((a) => (
+                  <div key={a.id} style={{ paddingBottom: 10, borderBottom: '1px solid var(--ap-line)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                      <strong>{a.name}</strong>
+                      <span style={{ color: '#0284c7', fontWeight: 700, fontSize: 11 }}>{a.badge}</span>
+                    </div>
+                    <small style={{ color: '#64748b' }}>
+                      {a.district} · {a.summary}
+                    </small>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ fontSize: 13, color: '#64748b' }}>No commercial airport located directly inside {selectedDistrict}.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* River Basins & Irrigation */}
+      <section className="ap-section">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">GODAVARI · KRISHNA · PENNAR</span>
+            <h2>Flagship Irrigation &amp; Water Grid Projects</h2>
+          </div>
+        </div>
+        {irrigation.length ? (
+          <div className="ap-grid-3">
+            {irrigation.map((ir) => (
+              <article key={ir.name} className="ap-card" style={{ padding: 20 }}>
+                <span className="ap-card-meta">{ir.river} Basin</span>
+                <h3 style={{ margin: '6px 0' }}>{ir.name}</h3>
+                <p style={{ fontSize: 13 }}>{ir.impact}</p>
+                <div className="ap-card-foot">
+                  <span>{ir.districts.join(', ')}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="ap-card" style={{ padding: 20 }}>
+            <p style={{ margin: 0 }}>Regional basin tanks and canal grids serve {selectedDistrict}.</p>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

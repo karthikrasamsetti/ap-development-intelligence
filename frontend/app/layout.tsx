@@ -4,8 +4,8 @@ import "./globals.css";
 import APWorkspace from "../components/APWorkspace";
 
 export const metadata: Metadata = {
-  title: "AP Development Intelligence",
-  description: "Explore Andhra Pradesh investments, projects, schemes and public impact."
+  title: "Andhra Pradesh Intelligence, Encyclopedia & Tourism Atlas",
+  description: "Explore Andhra Pradesh history, present economy, Swarna Andhra 2047 future projects, 28 districts, official APTDC tourism, and multi-agent AI analysts."
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

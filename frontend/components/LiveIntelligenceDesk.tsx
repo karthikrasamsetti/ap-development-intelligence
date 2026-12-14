@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
+import { useDistrictFilter } from './DistrictContext';
 import { safeExternal, type LiveItem } from '../lib/liveFeed';
-import './ap-daily.css';
 import './live-intelligence.css';
 
 type Evidence = { snapshot_id: number; source_name: string; url: string; quote: string };
@@ -228,7 +228,10 @@ const planningStages = new Set(['proposed', 'announced', 'mou_signed', 'approved
 type Area = keyof typeof areaTitles | 'investments' | 'projects' | 'schemes';
 
 export function DevelopmentRecords({ area }: { area: Area }) {
-  const result = useIntelligence<Developments>(api);
+  const { selectedDistrict } = useDistrictFilter();
+  const result = useIntelligence<Developments>(
+    selectedDistrict ? `${api}?district=${encodeURIComponent(selectedDistrict)}` : api
+  );
   const data = result?.data;
   if (!data) return <LoadState error={result?.error} />;
   const matches = (item: Candidate | LiveItem) => {
@@ -248,18 +251,26 @@ export function DevelopmentRecords({ area }: { area: Area }) {
   ].filter(group => group.enabled).map(({ items, label }) => {
     const records = items.filter(matches);
     return <Section key={label} title={label}>
-      {records.length ? <ExpandableProjects items={records} count={records.length} /> : <p>No matching records available in the latest results.</p>}
+      {records.length ? <ExpandableProjects items={records} count={records.length} /> : <p>No matching records available{selectedDistrict ? ` in ${selectedDistrict}` : ' in the latest results'}.</p>}
     </Section>;
   });
 }
 
 export function DevelopmentArea({ area }: { area: keyof typeof areaTitles }) {
-  return <main className="ad-container">
-    <h1>{areaTitles[area]}</h1>
-    {area === 'impact' && <p>Explore projected employment and actual jobs documented in development records.</p>}
-    {area === 'future' && <p>Explore documented proposals, announcements, signed MoUs and approvals.</p>}
-    {area === 'opportunities' && <p>Explore source-linked policy, incentive and tender records. Check the original documents for deadlines and eligibility.</p>}
-    <DevelopmentRecords area={area} />
+  const { selectedDistrict } = useDistrictFilter();
+  return <main className="ap-portal">
+    <section className="ap-hero-card" style={{ marginBottom: 22 }}>
+      <span className="ap-eyebrow">APDI VERIFIED INTELLIGENCE · {selectedDistrict ? selectedDistrict.toUpperCase() : 'STATEWIDE'}</span>
+      <h1>{areaTitles[area]}</h1>
+      <p className="ap-hero-lead">
+        {area === 'impact' && 'Explore projected employment and actual jobs documented in verified development records.'}
+        {area === 'future' && 'Explore documented proposals, announcements, signed MoUs and approvals.'}
+        {area === 'opportunities' && 'Explore source-linked policy, incentive and tender records across Andhra Pradesh.'}
+      </p>
+    </section>
+    <div className="ap-card" style={{ padding: 22 }}>
+      <DevelopmentRecords area={area} />
+    </div>
   </main>;
 }
 

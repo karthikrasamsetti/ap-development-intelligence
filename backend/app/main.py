@@ -134,3 +134,9 @@ app.include_router(apdi_overview_router)
 
 from .live_intelligence_api import router as live_intelligence_router
 app.include_router(live_intelligence_router)
+
+from .tourism_api import router as tourism_router
+app.include_router(tourism_router)
+
+from .ap_agents_api import router as ap_agents_router
+app.include_router(ap_agents_router)
