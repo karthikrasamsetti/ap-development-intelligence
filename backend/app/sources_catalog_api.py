@@ -72,6 +72,16 @@ EXTERNAL_TELEMETRY_SOURCES: list[dict[str, Any]] = [
         "cadence": "Cached & local fallback",
         "screens": ["/", "/tourism", "/encyclopedia"],
     },
+    {
+        "key": "apwrims-cwc-water",
+        "name": "APWRIMS, CWC & Polavaram Project Authority (PPA)",
+        "url": "https://apwrims.ap.gov.in/",
+        "kind": "water-basins",
+        "scope": "Statutory reservoir TMC, ayacut, hydro MW specs paired with Open-Meteo catchment rainfall",
+        "status": "active",
+        "cadence": "Statutory capacity + live catchment rain",
+        "screens": ["/water-grid", "/economy"],
+    },
 ]
 
 

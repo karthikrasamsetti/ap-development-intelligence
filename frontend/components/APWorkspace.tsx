@@ -7,6 +7,7 @@ import APAgentCopilot from './APAgentCopilot';
 import APLogo from './APLogo';
 import CommandPalette from './CommandPalette';
 import { DistrictProvider, useDistrictFilter } from './DistrictContext';
+import NotificationBell from './NotificationBell';
 import TopbarWeatherPill from './TopbarWeatherPill';
 import './ap-atlas.css';
 import './ap-modern.css';
@@ -377,6 +378,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
           </div>
           <div className="ap-topbar-actions">
             <TopbarWeatherPill />
+            <NotificationBell />
             <CommandPalette />
             <button
               type="button"

@@ -146,3 +146,6 @@ app.include_router(weather_router)
 
 from .sources_catalog_api import router as sources_catalog_router
 app.include_router(sources_catalog_router)
+
+from .water_api import router as water_router
+app.include_router(water_router)

@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../../lib/apElectoral';
+import { SATELLITE_PINS } from '../../lib/apGeoPins';
+import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
 import {
   AP_DATA_SOURCES,
   DATA_PIPELINE_STAGES,
@@ -246,7 +249,7 @@ export default function DataSourcesPage() {
 
       {/* Live FastAPI Registry View (when backend reachable) */}
       {catalogMeta?.backendCatalog && (
-        <section className="ap-card" style={{ padding: 22 }}>
+        <section className="ap-card" style={{ padding: 22, marginBottom: 28 }}>
           <span className="ap-card-meta">LIVE BACKEND REGISTRY SNAPSHOT (/api/v1/public/sources-catalog)</span>
           <h2 style={{ margin: '6px 0 8px' }}>Allowlist &amp; Opt-In Portals</h2>
           <p style={{ fontSize: 13, color: 'var(--ap-muted)', marginTop: 0 }}>
@@ -276,6 +279,72 @@ export default function DataSourcesPage() {
           </div>
         </section>
       )}
+
+      {/* Open Data Exports Center */}
+      <section className="ap-card" style={{ padding: 22 }}>
+        <span className="ap-card-meta">OPEN DATA EXPORT CENTER (JSON · CSV · GEOJSON)</span>
+        <h2 style={{ margin: '6px 0 8px' }}>Download APDI Datasets</h2>
+        <p style={{ fontSize: 13, color: 'var(--ap-muted)', marginTop: 0, marginBottom: 16 }}>
+          Export verified spatial polygons, 28 district dossiers, 2024 electoral seats, and infrastructure GPS coordinates directly for research or analysis.
+        </p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="ap-btn ap-btn-teal"
+            onClick={() => {
+              const blob = new Blob([JSON.stringify(DISTRICT_DOSSIERS, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'ap-28-districts.json';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            ⬇ 28 Districts JSON
+          </button>
+          <button
+            type="button"
+            className="ap-btn"
+            onClick={() => {
+              const blob = new Blob(
+                [JSON.stringify({ lokSabha: LOK_SABHA_SEATS, assembly: ASSEMBLY_CONSTITUENCIES }, null, 2)],
+                { type: 'application/json' }
+              );
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'ap-electoral-2024.json';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            ⬇ 175 MLA + 25 MP JSON
+          </button>
+          <button
+            type="button"
+            className="ap-btn"
+            onClick={() => {
+              const header = 'id,name,category,district,lat,lon,badge\n';
+              const rows = SATELLITE_PINS.map(
+                (p) => `"${p.id}","${p.name.replace(/"/g, '""')}","${p.category}","${p.district}",${p.lat},${p.lon},"${p.badge}"`
+              ).join('\n');
+              const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'ap-infrastructure-gps-pins.csv';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            ⬇ Airports &amp; Ports CSV
+          </button>
+          <a href="/data/ap-districts-28.geojson" download="ap-districts-28.geojson" className="ap-btn">
+            ⬇ 28-District Boundaries GeoJSON
+          </a>
+        </div>
+      </section>
     </main>
   );
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import SourceBadge from '../../components/SourceBadge';
 import { ASSEMBLY_CONSTITUENCIES } from '../../lib/apElectoral';
 import { DISTRICT_COORDS } from '../../lib/apGeoPins';
 import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
@@ -142,9 +143,12 @@ export default function Horizon3DPage() {
           <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
             AP 3D Horizon Skyline (28 Districts)
           </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '72ch', margin: 0, fontSize: 14.5 }}>
+          <p style={{ color: '#cbd5e1', maxWidth: '72ch', margin: '0 0 12px', fontSize: 14.5 }}>
             Interactive 3D extruded isometric map of Andhra Pradesh. Rotate the azimuth angle, tilt pitch, switch data metrics, and click any luminous column to filter the entire portal.
           </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <SourceBadge tier={metric === 'temp' ? 'Live API' : metric === 'seats' ? 'Statutory Dataset' : 'Illustrative Sim'} label={metric === 'temp' ? 'Open-Meteo 28-District Grid' : metric === 'seats' ? 'ECI 2024 Assembly Seats' : 'APDI Regional Corridor Index'} href="/sources" />
+          </div>
         </div>
       </section>
 

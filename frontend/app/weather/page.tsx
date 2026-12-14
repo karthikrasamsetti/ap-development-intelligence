@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import SourceBadge from '../../components/SourceBadge';
 
 type Advisory = {
   level: string;
@@ -177,6 +178,7 @@ export default function WeatherRadarPage() {
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <AudioBriefButton label={`Listen ${focusDistrict} Brief`} text={spokenBrief} />
+            <SourceBadge tier="Live API" label="Open-Meteo Forecast & US AQI" href="/sources" />
             {gridUpdated && (
               <span style={{ fontSize: 11.5, color: '#94a3b8', fontFamily: 'var(--ap-font-mono)' }}>
                 Synced: {new Date(gridUpdated).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} IST

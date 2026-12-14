@@ -68,3 +68,10 @@ test('Data Sources catalog contains valid HTTPS URLs and active allowlist refere
   assert.ok(ds.includes('https://api.open-meteo.com/'));
   assert.ok(ds.includes('https://ceoandhra.nic.in/'));
 });
+
+test('Water Grid backend water_api.py includes APWRIMS, CWC & PPA official links', () => {
+  const waterPy = fs.readFileSync(path.resolve(root, '../backend/app/water_api.py'), 'utf8');
+  assert.ok(waterPy.includes('https://apwrims.ap.gov.in/'));
+  assert.ok(waterPy.includes('https://cwc.gov.in/'));
+  assert.ok(waterPy.includes('https://ppa.gov.in/'));
+});

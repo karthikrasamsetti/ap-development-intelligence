@@ -1,159 +1,80 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import SourceBadge from '../../components/SourceBadge';
+import { safeExternal } from '../../lib/liveFeed';
 
 type Basin = 'All' | 'Godavari' | 'Krishna' | 'Pennar & North Coast';
 
-type ReservoirNode = {
+type ReservoirApiNode = {
   id: string;
   name: string;
   basin: Exclude<Basin, 'All'>;
   district: string;
+  lat: number;
+  lon: number;
   capacityTmc: number;
-  baseFillPct: number;
+  referenceFillPct: number;
   ayacutLakhAcres: number;
   hydroMw: number;
   role: string;
   beneficiaryDistricts: string[];
+  sources: Array<{ label: string; url: string }>;
+  liveCatchment: {
+    temperatureC: number | null;
+    precipNowMm: number | null;
+    rainProbPct: number | null;
+    rain3DayMm: number | null;
+  };
 };
-
-const RESERVOIRS: ReservoirNode[] = [
-  {
-    id: 'polavaram',
-    name: 'Polavaram National Multipurpose Project',
-    basin: 'Godavari',
-    district: 'Polavaram',
-    capacityTmc: 194.6,
-    baseFillPct: 68,
-    ayacutLakhAcres: 7.2,
-    hydroMw: 960,
-    role: 'Flagship national project diverting surplus Godavari water to Krishna Delta, Vizag industrial water & upland East/West Godavari.',
-    beneficiaryDistricts: ['Polavaram', 'Eluru', 'East Godavari', 'Visakhapatnam', 'Anakapalli', 'Krishna', 'NTR'],
-  },
-  {
-    id: 'dowleswaram',
-    name: 'Sir Arthur Cotton Barrage (Dowleswaram)',
-    basin: 'Godavari',
-    district: 'East Godavari',
-    capacityTmc: 2.9,
-    baseFillPct: 86,
-    ayacutLakhAcres: 10.1,
-    hydroMw: 0,
-    role: 'Historic 1852 barrage anchoring Eastern, Central (Konaseema) & Western Godavari rice-bowl canal networks.',
-    beneficiaryDistricts: ['East Godavari', 'Dr. B.R. Ambedkar Konaseema', 'West Godavari', 'Kakinada', 'Eluru'],
-  },
-  {
-    id: 'prakasam',
-    name: 'Prakasam Barrage (Vijayawada)',
-    basin: 'Krishna',
-    district: 'NTR',
-    capacityTmc: 3.1,
-    baseFillPct: 84,
-    ayacutLakhAcres: 13.0,
-    hydroMw: 0,
-    role: 'Krishna Delta lifeline linking Amaravati Capital riverfront with Guntur, Krishna, Bapatla & Prakasam canals.',
-    beneficiaryDistricts: ['NTR', 'Guntur', 'Krishna', 'Bapatla', 'Prakasam'],
-  },
-  {
-    id: 'srisailam',
-    name: 'Srisailam Reservoir & Hydro Project',
-    basin: 'Krishna',
-    district: 'Nandyal',
-    capacityTmc: 215.8,
-    baseFillPct: 74,
-    ayacutLakhAcres: 5.5,
-    hydroMw: 1670,
-    role: 'Primary upstream storage feeding Pothireddypadu Head Regulator, Rayalaseema canals & Srisailam Right Bank power.',
-    beneficiaryDistricts: ['Nandyal', 'Kurnool', 'YSR Kadapa', 'Anantapur', 'Sri Sathya Sai', 'Tirupati'],
-  },
-  {
-    id: 'nagarjuna-sagar',
-    name: 'Nagarjuna Sagar (Right Bank / Jawahar Canal)',
-    basin: 'Krishna',
-    district: 'Palnadu',
-    capacityTmc: 312.0,
-    baseFillPct: 72,
-    ayacutLakhAcres: 11.2,
-    hydroMw: 816,
-    role: 'Massive masonry dam irrigating Palnadu, Guntur, Bapatla & Prakasam uplands via the Jawahar Right Canal.',
-    beneficiaryDistricts: ['Palnadu', 'Guntur', 'Bapatla', 'Prakasam', 'Markapuram'],
-  },
-  {
-    id: 'veligonda',
-    name: 'Poola Subbaiah Veligonda Project',
-    basin: 'Krishna',
-    district: 'Markapuram',
-    capacityTmc: 43.5,
-    baseFillPct: 58,
-    ayacutLakhAcres: 4.5,
-    hydroMw: 0,
-    role: 'Twin 18.8 km Nallamala tunnel diversion bringing Krishna floodwater to drought-prone Markapuram, Prakasam & Nellore.',
-    beneficiaryDistricts: ['Markapuram', 'Prakasam', 'Sri Potti Sriramulu Nellore', 'YSR Kadapa'],
-  },
-  {
-    id: 'somasila',
-    name: 'Somasila & Kandaleru (Pennar Basin)',
-    basin: 'Pennar & North Coast',
-    district: 'Sri Potti Sriramulu Nellore',
-    capacityTmc: 78.0,
-    baseFillPct: 79,
-    ayacutLakhAcres: 5.8,
-    hydroMw: 20,
-    role: 'Stores Pennar flows for Nellore rice belt, Kavali/Kanupur canals & Kandaleru industrial/drinking water.',
-    beneficiaryDistricts: ['Sri Potti Sriramulu Nellore', 'Tirupati', 'YSR Kadapa'],
-  },
-  {
-    id: 'hnss',
-    name: 'Handri-Neeva Sujala Sravanthi (HNSS) & Pattiseema',
-    basin: 'Pennar & North Coast',
-    district: 'Kurnool',
-    capacityTmc: 40.0,
-    baseFillPct: 65,
-    ayacutLakhAcres: 6.0,
-    hydroMw: 0,
-    role: '565 km lift-irrigation spine pumping floodwaters across Kurnool, Anantapur, Sri Sathya Sai, Chittoor & Annamayya.',
-    beneficiaryDistricts: ['Kurnool', 'Anantapur', 'Sri Sathya Sai', 'Annamayya', 'Chittoor'],
-  },
-  {
-    id: 'vamsadhara',
-    name: 'Gotta Barrage & Vamsadhara Stage-II',
-    basin: 'Pennar & North Coast',
-    district: 'Srikakulam',
-    capacityTmc: 19.0,
-    baseFillPct: 81,
-    ayacutLakhAcres: 2.5,
-    hydroMw: 0,
-    role: 'North Andhra agricultural lifeline irrigating Srikakulam coastal plains and connecting to Hiramandalam storage.',
-    beneficiaryDistricts: ['Srikakulam', 'Vizianagaram', 'Parvathipuram Manyam'],
-  },
-];
 
 export default function WaterGridPage() {
   const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
   const [basin, setBasin] = useState<Basin>('All');
-  const [monsoonBoost, setMonsoonBoost] = useState(10); // -25% deficit to +25% excess inflow
-  const [interlinkEfficiency, setInterlinkEfficiency] = useState(85); // % canal linking efficiency
+  const [monsoonBoost, setMonsoonBoost] = useState(0); // 0 = statutory baseline reference
+  const [interlinkEfficiency, setInterlinkEfficiency] = useState(85);
+  const [reservoirs, setReservoirs] = useState<ReservoirApiNode[]>([]);
+  const [liveCatchment, setLiveCatchment] = useState(false);
+  const [dataNotice, setDataNotice] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/water-grid')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (cancelled || !json) return;
+        setReservoirs(Array.isArray(json.items) ? json.items : []);
+        setLiveCatchment(Boolean(json.liveCatchment));
+        if (json.dataNotice) setDataNotice(json.dataNotice);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const visible = useMemo(() => {
-    return RESERVOIRS.filter((r) => {
-      if (basin !== 'All' && r.basin !== basin) return false;
-      if (selectedDistrict) {
-        return r.district === selectedDistrict || r.beneficiaryDistricts.includes(selectedDistrict);
-      }
-      return true;
-    }).map((r) => {
-      const simFill = Math.max(22, Math.min(99, Math.round(r.baseFillPct + monsoonBoost * 0.7)));
-      const liveTmc = +((r.capacityTmc * simFill) / 100).toFixed(1);
-      const effectiveAyacut = +((r.ayacutLakhAcres * simFill * (interlinkEfficiency / 100)) / 80).toFixed(2);
-      return { ...r, simFill, liveTmc, effectiveAyacut };
-    });
-  }, [basin, selectedDistrict, monsoonBoost, interlinkEfficiency]);
+    return reservoirs
+      .filter((r) => {
+        if (basin !== 'All' && r.basin !== basin) return false;
+        if (selectedDistrict) {
+          return r.district === selectedDistrict || r.beneficiaryDistricts.includes(selectedDistrict);
+        }
+        return true;
+      })
+      .map((r) => {
+        const simFill = Math.max(20, Math.min(99, Math.round(r.referenceFillPct + monsoonBoost * 0.7)));
+        const simTmc = +((r.capacityTmc * simFill) / 100).toFixed(1);
+        const effectiveAyacut = +((r.ayacutLakhAcres * simFill * (interlinkEfficiency / 100)) / 80).toFixed(2);
+        return { ...r, simFill, simTmc, effectiveAyacut };
+      });
+  }, [reservoirs, basin, selectedDistrict, monsoonBoost, interlinkEfficiency]);
 
   const totals = useMemo(() => {
     const totalCap = visible.reduce((s, r) => s + r.capacityTmc, 0);
-    const totalLive = visible.reduce((s, r) => s + r.liveTmc, 0);
+    const totalLive = visible.reduce((s, r) => s + r.simTmc, 0);
     const totalAyacut = visible.reduce((s, r) => s + r.effectiveAyacut, 0);
     const totalHydro = visible.reduce((s, r) => s + Math.round((r.hydroMw * r.simFill) / 100), 0);
     return {
@@ -165,31 +86,57 @@ export default function WaterGridPage() {
     };
   }, [visible]);
 
-  const briefText = `Andhra Pradesh Water and River Interlinking Grid status for ${selectedDistrict || 'all basins'}: Total simulated live storage ${totals.totalLive} TMC out of ${totals.totalCap} TMC capacity, averaging ${totals.avgFill} percent fill, supporting ${totals.totalAyacut} lakh acres of command ayacut and ${totals.totalHydro} megawatts of hydro generation.`;
+  const briefText = `Andhra Pradesh Water Grid for ${selectedDistrict || 'all basins'}: Total reference storage ${totals.totalLive} TMC out of ${totals.totalCap} TMC statutory capacity (${totals.avgFill} percent), supporting ${totals.totalAyacut} lakh acres and ${totals.totalHydro} megawatts of hydro generation.`;
 
   return (
     <main className="ap-portal">
       <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
         <div className="ap-sat-grid-bg" aria-hidden="true" />
         <div style={{ position: 'relative', zIndex: 1 }}>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            GODAVARI · KRISHNA · PENNAR · VAMSADHARA RIVER INTERLINKING
-          </span>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+            <SourceBadge tier="Official Portal" label="APWRIMS, CWC & PPA Dam Specs" href="/sources" />
+            <SourceBadge
+              tier={liveCatchment ? 'Live API' : 'Illustrative Sim'}
+              label={liveCatchment ? 'Live Catchment Rain (Open-Meteo)' : 'Interactive Monsoon Sim'}
+              href="/sources"
+            />
+          </div>
           <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            AP Reservoirs &amp; Irrigation Command Grid
+            AP Reservoirs, Catchment Rain &amp; Irrigation Grid
           </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '72ch', margin: '0 0 14px', fontSize: 14.5 }}>
-            Explore Andhra Pradesh’s major barrages, lift schemes, and river-interlinking corridors — from Polavaram &amp; Dowleswaram to Prakasam Barrage, Srisailam, Veligonda, and Handri-Neeva.
+          <p style={{ color: '#cbd5e1', maxWidth: '76ch', margin: '0 0 14px', fontSize: 14.5 }}>
+            {dataNotice ||
+              'Combines statutory capacity & ayacut from CWC / APWRIMS / PPA with real-time Open-Meteo catchment rainfall at each dam site plus interactive inflow sliders.'}
           </p>
-          <AudioBriefButton label="Listen Water Grid Brief" text={briefText} />
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <AudioBriefButton label="Listen Water Grid Brief" text={briefText} />
+            <a
+              href="https://apwrims.ap.gov.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ap-chip-btn"
+              style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', borderColor: 'rgba(94,234,212,0.4)' }}
+            >
+              Open Live APWRIMS Portal ↗
+            </a>
+            <a
+              href="https://cwc.gov.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ap-chip-btn"
+              style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', borderColor: 'rgba(94,234,212,0.4)' }}
+            >
+              CWC Reservoir Bulletins ↗
+            </a>
+          </div>
         </div>
       </section>
 
       <section className="ap-kpi-strip" style={{ marginBottom: 24 }}>
         <div className="ap-kpi-card highlight">
-          <div className="ap-kpi-label">Simulated Live Storage</div>
+          <div className="ap-kpi-label">{monsoonBoost === 0 ? 'Reference Baseline Storage' : 'Simulated Scenario Storage'}</div>
           <div className="ap-kpi-value">{totals.totalLive} TMC</div>
-          <div className="ap-kpi-sub">Out of {totals.totalCap} TMC filtered capacity ({totals.avgFill}%)</div>
+          <div className="ap-kpi-sub">Out of {totals.totalCap} TMC statutory capacity ({totals.avgFill}%)</div>
         </div>
         <div className="ap-kpi-card">
           <div className="ap-kpi-label">Active Command Ayacut</div>
@@ -202,9 +149,11 @@ export default function WaterGridPage() {
           <div className="ap-kpi-sub">Srisailam, Nagarjuna Sagar &amp; Polavaram</div>
         </div>
         <div className="ap-kpi-card">
-          <div className="ap-kpi-label">District / Basin Scope</div>
-          <div className="ap-kpi-value" style={{ fontSize: 18 }}>{selectedDistrict || `${basin} Basin`}</div>
-          <div className="ap-kpi-sub">{visible.length} major water nodes active</div>
+          <div className="ap-kpi-label">Live Catchment Status</div>
+          <div className="ap-kpi-value" style={{ fontSize: 18 }}>
+            {liveCatchment ? 'Open-Meteo Synced' : 'Static Fallback'}
+          </div>
+          <div className="ap-kpi-sub">{visible.length} water nodes · Daily gate data via APWRIMS</div>
         </div>
       </section>
 
@@ -233,7 +182,7 @@ export default function WaterGridPage() {
         <div className="ap-grid-2">
           <label style={{ display: 'grid', gap: 6, fontSize: 13 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <strong>Southwest / Northeast Monsoon Inflow Deviation</strong>
+              <strong>Monsoon Inflow What-If Slider (0% = Reference Spec)</strong>
               <span>{monsoonBoost >= 0 ? `+${monsoonBoost}%` : `${monsoonBoost}%`}</span>
             </div>
             <input type="range" min={-25} max={25} step={1} value={monsoonBoost} onChange={(e) => setMonsoonBoost(Number(e.target.value))} />
@@ -254,7 +203,7 @@ export default function WaterGridPage() {
           <article key={r.id} className="ap-card" style={{ padding: 20, display: 'grid', gap: 10, alignContent: 'start' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <span className="ap-card-meta">{r.basin.toUpperCase()} BASIN</span>
-              <span className="ap-chip-pill">{r.simFill}% Full</span>
+              <span className="ap-chip-pill">{r.simFill}% {monsoonBoost === 0 ? 'Ref' : 'Sim'}</span>
             </div>
             <h3 style={{ margin: 0, fontSize: 18 }}>{r.name}</h3>
             <div style={{ height: 8, borderRadius: 999, background: 'var(--ap-line)', overflow: 'hidden' }}>
@@ -267,11 +216,24 @@ export default function WaterGridPage() {
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700 }}>
-              <span>{r.liveTmc} / {r.capacityTmc} TMC</span>
+              <span>{r.simTmc} / {r.capacityTmc} TMC</span>
               <span>{r.effectiveAyacut}L Acres Ayacut</span>
             </div>
+
+            {/* Live Catchment Rain Strip */}
+            <div style={{ padding: 10, borderRadius: 10, border: '1px solid var(--ap-line)', fontSize: 12, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              <span>
+                ☁ Catchment: <strong>{r.liveCatchment.temperatureC != null ? `${r.liveCatchment.temperatureC}°C` : '—'}</strong>
+              </span>
+              <span>
+                ☂ 3-Day Rain: <strong>{r.liveCatchment.rain3DayMm != null ? `${r.liveCatchment.rain3DayMm} mm` : '—'}</strong>
+                {r.liveCatchment.rainProbPct != null ? ` (${r.liveCatchment.rainProbPct}%)` : ''}
+              </span>
+            </div>
+
             <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.5 }}>{r.role}</p>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {r.beneficiaryDistricts.map((dist) => (
                 <button
                   key={dist}
@@ -282,6 +244,21 @@ export default function WaterGridPage() {
                 >
                   {dist}
                 </button>
+              ))}
+            </div>
+
+            {/* Official Source Attribution Links */}
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingTop: 6, borderTop: '1px solid var(--ap-line)', fontSize: 11.5 }}>
+              {r.sources.map((src) => (
+                <a
+                  key={src.label}
+                  href={safeExternal(src.url) ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: 'var(--ap-teal-dark)', fontWeight: 700 }}
+                >
+                  {src.label} ↗
+                </a>
               ))}
             </div>
           </article>
