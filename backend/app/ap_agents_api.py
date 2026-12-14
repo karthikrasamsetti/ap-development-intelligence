@@ -351,3 +351,97 @@ def run_agents(payload: AgentRunRequest, db: Session = Depends(get_db)):
         "tourismPortal": APTDC_HOME_URL,
         "notice": "LangGraph multi-agent output separating verified DB records, curated AP knowledge, and APTDC tourism data.",
     }
+
+
+class CouncilRequest(BaseModel):
+    topic: str = Field(min_length=5, max_length=400)
+    district: str | None = None
+
+
+class CouncilState(TypedDict, total=False):
+    topic: str
+    district: str | None
+    perspectives: list[dict]
+    verdict: str
+    engine: str
+
+
+def _council_llm(role_prompt: str, topic: str, district: str | None) -> str | None:
+    key = os.getenv("OPENAI_API_KEY", "")
+    if not key:
+        return None
+    try:
+        from openai import OpenAI
+
+        client = OpenAI(api_key=key, timeout=10.0, max_retries=1)
+        resp = client.chat.completions.create(
+            model=os.getenv("APDI_BRIEFING_MODEL", "gpt-4o-mini"),
+            temperature=0.3,
+            max_tokens=180,
+            messages=[
+                {"role": "system", "content": role_prompt},
+                {"role": "user", "content": f"Andhra Pradesh Topic: {topic}. Focus District: {district or 'Statewide'}."},
+            ],
+        )
+        return (resp.choices[0].message.content or "").strip() or None
+    except Exception:
+        return None
+
+
+def _economist_node(state: CouncilState) -> CouncilState:
+    t, d = state["topic"], state.get("district")
+    llm = _council_llm("You are the AP Economist Agent. In 2 concise sentences analyze GSDP, ports, exports, and capex ROI for this AP topic.", t, d)
+    view = llm or f"From a GSDP and capital-efficiency lens, '{t}' aligns with Swarna Andhra @ 2047's 15% growth goal by linking industrial parks in {d or 'Vizag, Amaravati & Tirupati'} to deep-water coastal ports and P4 private co-investment."
+    return {"perspectives": [{"agent": "Economist Agent", "stance": "Fiscal & Export ROI", "argument": view}]}
+
+
+def _sustainability_node(state: CouncilState) -> CouncilState:
+    t, d = state["topic"], state.get("district")
+    llm = _council_llm("You are the AP Sustainability & Water Agent. In 2 concise sentences analyze Godavari/Krishna water security, green energy, and coastal ecology.", t, d)
+    view = llm or f"Environmental resilience requires pairing '{t}' in {d or 'AP corridors'} with the 48.8 GW Green Energy Corridor, pumped-storage hydro, and strict protection of Godavari-Krishna deltas, Kolleru wetlands, and Eastern Ghats."
+    return {"perspectives": [*state.get("perspectives", []), {"agent": "Sustainability & Water Agent", "stance": "Ecology & Clean Power", "argument": view}]}
+
+
+def _citizen_node(state: CouncilState) -> CouncilState:
+    t, d = state["topic"], state.get("district")
+    llm = _council_llm("You are the AP Citizen & Constituency Agent. In 2 concise sentences analyze local jobs, skilling, and rural equity across AP's 28 districts.", t, d)
+    view = llm or f"For equitable impact across {d or 'all 175 Assembly constituencies'}, '{t}' must tie local ITI/polytechnic/IIIT skilling, MSME supplier clusters, and transparent milestone reporting directly to district residents."
+    return {"perspectives": [*state.get("perspectives", []), {"agent": "Citizen Impact Agent", "stance": "Jobs & Regional Equity", "argument": view}]}
+
+
+def _moderator_node(state: CouncilState) -> CouncilState:
+    t, d = state["topic"], state.get("district")
+    persp = state.get("perspectives", [])
+    llm = _council_llm("You are the Chief Strategist Moderator. Synthesize a 3-point actionable roadmap balancing economy, ecology, and citizen jobs.", t, d)
+    verdict = llm or (
+        f"Council Consensus for '{t}' ({d or 'Statewide'}): "
+        "1) Anchor capex through P4 public-private partnerships and port/corridor logistics; "
+        "2) Mandate 24/7 renewable power & zero-liquid-discharge water recycling; "
+        "3) Publish quarterly district-level jobs & milestone verification."
+    )
+    return {"verdict": verdict, "engine": "fastapi-langgraph-council" if not llm else "fastapi-langgraph-openai-council"}
+
+
+_council_builder = StateGraph(CouncilState)
+_council_builder.add_node("economist", _economist_node)
+_council_builder.add_node("sustainability", _sustainability_node)
+_council_builder.add_node("citizen", _citizen_node)
+_council_builder.add_node("moderator", _moderator_node)
+_council_builder.add_edge(START, "economist")
+_council_builder.add_edge("economist", "sustainability")
+_council_builder.add_edge("sustainability", "citizen")
+_council_builder.add_edge("citizen", "moderator")
+_council_builder.add_edge("moderator", END)
+COUNCIL_GRAPH = _council_builder.compile()
+
+
+@router.post("/council")
+def run_council(payload: CouncilRequest):
+    out = COUNCIL_GRAPH.invoke({"topic": payload.topic, "district": payload.district})
+    return {
+        "topic": payload.topic,
+        "district": payload.district or "Statewide",
+        "engine": out["engine"],
+        "perspectives": out["perspectives"],
+        "verdict": out["verdict"],
+    }

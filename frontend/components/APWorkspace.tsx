@@ -18,6 +18,7 @@ const navigation = [
       ['Constituencies & Votes', '/constituencies', '175/25'],
       ['AP Tourism (APTDC)', '/tourism', 'NEW'],
       ['AI Agents Studio', '/ai-agents', 'AI'],
+      ['AI Impact Lab & Quiz', '/ai-lab', 'LAB'],
     ],
   },
   {

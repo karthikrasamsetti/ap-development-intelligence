@@ -26,6 +26,7 @@ const PAGES: SearchHit[] = [
   { id: 'p-fut', kind: 'Page', title: 'Future AP 2047', subtitle: 'Quantum Valley, Google $15B AI Hub, Green Hydrogen & Ports', href: '/future-ap' },
   { id: 'p-comp', kind: 'Page', title: 'Compare Districts & Projects', subtitle: 'Side-by-side comparison across 28 AP districts', href: '/compare' },
   { id: 'p-ai', kind: 'Page', title: 'AI Agents Studio', subtitle: 'Multi-Agent LangGraph analyst squad', href: '/ai-agents' },
+  { id: 'p-lab', kind: 'Page', title: 'AI Impact Lab & 2047 Simulator', subtitle: 'What-If GSDP Simulator, 4-Agent AI Council & AP Quiz', href: '/ai-lab' },
 ];
 
 export default function CommandPalette() {
