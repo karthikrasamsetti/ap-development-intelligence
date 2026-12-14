@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { DISTRICT_TELUGU, TELUGU_LABELS } from '../lib/apExtended';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 
@@ -33,6 +33,36 @@ const STORAGE_DISTRICT = 'apdi:selectedDistrict';
 const STORAGE_LANG = 'apdi:language';
 const STORAGE_THEME = 'apdi:theme';
 const STORAGE_WATCH = 'apdi:watchlist';
+const STORE_EVENT = 'apdi:store-change';
+
+function subscribeStore(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  const handler = () => callback();
+  window.addEventListener('storage', handler);
+  window.addEventListener(STORE_EVENT, handler);
+  return () => {
+    window.removeEventListener('storage', handler);
+    window.removeEventListener(STORE_EVENT, handler);
+  };
+}
+
+function readStorage(key: string, fallback: string): string {
+  try {
+    return window.localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStorage(key: string, value: string | null) {
+  try {
+    if (value === null || value === '') window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+    window.dispatchEvent(new Event(STORE_EVENT));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const DistrictContext = createContext<DistrictContextValue>({
   selectedDistrict: '',
@@ -50,90 +80,73 @@ const DistrictContext = createContext<DistrictContextValue>({
 });
 
 export function DistrictProvider({ children }: { children: ReactNode }) {
-  const [selectedDistrict, setSelectedState] = useState<string>(() => {
-    if (typeof window === 'undefined') return '';
-    try {
-      const fromUrl = new URLSearchParams(window.location.search).get('district');
-      if (fromUrl && DISTRICT_DOSSIERS.some((d) => d.name.toLowerCase() === fromUrl.toLowerCase())) {
-        return DISTRICT_DOSSIERS.find((d) => d.name.toLowerCase() === fromUrl.toLowerCase())?.name || '';
-      }
-      return window.localStorage.getItem(STORAGE_DISTRICT) || '';
-    } catch {
-      return '';
-    }
-  });
+  const selectedDistrict = useSyncExternalStore(
+    subscribeStore,
+    () => readStorage(STORAGE_DISTRICT, ''),
+    () => ''
+  );
 
-  const [language, setLanguageState] = useState<AppLanguage>(() => {
-    if (typeof window === 'undefined') return 'en';
-    try {
-      return window.localStorage.getItem(STORAGE_LANG) === 'te' ? 'te' : 'en';
-    } catch {
-      return 'en';
-    }
-  });
+  const rawLang = useSyncExternalStore(
+    subscribeStore,
+    () => readStorage(STORAGE_LANG, 'en'),
+    () => 'en'
+  );
+  const language: AppLanguage = rawLang === 'te' ? 'te' : 'en';
 
-  const [theme, setThemeState] = useState<AppTheme>(() => {
-    if (typeof window === 'undefined') return 'light';
-    try {
-      return window.localStorage.getItem(STORAGE_THEME) === 'dark' ? 'dark' : 'light';
-    } catch {
-      return 'light';
-    }
-  });
+  const rawTheme = useSyncExternalStore(
+    subscribeStore,
+    () => readStorage(STORAGE_THEME, 'light'),
+    () => 'light'
+  );
+  const theme: AppTheme = rawTheme === 'dark' ? 'dark' : 'light';
 
-  const [watchlist, setWatchlist] = useState<WatchlistItem[]>(() => {
-    if (typeof window === 'undefined') return [];
+  const rawWatch = useSyncExternalStore(
+    subscribeStore,
+    () => readStorage(STORAGE_WATCH, '[]'),
+    () => '[]'
+  );
+
+  const watchlist = useMemo<WatchlistItem[]>(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_WATCH);
-      return raw ? (JSON.parse(raw) as WatchlistItem[]) : [];
+      const parsed = JSON.parse(rawWatch);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
-  });
+  }, [rawWatch]);
+
+  useEffect(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get('district');
+      if (fromUrl) {
+        const matched = DISTRICT_DOSSIERS.find((d) => d.name.toLowerCase() === fromUrl.toLowerCase());
+        if (matched && matched.name !== readStorage(STORAGE_DISTRICT, '')) {
+          writeStorage(STORAGE_DISTRICT, matched.name);
+        }
+      }
+    } catch {}
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
   function setSelectedDistrict(district: string) {
-    setSelectedState(district);
-    if (typeof window !== 'undefined') {
-      try {
-        if (district) window.localStorage.setItem(STORAGE_DISTRICT, district);
-        else window.localStorage.removeItem(STORAGE_DISTRICT);
-      } catch {}
-    }
+    writeStorage(STORAGE_DISTRICT, district || null);
   }
 
   function setLanguage(lang: AppLanguage) {
-    setLanguageState(lang);
-    if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem(STORAGE_LANG, lang);
-      } catch {}
-    }
+    writeStorage(STORAGE_LANG, lang);
   }
 
   function setTheme(next: AppTheme) {
-    setThemeState(next);
-    if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem(STORAGE_THEME, next);
-      } catch {}
-    }
+    writeStorage(STORAGE_THEME, next);
   }
 
   function toggleWatchlist(item: WatchlistItem) {
-    setWatchlist((prev) => {
-      const exists = prev.some((w) => w.id === item.id);
-      const next = exists ? prev.filter((w) => w.id !== item.id) : [item, ...prev].slice(0, 24);
-      if (typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem(STORAGE_WATCH, JSON.stringify(next));
-        } catch {}
-      }
-      return next;
-    });
+    const exists = watchlist.some((w) => w.id === item.id);
+    const next = exists ? watchlist.filter((w) => w.id !== item.id) : [item, ...watchlist].slice(0, 24);
+    writeStorage(STORAGE_WATCH, JSON.stringify(next));
   }
 
   const isWatched = (id: string) => watchlist.some((w) => w.id === id);
