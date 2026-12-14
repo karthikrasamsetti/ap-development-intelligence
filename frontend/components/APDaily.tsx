@@ -1,11 +1,13 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useDistrictFilter } from './DistrictContext';
 import { useIntelligence } from './LiveIntelligenceDesk';
 import { AP_ELECTORAL_SUMMARY, ASSEMBLY_CONSTITUENCIES } from '../lib/apElectoral';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
+import { AP_MEDIA, getDistrictMedia } from '../lib/apMedia';
 import { safeExternal } from '../lib/liveFeed';
 
 type Section = 'investments' | 'projects' | 'schemes' | 'news' | 'summits' | 'reports' | 'briefing' | 'districts';
@@ -75,7 +77,7 @@ const SECTION_META: Record<
   },
 };
 
-export default function APDaily({ section }: { section: Section }) {
+export default function APDaily({ section, embedded = false }: { section: Section; embedded?: boolean }) {
   const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
   const [query, setQuery] = useState('');
   const meta = SECTION_META[section];
@@ -109,43 +111,55 @@ export default function APDaily({ section }: { section: Section }) {
     return ASSEMBLY_CONSTITUENCIES.filter((c) => c.district.toLowerCase() === selectedDistrict.toLowerCase()).length;
   }, [selectedDistrict]);
 
-  return (
-    <main className="ap-portal">
-      <section className="ap-hero-card" style={{ marginBottom: 24 }}>
-        <span className="ap-eyebrow">{meta.eyebrow}</span>
-        <h1>{meta.title}</h1>
-        <p className="ap-hero-lead">{meta.lead}</p>
+  const coverPool = [
+    AP_MEDIA.vizagCoast,
+    AP_MEDIA.amaravatiFuture,
+    AP_MEDIA.quantumHydrogen,
+    AP_MEDIA.konaseemaDelta,
+    AP_MEDIA.arakuValley,
+    AP_MEDIA.tirumalaSunrise,
+  ];
+  const selectedRegion = DISTRICT_DOSSIERS.find((d) => d.name === selectedDistrict)?.region;
 
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input
-            aria-label="Search stories and sources"
-            placeholder={`Search ${meta.title.toLowerCase()}...`}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="ap-input"
-            style={{ flex: '1 1 240px' }}
-          />
-          <select
-            aria-label="Filter by district"
-            value={selectedDistrict}
-            onChange={(e) => setSelectedDistrict(e.target.value)}
-            className="ap-select"
-          >
-            <option value="">All 28 Districts</option>
-            {DISTRICT_DOSSIERS.map((d) => (
-              <option key={d.name} value={d.name}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-          <Link href="/constituencies" className="ap-btn">
-            {selectedDistrict ? `${districtSeats} MLA Seats in ${selectedDistrict}` : `${AP_ELECTORAL_SUMMARY.assembly.total} Constituencies`} ↗
-          </Link>
-          <Link href={`/ai-agents?q=${encodeURIComponent(`${meta.title} ${selectedDistrict || 'Andhra Pradesh'}`)}`} className="ap-btn ap-btn-teal">
-            ✦ Analyze with AI
-          </Link>
-        </div>
-      </section>
+  const content = (
+    <>
+      {!embedded && (
+        <section className="ap-hero-card" style={{ marginBottom: 24 }}>
+          <span className="ap-eyebrow">{meta.eyebrow}</span>
+          <h1>{meta.title}</h1>
+          <p className="ap-hero-lead">{meta.lead}</p>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <input
+              aria-label="Search stories and sources"
+              placeholder={`Search ${meta.title.toLowerCase()}...`}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="ap-input"
+              style={{ flex: '1 1 240px' }}
+            />
+            <select
+              aria-label="Filter by district"
+              value={selectedDistrict}
+              onChange={(e) => setSelectedDistrict(e.target.value)}
+              className="ap-select"
+            >
+              <option value="">All 28 Districts</option>
+              {DISTRICT_DOSSIERS.map((d) => (
+                <option key={d.name} value={d.name}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            <Link href="/constituencies" className="ap-btn">
+              {selectedDistrict ? `${districtSeats} MLA Seats in ${selectedDistrict}` : `${AP_ELECTORAL_SUMMARY.assembly.total} Constituencies`} ↗
+            </Link>
+            <Link href={`/ai-agents?q=${encodeURIComponent(`${meta.title} ${selectedDistrict || 'Andhra Pradesh'}`)}`} className="ap-btn ap-btn-teal">
+              ✦ Analyze with AI
+            </Link>
+          </div>
+        </section>
+      )}
 
       {section === 'news' && digest?.data && (
         <section className="ap-agent-panel" style={{ marginBottom: 24 }}>
@@ -168,15 +182,15 @@ export default function APDaily({ section }: { section: Section }) {
       )}
 
       {!pulse?.data ? (
-        <div className="ap-card" style={{ padding: 24 }}>
-          <p role="status" style={{ margin: 0, color: '#475569' }}>
-            {pulse?.error ? 'Live news feed is temporarily unavailable.' : 'Loading live source feed…'}
-          </p>
+        <div className="ap-grid-3">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="ap-skeleton" style={{ height: 220 }} />
+          ))}
         </div>
       ) : stories.length === 0 ? (
         <div className="ap-card" style={{ padding: 24 }}>
           <h3 style={{ margin: '0 0 8px' }}>No matching headlines in this filter</h3>
-          <p style={{ margin: '0 0 12px', color: '#475569' }}>
+          <p style={{ margin: '0 0 12px', color: 'var(--ap-ink-soft)' }}>
             {selectedDistrict
               ? `No current RSS headlines explicitly mention "${selectedDistrict}" in this category.`
               : 'Try broadening your search keywords.'}
@@ -189,13 +203,18 @@ export default function APDaily({ section }: { section: Section }) {
         </div>
       ) : (
         <div className="ap-grid-3">
-          {stories.map((item) => {
+          {stories.map((item, idx) => {
             const ext = safeExternal(item.url);
+            const img = selectedDistrict ? getDistrictMedia(selectedDistrict, selectedRegion) : coverPool[idx % coverPool.length];
             return (
               <article className="ap-card" key={item.id}>
+                <div className="ap-card-media-sm">
+                  <Image src={img} alt={item.title} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <span className="ap-card-badge">{item.category.toUpperCase()}</span>
+                </div>
                 <div className="ap-card-body">
                   <span className="ap-card-meta">
-                    {item.kind === 'news' ? 'PUBLISHER REPORT' : 'ARCHIVED SOURCE'} · {item.category.toUpperCase()}
+                    {item.kind === 'news' ? 'PUBLISHER REPORT' : 'ARCHIVED SOURCE'}
                   </span>
                   <h3>{item.title}</h3>
                   <p>{item.summary}</p>
@@ -216,6 +235,8 @@ export default function APDaily({ section }: { section: Section }) {
           })}
         </div>
       )}
-    </main>
+    </>
   );
+
+  return embedded ? <div>{content}</div> : <main className="ap-portal">{content}</main>;
 }
