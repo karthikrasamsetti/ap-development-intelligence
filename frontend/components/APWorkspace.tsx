@@ -156,6 +156,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   const [menuFilter, setMenuFilter] = useState('');
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
   const [tourOpen, setTourOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [installPromptEvt, setInstallPromptEvt] = useState<{ prompt: () => Promise<void> } | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
@@ -366,15 +367,21 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
         <header className="ap-topbar">
           <div className="ap-topbar-status">
             <span className="ap-pulse-dot" aria-hidden="true" />
-            <label htmlFor="global-district-select" style={{ fontSize: 12, fontWeight: 700 }}>
-              District:
+            <label htmlFor="global-district-select" style={{ fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
+              Scope:
             </label>
             <select
               id="global-district-select"
               value={selectedDistrict}
               onChange={(e) => setSelectedDistrict(e.target.value)}
               className="ap-select"
-              style={{ padding: '6px 10px', fontSize: 12, borderRadius: 999 }}
+              style={{
+                padding: '5px 10px',
+                fontSize: 12,
+                borderRadius: 999,
+                maxWidth: 190,
+                textOverflow: 'ellipsis',
+              }}
             >
               <option value="">{t('All 28 Districts')}</option>
               {allDistricts.map((d) => (
@@ -388,9 +395,10 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => setSelectedDistrict('')}
                 className="ap-chip-btn"
-                style={{ padding: '5px 10px', fontSize: 11 }}
+                title="Clear District Filter"
+                style={{ padding: '4px 8px', fontSize: 11 }}
               >
-                Clear ✕
+                ✕
               </button>
             )}
           </div>
@@ -404,7 +412,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
               className="ap-chip-btn"
               title="My Saved AP Watchlist"
             >
-              ★ Saved ({watchlist.length})
+              ★ {watchlist.length}
             </button>
             <button
               type="button"
@@ -412,7 +420,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
               className="ap-chip-btn"
               title="Toggle English / Telugu"
             >
-              {language === 'en' ? 'తెలుగు' : 'English'}
+              {language === 'en' ? 'తెలుగు' : 'EN'}
             </button>
             <button
               type="button"
@@ -420,35 +428,86 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
               className="ap-chip-btn"
               title="Cycle Light / Obsidian Dark / Experimental Holo-Glass UI"
             >
-              {theme === 'light' ? '☾ Dark' : theme === 'dark' ? '✦ Holo-FX' : '☀ Light'}
+              {theme === 'light' ? '☾ Dark' : theme === 'dark' ? '✦ Holo' : '☀ Light'}
             </button>
-            <Link href="/showcase" className="ap-chip-btn" title="Executive Highlights & Showcase">
-              ✦ Highlights
-            </Link>
-            <button
-              type="button"
-              onClick={() => setTourOpen(true)}
-              className="ap-chip-btn"
-              title="60-Second Guided APDI Walkthrough"
-            >
-              ? Tour
-            </button>
-            {installPromptEvt && (
+
+            <div style={{ position: 'relative' }}>
               <button
                 type="button"
-                onClick={() => {
-                  installPromptEvt.prompt().catch(() => {});
-                  setInstallPromptEvt(null);
-                }}
+                onClick={() => setToolsOpen((v) => !v)}
                 className="ap-chip-btn"
-                title="Install APDI Offline App"
+                aria-expanded={toolsOpen}
+                title="Platform Highlights, Guided Tour & Sources"
               >
-                ⬇ Install
+                More ▾
               </button>
-            )}
-            <Link href="/sources" className="ap-chip-btn" title="Data Sources & Pipeline Provenance">
-              ◉ Sources
-            </Link>
+              {toolsOpen && (
+                <div
+                  role="menu"
+                  style={{
+                    position: 'absolute',
+                    right: 0,
+                    top: 'calc(100% + 8px)',
+                    minWidth: 210,
+                    background: 'var(--ap-surface)',
+                    color: 'var(--ap-ink)',
+                    border: '1px solid var(--ap-line-strong)',
+                    borderRadius: 14,
+                    boxShadow: 'var(--ap-shadow-lg)',
+                    padding: 8,
+                    display: 'grid',
+                    gap: 4,
+                    zIndex: 60,
+                  }}
+                >
+                  <Link
+                    href="/showcase"
+                    onClick={() => setToolsOpen(false)}
+                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', textDecoration: 'none' }}
+                  >
+                    ✦ APDI Highlights &amp; Tour
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToolsOpen(false);
+                      setTourOpen(true);
+                    }}
+                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', background: 'transparent', border: 0, textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    ? Start 60s Guided Tour
+                  </button>
+                  <Link
+                    href="/notebook"
+                    onClick={() => setToolsOpen(false)}
+                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', textDecoration: 'none' }}
+                  >
+                    📓 Research Notebook
+                  </Link>
+                  <Link
+                    href="/sources"
+                    onClick={() => setToolsOpen(false)}
+                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', textDecoration: 'none' }}
+                  >
+                    ◉ Data Sources &amp; Flow
+                  </Link>
+                  {installPromptEvt && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setToolsOpen(false);
+                        installPromptEvt.prompt().catch(() => {});
+                        setInstallPromptEvt(null);
+                      }}
+                      style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--ap-teal-dark)', background: 'transparent', border: 0, textAlign: 'left', cursor: 'pointer' }}
+                    >
+                      ⬇ Install APDI App
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
             <Link href="/ai-agents" className="ap-chip-btn primary">
               ✦ AI Agents
             </Link>
