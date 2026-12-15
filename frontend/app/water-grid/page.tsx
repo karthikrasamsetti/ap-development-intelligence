@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import LivePhotoGallery from '../../components/LivePhotoGallery';
 import SourceBadge from '../../components/SourceBadge';
 import { getBasinMedia } from '../../lib/apMedia';
 import { safeExternal } from '../../lib/liveFeed';
@@ -293,6 +294,16 @@ export default function WaterGridPage() {
         ))}
         </section>
       )}
+
+      <section className="ap-section" style={{ marginTop: 24 }}>
+        <LivePhotoGallery
+          district={selectedDistrict}
+          topic={basin !== 'All' ? `${basin} river dam barrage` : 'Polavaram Srisailam Prakasam Barrage Nagarjuna Sagar dam'}
+          limit={6}
+          compact
+          title="Live Wikimedia & Wikipedia Reservoir Imagery"
+        />
+      </section>
     </main>
   );
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import LivePhotoGallery from '../../components/LivePhotoGallery';
 import {
   AP_STATE_SNAPSHOT,
   CULTURAL_HERITAGE_DICTIONARY,
@@ -451,6 +452,24 @@ export default function EncyclopediaPage() {
           </div>
         </section>
       )}
+
+      <section className="ap-section" style={{ marginTop: 24 }}>
+        <LivePhotoGallery
+          district={selectedDistrict}
+          topic={
+            tab === 'culture' || tab === 'food'
+              ? 'Lepakshi Kondapalli Kalamkari temple craft'
+              : tab === 'history'
+                ? 'Amaravati stupa Satavahana Vijayanagara temple'
+                : tab === 'future'
+                  ? 'Visakhapatnam Amaravati port skyline'
+                  : 'Andhra Pradesh temple heritage stupa'
+          }
+          limit={6}
+          compact
+          title={`Live Encyclopedia Imagery${selectedDistrict ? ` · ${selectedDistrict}` : ''}`}
+        />
+      </section>
     </main>
   );
 }

@@ -7,6 +7,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import APBoundaryMap from './APBoundaryMap';
 import AudioBriefButton from './AudioBriefButton';
 import { useDistrictFilter } from './DistrictContext';
+import LivePhotoGallery from './LivePhotoGallery';
 import {
   ActivitySection,
   BriefingSection,
@@ -99,6 +100,7 @@ const modules = [
   ['Analytics Hub (7 Charts)', '/analytics', 'Interactive Donut, Bar Rankings, Temp vs AQI Scatter, GSDP & Matrix Charts.'],
   ['Constituencies, Swing & Delimitation', '/constituencies', '175 Assembly & 25 Lok Sabha seats, 2029 Swing & 225 Delimitation Predictor.'],
   ['AP Tourism & Festivals', '/tourism', 'Official tourism.ap.gov.in circuits, Haritha stays, weather & 3-day AI planner.'],
+  ['AP Visual Atlas (Live)', '/gallery', 'Multi-source Wikimedia Commons, Wikipedia & Openverse CC photos for 28 districts.'],
   ['AI Agents Studio & SSE Stream', '/ai-agents', 'Live streaming LangGraph squad, GO/PDF extractor & investor advisor.'],
   ['AI Impact Lab & 2047 Sim', '/ai-lab', 'What-If 2047 GSDP Simulator, 4-Agent AI Council, Radar & AP Quiz.'],
   ['Research Notebook & Dossier', '/notebook', 'Synced Watchlist + personal notes & printable PDF/Markdown report compiler.'],
@@ -1137,6 +1139,17 @@ export default function APAtlas() {
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* Live Multi-Source AP Spotlight Gallery */}
+      <section className="ap-section">
+        <LivePhotoGallery
+          district={selectedDistrict}
+          topic={selectedDistrict ? '' : 'Visakhapatnam Tirumala Araku Amaravati'}
+          limit={6}
+          compact
+          title={selectedDistrict ? `Live Wikimedia & Openverse Gallery: ${selectedDistrict}` : 'Live AP Visual Spotlight (Wikimedia + Wikipedia + Openverse)'}
+        />
       </section>
 
       <details className="atlas-operations" style={{ marginTop: 28 }}>

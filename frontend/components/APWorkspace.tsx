@@ -48,6 +48,7 @@ const navigation: ReadonlyArray<{
       ['AP Encyclopedia', '/encyclopedia', 'DICT', 'book'],
       ['Constituencies & Votes', '/constituencies', '175/25', 'vote'],
       ['AP Tourism (APTDC)', '/tourism', 'APTDC', 'compass'],
+      ['AP Visual Atlas', '/gallery', 'LIVE', 'sat'],
       ['Districts (28)', '/districts', '28', 'district'],
     ],
   },

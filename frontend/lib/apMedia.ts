@@ -84,3 +84,69 @@ export function getBasinMedia(basin: string, id?: string): string {
   if (id === 'prakasam') return AP_MEDIA.amaravatiFuture;
   return AP_MEDIA.arakuValley;
 }
+
+export type LivePhotoItem = {
+  id: string;
+  url: string;
+  pageUrl: string;
+  title: string;
+  source: 'Wikimedia Commons' | 'Wikipedia' | 'Openverse' | 'APDI Local Visual';
+  license: string;
+  artist: string;
+  district?: string;
+};
+
+export const DISTRICT_PHOTO_QUERY_MAP: Record<string, { query: string; wikiTitle: string }> = {
+  Visakhapatnam: { query: 'Visakhapatnam beach Kailasagiri port Andhra Pradesh', wikiTitle: 'Visakhapatnam' },
+  Anakapalli: { query: 'Bojjannakonda Anakapalli temple Andhra Pradesh', wikiTitle: 'Bojjannakonda' },
+  Vizianagaram: { query: 'Vizianagaram fort temple Andhra Pradesh', wikiTitle: 'Vizianagaram' },
+  Srikakulam: { query: 'Arasavalli Sun Temple Srikakulam Andhra Pradesh', wikiTitle: 'Arasavalli_Sun_Temple' },
+  'Parvathipuram Manyam': { query: 'Parvathipuram Manyam Eastern Ghats hills Andhra Pradesh', wikiTitle: 'Parvathipuram_Manyam_district' },
+  'Alluri Sitharama Raju': { query: 'Araku Valley Borra Caves waterfalls Andhra Pradesh', wikiTitle: 'Araku_Valley' },
+  Kakinada: { query: 'Coringa Wildlife Sanctuary Kakinada Hope Island Andhra Pradesh', wikiTitle: 'Coringa_Wildlife_Sanctuary' },
+  'East Godavari': { query: 'Godavari bridge Rajahmundry Havelock Andhra Pradesh', wikiTitle: 'Rajahmundry' },
+  'Dr. B.R. Ambedkar Konaseema': { query: 'Konaseema Godavari coconut delta Andhra Pradesh', wikiTitle: 'Konaseema' },
+  'West Godavari': { query: 'Bhimavaram Kolleru lake Andhra Pradesh', wikiTitle: 'West_Godavari_district' },
+  Eluru: { query: 'Kolleru Lake Eluru Buddhist Andhra Pradesh', wikiTitle: 'Kolleru_Lake' },
+  Polavaram: { query: 'Polavaram dam Godavari river Andhra Pradesh', wikiTitle: 'Polavaram_Project' },
+  NTR: { query: 'Kanaka Durga Temple Prakasam Barrage Vijayawada', wikiTitle: 'Prakasam_Barrage' },
+  Guntur: { query: 'Amaravati Undavalli caves Guntur Andhra Pradesh', wikiTitle: 'Undavalli_caves' },
+  Palnadu: { query: 'Nagarjuna Sagar Kondaveedu fort Palnadu Andhra Pradesh', wikiTitle: 'Nagarjuna_Sagar_Dam' },
+  Krishna: { query: 'Machilipatnam Bandar Manginapudi beach Kuchipudi', wikiTitle: 'Machilipatnam' },
+  Bapatla: { query: 'Suryalanka beach Bapatla Bhavanarayana temple', wikiTitle: 'Bapatla' },
+  Prakasam: { query: 'Ongole Kothapatnam beach Prakasam Andhra Pradesh', wikiTitle: 'Prakasam_district' },
+  Markapuram: { query: 'Nallamala forest Cumbum lake Markapuram Andhra Pradesh', wikiTitle: 'Cumbum_Tank' },
+  'Sri Potti Sriramulu Nellore': { query: 'Pulicat Lake Sriharikota Nellore Penna river', wikiTitle: 'Pulicat_Lake' },
+  Tirupati: { query: 'Tirumala Venkateswara Temple Sri City Tirupati', wikiTitle: 'Venkateswara_Temple,_Tirumala' },
+  Chittoor: { query: 'Horsley Hills Chittoor Kanipakam temple Andhra Pradesh', wikiTitle: 'Kanipakam_Vinayaka_Temple' },
+  Annamayya: { query: 'Horsley Hills Talakona waterfall Rayachoti Annamayya', wikiTitle: 'Horsley_Hills' },
+  'YSR Kadapa': { query: 'Gandikota fort gorge Ontimitta Kadapa Andhra Pradesh', wikiTitle: 'Gandikota' },
+  Nandyal: { query: 'Srisailam Mallikarjuna Temple Mahanandi Belum Caves', wikiTitle: 'Srisailam_Dam' },
+  Kurnool: { query: 'Konda Reddy Buruju Kurnool Orvakal rock garden', wikiTitle: 'Konda_Reddy_Fort' },
+  Anantapur: { query: 'Gooty fort Penukonda Tardpatri temple Anantapur', wikiTitle: 'Tadipatri' },
+  'Sri Sathya Sai': { query: 'Lepakshi temple Nandi Puttaparthi Sri Sathya Sai', wikiTitle: 'Lepakshi' },
+};
+
+export function resolvePhotoQuery(district?: string, topic?: string): { query: string; wikiTitle: string } {
+  const cleanDistrict = (district || '').trim();
+  const cleanTopic = (topic || '').trim();
+  const mapped = DISTRICT_PHOTO_QUERY_MAP[cleanDistrict];
+  if (cleanTopic && cleanDistrict) {
+    return {
+      query: `${cleanTopic} ${cleanDistrict} Andhra Pradesh`,
+      wikiTitle: mapped?.wikiTitle || cleanDistrict.replace(/\s+/g, '_'),
+    };
+  }
+  if (cleanTopic) {
+    return {
+      query: `${cleanTopic} Andhra Pradesh`,
+      wikiTitle: cleanTopic.replace(/\s+/g, '_'),
+    };
+  }
+  if (mapped) return mapped;
+  return {
+    query: cleanDistrict ? `${cleanDistrict} Andhra Pradesh` : 'Andhra Pradesh temple coast heritage Eastern Ghats',
+    wikiTitle: cleanDistrict ? cleanDistrict.replace(/\s+/g, '_') : 'Andhra_Pradesh',
+  };
+}
+

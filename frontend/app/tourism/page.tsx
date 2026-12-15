@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import LivePhotoGallery from '../../components/LivePhotoGallery';
 import { AP_FESTIVALS } from '../../lib/apExtended';
 import { APTDC_PORTAL, type TourismCategory, type TourismCircuit, type TourismDestination } from '../../lib/apTourism';
 import { safeExternal } from '../../lib/liveFeed';
@@ -429,6 +430,16 @@ export default function TourismPage() {
           </div>
         </section>
       )}
+
+      <section className="ap-section">
+        <LivePhotoGallery
+          district={selectedDistrict}
+          topic={category !== 'all' ? `${category} tourism Andhra Pradesh` : 'tourism temple hills beach'}
+          limit={6}
+          compact
+          title={selectedDistrict ? `Live Tourism Photography: ${selectedDistrict}` : 'Dynamic AP Tourism Live Photography'}
+        />
+      </section>
     </main>
   );
 }

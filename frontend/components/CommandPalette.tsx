@@ -23,6 +23,7 @@ const PAGES: SearchHit[] = [
   { id: 'p-dist', kind: 'Page', title: '28 Districts Satellite Dossiers', subtitle: 'History, Present, Future & MLA seats per district', href: '/districts' },
   { id: 'p-map', kind: 'Page', title: 'Real Satellite District Map', subtitle: 'Esri World Imagery + Rail, Electoral & Development layers', href: '/ap-map' },
   { id: 'p-tour', kind: 'Page', title: 'AP Tourism (APTDC)', subtitle: 'Destinations, circuits & tourism.ap.gov.in integration', href: '/tourism' },
+  { id: 'p-gal', kind: 'Page', title: 'AP Live Photo Atlas', subtitle: 'Wikimedia Commons, Wikipedia & Openverse CC photography across 28 districts', href: '/gallery' },
   { id: 'p-encyc', kind: 'Page', title: 'AP Encyclopedia', subtitle: 'Complete History, Present, Future & GI Tags dictionary', href: '/encyclopedia' },
   { id: 'p-fut', kind: 'Page', title: 'Future AP 2047', subtitle: 'Quantum Valley, Google $15B AI Hub, Green Hydrogen & Ports', href: '/future-ap' },
   { id: 'p-comp', kind: 'Page', title: 'Compare Districts & Projects', subtitle: 'Side-by-side census, 225 delimitation & logistics calculator', href: '/compare' },

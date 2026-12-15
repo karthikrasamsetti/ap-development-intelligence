@@ -87,3 +87,14 @@ test('Demographics 28 districts sum to 175 current MLAs and 495.77L 2011 Census 
   const sumPop = popMatches.reduce((s, x) => s + x, 0);
   assert.ok(sumPop > 495 && sumPop < 497, `Expected ~495.77L got ${sumPop}`);
 });
+
+test('District agriculture & photo query maps cover all 28 AP districts', () => {
+  const geo = JSON.parse(fs.readFileSync(path.join(root, 'public/data/ap-districts-28.geojson'), 'utf8'));
+  const agriSrc = fs.readFileSync(path.join(root, 'lib/apAgriculture.ts'), 'utf8');
+  const mediaSrc = fs.readFileSync(path.join(root, 'lib/apMedia.ts'), 'utf8');
+  for (const feat of geo.features) {
+    const name = feat.properties.district;
+    assert.ok(agriSrc.includes(`district: '${name}'`), `Missing district in apAgriculture.ts: ${name}`);
+    assert.ok(mediaSrc.includes(name), `Missing district photo query in apMedia.ts: ${name}`);
+  }
+});

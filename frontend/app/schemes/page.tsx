@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import APDaily from '../../components/APDaily';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import LivePhotoGallery from '../../components/LivePhotoGallery';
 import SourceBadge from '../../components/SourceBadge';
 import { AP_CITIZEN_SCHEMES, type CitizenScheme } from '../../lib/apExtended';
 import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
@@ -232,6 +233,16 @@ export default function SchemesPage() {
           </div>
         </div>
         <APDaily section="schemes" embedded />
+      </section>
+
+      <section className="ap-section">
+        <LivePhotoGallery
+          district={selectedDistrict}
+          topic="Andhra Pradesh agriculture paddy solar MSME handloom"
+          limit={3}
+          compact
+          title="Community & Livelihood Context Across AP"
+        />
       </section>
     </main>
   );
