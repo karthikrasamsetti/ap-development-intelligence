@@ -129,3 +129,17 @@ test('Showcase hub, GuidedTour, OpenGraph & Sitemap assets exist', () => {
   assert.ok(fs.existsSync(path.join(root, 'app/robots.ts')));
   assert.ok(fs.existsSync(path.join(root, 'components/GuidedTourModal.tsx')));
 });
+
+test('Focus UI launcher, Governance milestone tracker & UAE 7-Emirates Twin exist', () => {
+  assert.ok(fs.existsSync(path.join(root, 'components/AllToolsModal.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'components/HubSubNav.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'lib/apGovernance.ts')));
+  assert.ok(fs.existsSync(path.join(root, 'lib/apUaeData.ts')));
+  assert.ok(fs.existsSync(path.join(root, 'app/uae/page.tsx')));
+  const uaeSrc = fs.readFileSync(path.join(root, 'lib/apUaeData.ts'), 'utf8');
+  for (const emirate of ['Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah']) {
+    assert.ok(uaeSrc.includes(emirate), `Missing UAE Emirate: ${emirate}`);
+  }
+  const sitemapSrc = fs.readFileSync(path.join(root, 'app/sitemap.ts'), 'utf8');
+  assert.ok(sitemapSrc.includes("'/uae'"));
+});
