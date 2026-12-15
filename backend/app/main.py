@@ -56,16 +56,20 @@ def list_developments(category: str | None = None, district: str | None = None, 
         stmt = stmt.where(DevelopmentRow.category == category)
     if district:
         stmt = stmt.where(func.lower(DevelopmentRow.district) == district.lower())
-    return db.scalars(stmt).all()
+    rows = db.scalars(stmt).all()
+    real = [row for row in rows if not row.is_demo]
+    return real if real else rows
 
 @app.get('/api/v1/dashboard')
 def dashboard(db: Session = Depends(get_db)):
     items = db.scalars(select(DevelopmentRow).order_by(DevelopmentRow.created_at.desc(), DevelopmentRow.id)).all()
     live = [item for item in items if not item.is_demo and item.verification_status == 'verified']
+    demo_only = bool(items) and not live and any(x.is_demo for x in items)
+    visible = live if live else ([x for x in items if not x.is_demo] or items)
     return {
         'as_of': datetime.now(timezone.utc).isoformat(),
-        'data_mode': 'demo' if any(x.is_demo for x in items) else 'database',
-        'notice': 'Demo records are illustrative, not verified Andhra Pradesh statistics.' if any(x.is_demo for x in items) else 'Only verified records count toward public impact metrics.',
+        'data_mode': 'demo' if demo_only else 'database',
+        'notice': 'Demo records are illustrative, not verified Andhra Pradesh statistics.' if demo_only else 'Only verified records count toward public impact metrics.',
         'metrics': {
             'tracked_records': len(live),
             'mou_signed': sum(x.status == 'mou_signed' for x in live),
@@ -73,7 +77,7 @@ def dashboard(db: Session = Depends(get_db)):
             'operational': sum(x.status == 'operational' for x in live),
             'verified_jobs_created': sum(x.jobs_created or 0 for x in live),
         },
-        'recent_developments': [Development.model_validate(x).model_dump(mode='json') for x in items[:20]],
+        'recent_developments': [Development.model_validate(x).model_dump(mode='json') for x in visible[:20]],
     }
 
 from .phase3_api import router as phase3_router
