@@ -164,6 +164,7 @@ test('Rate limit, caching, security headers, Admin Console & deployment docs exi
   const nextCfg = fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8');
   assert.ok(nextCfg.includes('Content-Security-Policy'));
   assert.ok(nextCfg.includes('X-Frame-Options'));
+  assert.ok(nextCfg.includes('https://*.wikimedia.org'));
   assert.ok(fs.existsSync(path.join(root, '../backend/app/rate_limit.py')));
   assert.ok(fs.existsSync(path.join(root, '../docs/DEPLOYMENT.md')));
 });
