@@ -32,8 +32,8 @@ const cspDirectives = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
-  "img-src 'self' data: blob: https://server.arcgisonline.com https://upload.wikimedia.org https://commons.wikimedia.org https://live.staticflickr.com https://images.unsplash.com https://api.openverse.org",
-  "connect-src 'self' https://api.open-meteo.com https://air-quality-api.open-meteo.com https://server.arcgisonline.com https://upload.wikimedia.org https://commons.wikimedia.org https://en.wikipedia.org https://api.openverse.org",
+  "img-src 'self' data: blob: https://server.arcgisonline.com https://*.wikimedia.org https://*.wikipedia.org https://live.staticflickr.com https://*.staticflickr.com https://images.unsplash.com https://api.openverse.org",
+  "connect-src 'self' https://api.open-meteo.com https://air-quality-api.open-meteo.com https://server.arcgisonline.com https://*.wikimedia.org https://*.wikipedia.org https://api.openverse.org",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -43,8 +43,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: 'upload.wikimedia.org' },
-      { protocol: 'https', hostname: 'commons.wikimedia.org' },
+      { protocol: 'https', hostname: '**.wikimedia.org' },
       { protocol: 'https', hostname: 'live.staticflickr.com' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
     ],

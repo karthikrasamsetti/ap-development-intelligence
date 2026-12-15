@@ -27,7 +27,7 @@ const PRESET_QUERIES: Record<string, { query: string; wikiTitle: string }> = {
   tourism_srisailam: { query: 'Srisailam dam temple Andhra Pradesh', wikiTitle: 'Srisailam' },
 };
 
-const USER_AGENT = 'APDI-research-atlas/2.0 (educational multi-source open media attribution)';
+const USER_AGENT = 'APDI-Atlas/2.1 (https://ap-development-intelligence.vercel.app; educational-atlas)';
 
 type CommonsPage = {
   title?: string;
@@ -71,6 +71,7 @@ async function fetchWikimediaCommons(query: string, limit = 8, district?: string
     search.searchParams.set('iiprop', 'url|extmetadata');
     search.searchParams.set('iiurlwidth', '960');
     search.searchParams.set('format', 'json');
+    search.searchParams.set('origin', '*');
     const r = await fetch(search.toString(), {
       next: { revalidate: 86400 },
       signal: AbortSignal.timeout(6500),
@@ -177,6 +178,52 @@ async function fetchOpenversePhotos(query: string, limit = 4, district?: string)
   }
 }
 
+async function fetchWikipediaSearchImages(query: string, limit = 6, district?: string): Promise<LivePhotoItem[]> {
+  try {
+    const search = new URL('https://en.wikipedia.org/w/api.php');
+    search.searchParams.set('action', 'query');
+    search.searchParams.set('generator', 'search');
+    search.searchParams.set('gsrsearch', query);
+    search.searchParams.set('gsrlimit', String(Math.min(12, Math.max(limit * 2, 6))));
+    search.searchParams.set('prop', 'pageimages|info');
+    search.searchParams.set('inprop', 'url');
+    search.searchParams.set('piprop', 'thumbnail');
+    search.searchParams.set('pithumbsize', '960');
+    search.searchParams.set('format', 'json');
+    search.searchParams.set('origin', '*');
+    const r = await fetch(search.toString(), {
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(5500),
+      headers: { 'User-Agent': USER_AGENT },
+    });
+    if (!r.ok) return [];
+    const data = await r.json();
+    const pages = Object.values((data.query?.pages || {}) as Record<string, { title?: string; fullurl?: string; thumbnail?: { source?: string } }>);
+    const items: LivePhotoItem[] = [];
+    for (const p of pages) {
+      const thumb = p.thumbnail?.source;
+      const pageUrl = p.fullurl;
+      if (isAllowedHttpUrl(thumb) && isAllowedHttpUrl(pageUrl) && thumb && pageUrl) {
+        const title = cleanText(p.title, 90) || query;
+        items.push({
+          id: `wiki-search-${items.length}-${title.slice(0, 16)}`,
+          url: thumb,
+          pageUrl,
+          title,
+          source: 'Wikipedia',
+          license: 'Wikipedia / CC BY-SA',
+          artist: 'Wikipedia Encyclopedia Visual',
+          district,
+        });
+        if (items.length >= limit) break;
+      }
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+
 export async function GET(req: NextRequest) {
   const rl = await checkRateLimit({
     scope: 'public-photos',
@@ -233,7 +280,11 @@ export async function GET(req: NextRequest) {
     commonsList.forEach((c) => pushUnique(c));
 
     if (combined.length < Math.min(4, limit)) {
-      const ov = await fetchOpenversePhotos(resolved.query, limit - combined.length, district || undefined);
+      const [wikiExtra, ov] = await Promise.all([
+        fetchWikipediaSearchImages(resolved.query, limit - combined.length, district || undefined),
+        fetchOpenversePhotos(resolved.query, limit - combined.length, district || undefined),
+      ]);
+      wikiExtra.forEach((c) => pushUnique(c));
       ov.forEach((c) => pushUnique(c));
     }
 
