@@ -151,6 +151,8 @@ export const TELUGU_LABELS: Record<string, string> = {
   'Research Notebook': 'పరిశోధనా నోట్‌బుక్',
   'Data Sources & Flow': 'డేటా వనరులు & ప్రవాహం',
   'AP Visual Atlas': 'ఏపీ లైవ్ ఫోటో అట్లాస్',
+  'AP Directory & Towns': 'ఏపీ పట్టణాలు, హైవేలు & చిహ్నాలు',
+  '50% Delimitation (263/38)': '50% డీలిమిటేషన్ (263 MLA / 38 MP)',
   'History, Present & Future AP in one Atlas.': 'చరిత్ర, వర్తమానం & భవిష్యత్ ఆంధ్రప్రదేశ్.',
   'Real Satellite Map': 'లైవ్ శాటిలైట్ మ్యాప్',
   'All 28 Districts': 'అన్ని 28 జిల్లాలు',

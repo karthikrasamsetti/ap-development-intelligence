@@ -1,10 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import APBoundaryMap from './APBoundaryMap';
+import APSmartImage from './APSmartImage';
 import AudioBriefButton from './AudioBriefButton';
 import { useDistrictFilter } from './DistrictContext';
 import LivePhotoGallery from './LivePhotoGallery';
@@ -15,6 +15,7 @@ import {
   type Candidate,
   type Developments,
 } from './LiveIntelligenceDesk';
+import { AP_DISTRICT_TOWN_ATLAS } from '../lib/apDirectory';
 import { AP_ELECTORAL_SUMMARY, ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
 import {
   AP_STATE_SNAPSHOT,
@@ -101,6 +102,7 @@ const modules = [
   ['Constituencies, Swing & Delimitation', '/constituencies', '175 Assembly & 25 Lok Sabha seats, 2029 Swing & 225 Delimitation Predictor.'],
   ['AP Tourism & Festivals', '/tourism', 'Official tourism.ap.gov.in circuits, Haritha stays, weather & 3-day AI planner.'],
   ['AP Visual Atlas (Live)', '/gallery', 'Multi-source Wikimedia Commons, Wikipedia & Openverse CC photos for 28 districts.'],
+  ['AP Towns, Highways & Symbols', '/directory', 'Search towns, 77 divisions, PIN prefixes, NH corridors, SCoR rail & state symbols.'],
   ['AI Agents Studio & SSE Stream', '/ai-agents', 'Live streaming LangGraph squad, GO/PDF extractor & investor advisor.'],
   ['AI Impact Lab & 2047 Sim', '/ai-lab', 'What-If 2047 GSDP Simulator, 4-Agent AI Council, Radar & AP Quiz.'],
   ['Research Notebook & Dossier', '/notebook', 'Synced Watchlist + personal notes & printable PDF/Markdown report compiler.'],
@@ -221,13 +223,7 @@ function DistrictImpact({ district }: { district: string }) {
     <div style={{ display: 'grid', gap: 12 }}>
       {dossier && (
         <div className="ap-card-media-sm" style={{ borderRadius: 12 }}>
-          <Image
-            src={getDistrictMedia(district, dossier.region)}
-            alt={district}
-            fill
-            sizes="(max-width: 768px) 100vw, 400px"
-            style={{ objectFit: 'cover' }}
-          />
+          <APSmartImage src={getDistrictMedia(district, dossier.region)} district={district} alt={district} />
           <span className="ap-card-badge">{dossier.region}</span>
         </div>
       )}
@@ -371,6 +367,7 @@ export default function APAtlas() {
   const [feed, setFeed] = useState<'updates' | 'events'>('updates');
   const [showDrafts, setShowDrafts] = useState(false);
   const [heroPrompt, setHeroPrompt] = useState('');
+  const [omniQuery, setOmniQuery] = useState('');
   const weather = useIntelligence<{
     district: string;
     temperatureC: number | null;
@@ -455,6 +452,39 @@ export default function APAtlas() {
     });
   }, []);
 
+  const omniHits = useMemo(() => {
+    const q = omniQuery.trim().toLowerCase();
+    if (q.length < 2) return [];
+    const hits: Array<{ label: string; meta: string; district?: string; href: string }> = [];
+    for (const row of AP_DISTRICT_TOWN_ATLAS) {
+      if (
+        row.district.toLowerCase().includes(q) ||
+        row.hq.toLowerCase().includes(q) ||
+        row.pinPrefix.includes(q) ||
+        row.majorTownsAndMandals.some((m) => m.toLowerCase().includes(q)) ||
+        row.revenueDivisions.some((rv) => rv.toLowerCase().includes(q))
+      ) {
+        hits.push({
+          label: `${row.district} (${row.hq} · PIN ${row.pinPrefix}xx)`,
+          meta: `Towns: ${row.majorTownsAndMandals.slice(0, 4).join(', ')}`,
+          district: row.district,
+          href: '/directory',
+        });
+      }
+    }
+    for (const s of ASSEMBLY_CONSTITUENCIES) {
+      if (s.name.toLowerCase().includes(q) || s.winner.toLowerCase().includes(q)) {
+        hits.push({
+          label: `${s.name} Assembly (${s.party})`,
+          meta: `${s.district} · MLA: ${s.winner}`,
+          district: s.district,
+          href: '/constituencies',
+        });
+      }
+    }
+    return hits.slice(0, 6);
+  }, [omniQuery]);
+
   function handleHeroAsk(e: FormEvent) {
     e.preventDefault();
     const q = heroPrompt.trim();
@@ -478,6 +508,86 @@ export default function APAtlas() {
           All News ↗
         </Link>
       </div>
+
+      {/* Easy-Use Quick-Start Task Strip + Instant AP Town/Mandal/MLA Omni-Find */}
+      <section
+        className="ap-card"
+        aria-label="Quick start and find anything in AP"
+        style={{
+          padding: '12px 16px',
+          marginBottom: 18,
+          display: 'grid',
+          gap: 10,
+        }}
+      >
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--ap-teal-dark)', letterSpacing: '0.06em' }}>
+            QUICK START:
+          </span>
+          <Link href="/constituencies" className="ap-chip-btn primary" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+            50% Delimitation (263/38)
+          </Link>
+          <a href="#district-atlas" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+            28-District Satellite Map
+          </a>
+          <Link href="/directory" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+            Towns, Highways &amp; Symbols
+          </Link>
+          <Link href="/gallery" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+            Real AP Photo Atlas
+          </Link>
+          <Link href="/weather" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+            Weather &amp; Reservoirs
+          </Link>
+          <Link href="/notebook" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+            My Notebook
+          </Link>
+        </div>
+
+        <div style={{ position: 'relative' }}>
+          <input
+            type="search"
+            aria-label="Instant find town, mandal, PIN code, district, or MLA"
+            placeholder="Instant Find: Type any AP town, mandal, PIN prefix, MLA constituency, or district (e.g. Bhimavaram, Araku, 517, Pithapuram)..."
+            value={omniQuery}
+            onChange={(e) => setOmniQuery(e.target.value)}
+            className="ap-input"
+            style={{ fontSize: 13 }}
+          />
+          {omniHits.length > 0 && (
+            <div
+              style={{
+                marginTop: 8,
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                gap: 8,
+              }}
+            >
+              {omniHits.map((hit) => (
+                <Link
+                  key={`${hit.href}-${hit.label}`}
+                  href={hit.href}
+                  onClick={() => {
+                    if (hit.district) setSelectedDistrict(hit.district);
+                    setOmniQuery('');
+                  }}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 10,
+                    border: '1px solid var(--ap-line)',
+                    background: 'var(--ap-surface)',
+                    textDecoration: 'none',
+                    color: 'inherit',
+                  }}
+                >
+                  <strong style={{ display: 'block', fontSize: 12.5, color: 'var(--ap-teal-dark)' }}>{hit.label} →</strong>
+                  <small style={{ color: 'var(--ap-muted)', fontSize: 11.5 }}>{hit.meta}</small>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* Global District Context Banner */}
       {selectedDistrict && (
@@ -593,7 +703,7 @@ export default function APAtlas() {
         </div>
 
         <div className="ap-hero-visual">
-          <Image src={activeSlide.src} alt={activeSlide.title} fill priority sizes="(max-width: 980px) 100vw, 50vw" style={{ objectFit: 'cover' }} />
+          <APSmartImage src={activeSlide.src} alt={activeSlide.title} district={selectedDistrict} />
           <div className="ap-hero-visual-overlay">
             <div className="ap-visual-top">
               <span className="ap-glass-pill">{activeSlide.badge}</span>
@@ -848,7 +958,7 @@ export default function APAtlas() {
             {eraEntries.map((entry) => (
               <article className="ap-card" key={entry.id}>
                 <div className="ap-card-media">
-                  <Image src={entry.image} alt={entry.title} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <APSmartImage src={entry.image} alt={entry.title} district={entry.districts[0]} />
                   <span className="ap-card-badge">{entry.period}</span>
                 </div>
                 <div className="ap-card-body">
@@ -906,7 +1016,7 @@ export default function APAtlas() {
             {futureProjects.map((proj) => (
               <article className="ap-card" key={proj.id}>
                 <div className="ap-card-media">
-                  <Image src={proj.image} alt={proj.title} fill sizes="(max-width: 768px) 100vw, 25vw" style={{ objectFit: 'cover' }} />
+                  <APSmartImage src={proj.image} alt={proj.title} district={proj.districts[0]} />
                   <span className="ap-card-badge">{proj.stage}</span>
                 </div>
                 <div className="ap-card-body">
@@ -960,7 +1070,7 @@ export default function APAtlas() {
             {tourismHighlights.map((dest) => (
               <article className="ap-card" key={dest.id}>
                 <div className="ap-card-media">
-                  <Image src={dest.image} alt={dest.name} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <APSmartImage src={dest.image} alt={dest.name} district={dest.district} />
                   <span className="ap-card-badge">{dest.category.toUpperCase()}</span>
                 </div>
                 <div className="ap-card-body">
@@ -1123,13 +1233,7 @@ export default function APAtlas() {
           {modules.map(([title, href, description]) => (
             <Link key={href} href={href} className="ap-card">
               <div className="ap-card-media-sm">
-                <Image
-                  src={getModuleMedia(href)}
-                  alt={title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  style={{ objectFit: 'cover' }}
-                />
+                <APSmartImage src={getModuleMedia(href)} alt={title} district={selectedDistrict} />
                 <span className="ap-card-badge">MODULE</span>
               </div>
               <div className="ap-card-body">

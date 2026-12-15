@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import APSmartImage from './APSmartImage';
 import AudioBriefButton from './AudioBriefButton';
 import { useDistrictFilter } from './DistrictContext';
 import SourceBadge from './SourceBadge';
@@ -179,7 +179,7 @@ export default function BriefingHistory() {
             border: '1px solid rgba(94,234,212,0.3)',
           }}
         >
-          <Image src={heroPhoto} alt={selectedDistrict || 'Andhra Pradesh Edition Cover'} fill sizes="(max-width: 768px) 100vw, 480px" style={{ objectFit: 'cover' }} />
+          <APSmartImage src={heroPhoto} alt={selectedDistrict || 'Andhra Pradesh Edition Cover'} district={selectedDistrict} />
           <div
             style={{
               position: 'absolute',
@@ -266,7 +266,7 @@ export default function BriefingHistory() {
               return (
                 <article key={story.id} className="ap-card" style={{ display: 'flex', flexDirection: 'column' }}>
                   <div className="ap-card-media-sm">
-                    <Image src={img} alt={story.title} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                    <APSmartImage src={img} alt={story.title} district={selectedDistrict} />
                     <span className="ap-card-badge">{story.category.toUpperCase()}</span>
                   </div>
                   <div className="ap-card-body">

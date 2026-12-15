@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getDistrictMedia, type LivePhotoItem } from '../lib/apMedia';
+import { getDistrictMedia, isAiGeneratedMedia, type LivePhotoItem } from '../lib/apMedia';
 import { safeExternal } from '../lib/liveFeed';
 import { useDistrictFilter } from './DistrictContext';
 import SourceBadge from './SourceBadge';
@@ -109,6 +109,7 @@ export default function LivePhotoGallery({
         <div className={compact ? 'ap-grid-3' : 'ap-grid-3'}>
           {photos.map((photo, idx) => {
             const src = brokenIds[photo.id] ? fallbackImg : photo.url;
+            const isAi = isAiGeneratedMedia(src) || photo.source === 'APDI Local Visual';
             const extUrl = safeExternal(photo.pageUrl);
             const pinId = `photo-${photo.id}`;
             const pinned = isWatched(pinId);
@@ -149,14 +150,14 @@ export default function LivePhotoGallery({
                       left: 8,
                       padding: '3px 8px',
                       borderRadius: 999,
-                      background: 'rgba(4, 17, 29, 0.78)',
-                      color: '#5eead4',
+                      background: isAi ? 'rgba(124, 58, 237, 0.88)' : 'rgba(4, 17, 29, 0.78)',
+                      color: isAi ? '#f5f3ff' : '#5eead4',
                       fontSize: 10,
                       fontWeight: 700,
-                      border: '1px solid rgba(94,234,212,0.35)',
+                      border: isAi ? '1px solid rgba(196,181,253,0.45)' : '1px solid rgba(94,234,212,0.35)',
                     }}
                   >
-                    {photo.source}
+                    {isAi ? '✦ AI Visual' : `REAL · ${photo.source}`}
                   </span>
                   <span
                     style={{

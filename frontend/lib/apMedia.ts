@@ -85,6 +85,42 @@ export function getBasinMedia(basin: string, id?: string): string {
   return AP_MEDIA.arakuValley;
 }
 
+/**
+ * Identifies locally generated AI illustrations under /media/*.webp so UI components
+ * automatically display an explicit "AI Visual" badge whenever a generated asset is shown.
+ */
+export function isAiGeneratedMedia(url?: string | null): boolean {
+  if (!url) return false;
+  return /\/media\/(ap-|atlas-)[\w-]+\.webp$/i.test(url.trim());
+}
+
+/**
+ * Maps local AP_MEDIA asset paths back to real Wikimedia/Wikipedia preset keys
+ * so <APSmartImage /> can upgrade any card banner to real open photography automatically.
+ */
+export function getPresetKeyForMedia(url?: string | null): string {
+  switch (url) {
+    case AP_MEDIA.vizagCoast:
+      return 'vizagCoast';
+    case AP_MEDIA.amaravatiFuture:
+      return 'amaravatiFuture';
+    case AP_MEDIA.arakuValley:
+      return 'arakuValley';
+    case AP_MEDIA.quantumHydrogen:
+      return 'quantumHydrogen';
+    case AP_MEDIA.gandikotaCanyon:
+      return 'gandikotaCanyon';
+    case AP_MEDIA.tirumalaSunrise:
+      return 'tirumalaSunrise';
+    case AP_MEDIA.konaseemaDelta:
+      return 'konaseemaDelta';
+    case AP_MEDIA.lepakshiHeritage:
+      return 'lepakshiHeritage';
+    default:
+      return '';
+  }
+}
+
 export type LivePhotoItem = {
   id: string;
   url: string;

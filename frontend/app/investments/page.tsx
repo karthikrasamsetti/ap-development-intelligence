@@ -1,10 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import APDaily from '../../components/APDaily';
+import APSmartImage from '../../components/APSmartImage';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { DevelopmentRecords } from '../../components/LiveIntelligenceDesk';
@@ -91,7 +91,7 @@ export default function InvestmentsPage() {
         </div>
 
         <div style={{ position: 'relative', zIndex: 1, height: 220, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)' }}>
-          <Image src={coverImg} alt="Andhra Pradesh Industrial & Clean Energy Investments" fill sizes="(max-width: 768px) 100vw, 480px" style={{ objectFit: 'cover' }} />
+          <APSmartImage src={coverImg} alt="Andhra Pradesh Industrial & Clean Energy Investments" district={selectedDistrict} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(4,14,23,0.84), transparent 55%)', display: 'flex', alignItems: 'flex-end', padding: 16 }}>
             <div style={{ color: '#fff', fontWeight: 700, fontSize: 14 }}>
               {selectedDistrict ? `${selectedDistrict} Investment Corridor` : 'Vizag AI Hub · Pudimadaka Hydrogen · Amaravati Quantum'}
@@ -156,7 +156,7 @@ export default function InvestmentsPage() {
             return (
               <article key={proj.id} className="ap-card">
                 <div className="ap-card-media-sm">
-                  <Image src={proj.image} alt={proj.title} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <APSmartImage src={proj.image} alt={proj.title} district={proj.districts[0]} />
                   <span className="ap-card-badge">{proj.stage}</span>
                 </div>
                 <div className="ap-card-body">
@@ -197,7 +197,7 @@ export default function InvestmentsPage() {
             return (
               <article key={c.name} className="ap-card">
                 <div className="ap-card-media-sm">
-                  <Image src={imgs[idx % imgs.length]} alt={c.name} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <APSmartImage src={imgs[idx % imgs.length]} alt={c.name} district={c.nodes[0]} />
                   <span className="ap-card-badge">CORRIDOR</span>
                 </div>
                 <div className="ap-card-body">

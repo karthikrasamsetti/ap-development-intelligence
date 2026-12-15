@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import AnimatedNumber from '../../components/AnimatedNumber';
+import APSmartImage from '../../components/APSmartImage';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import LivePhotoGallery from '../../components/LivePhotoGallery';
@@ -219,12 +219,11 @@ export default function WaterGridPage() {
         {visible.map((r) => (
           <article key={r.id} className="ap-card" style={{ display: 'grid', alignContent: 'start' }}>
             <div className="ap-card-media-sm">
-              <Image
+              <APSmartImage
                 src={getBasinMedia(r.basin, r.id)}
                 alt={r.name}
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                style={{ objectFit: 'cover' }}
+                district={r.district}
+                presetKey={r.id}
               />
               <span className="ap-card-badge">{r.basin.toUpperCase()}</span>
             </div>

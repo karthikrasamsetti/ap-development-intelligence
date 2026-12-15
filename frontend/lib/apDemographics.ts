@@ -16,8 +16,10 @@ export const AP_POPULATION_SUMMARY = {
   growthSince2011Pct: 8.6,
   currentMlaTotal: 175,
   reorgActMlaTarget: 225,
+  expansion50MlaTarget: 263,
   currentMpTotal: 25,
-  note: '2011 Census totals reflect reorganized Residuary Andhra Pradesh (4,95,77,103) allocated proportionally across the 28-district boundary map; 2026 figures and 225-seat delimitation outputs are illustrative projection models.',
+  expansion50MpTarget: 38,
+  note: '2011 Census totals reflect reorganized Residuary Andhra Pradesh (4,95,77,103) distributed proportionally across the 28-district boundary map. Current 175 MLAs & 25 MPs are statutory; both Sec. 26 (225 MLAs) and the 50% proportional expansion framework (263 MLAs / 38 MPs) are illustrative delimitation models pending final Delimitation Commission notification.',
 };
 
 export const DISTRICT_DEMOGRAPHICS: DistrictDemographic[] = [
@@ -51,51 +53,162 @@ export const DISTRICT_DEMOGRAPHICS: DistrictDemographic[] = [
   { district: 'YSR Kadapa', region: 'Rayalaseema', pop2011Lakh: 20.60, popNowLakh: 22.15, urbanPct: 34.2, literacyPct: 68.4, areaKm2: 11228, currentMlaSeats: 7 },
 ];
 
-export type DelimitationModel = 'reorg-225' | 'population-2026' | 'urban-growth';
+export type DelimitationModel = 'expansion-50' | 'reorg-225' | 'population-2026' | 'urban-growth';
 
-/**
- * Predicts seat allocation across AP's 28 districts expanding from 175 -> 225 seats
- * under Section 26 of the AP Reorganisation Act, 2014 using largest-remainder apportionment.
- */
-export function allocateDelimitationSeats(
-  model: DelimitationModel,
-  totalTargetSeats = 225
-): Array<DistrictDemographic & { projectedSeats: number; delta: number }> {
-  const weights = DISTRICT_DEMOGRAPHICS.map((d) => {
-    if (model === 'population-2026') return d.popNowLakh;
-    if (model === 'urban-growth') return d.popNowLakh * (1 + (d.urbanPct / 100) * 0.25);
-    // Balanced statutory 2011 census + geographic floor protection (minimum 2 seats)
-    return d.pop2011Lakh;
-  });
+export const DELIMITATION_PRESETS = [
+  {
+    id: 'expansion-50' as const,
+    label: '50% Expansion Bill Framework (263 MLA / 38 MP)',
+    shortLabel: '50% Expansion (263 / 38)',
+    mlas: 263,
+    mps: 38,
+    summary: 'Models the +50% proportional legislative expansion (+88 MLAs, +13 MPs; ~4.65% national Lok Sabha share).',
+  },
+  {
+    id: 'reorg-225' as const,
+    label: 'AP Reorg Act Sec. 26 Baseline (225 MLA / 25 MP)',
+    shortLabel: 'Reorg Sec. 26 (225 / 25)',
+    mlas: 225,
+    mps: 25,
+    summary: 'Interim Section 26 Reorganisation Act target (+50 MLAs with Lok Sabha fixed at 25).',
+  },
+  {
+    id: 'population-2026' as const,
+    label: '2026 Estimated Population + 50% Expansion',
+    shortLabel: '2026 Growth (263 / 38)',
+    mlas: 263,
+    mps: 38,
+    summary: 'Reapportions 263 Assembly & 38 MP seats using projected 2026 AP population weights (~5.38 Cr).',
+  },
+  {
+    id: 'urban-growth' as const,
+    label: 'Urban-Corridor Weighted (263 / 38)',
+    shortLabel: 'Urban Weighted (263 / 38)',
+    mlas: 263,
+    mps: 38,
+    summary: 'Adds urban migration weighting for Vizag, NTR, Guntur, Tirupati & Kakinada corridors.',
+  },
+];
 
+function apportionSeats(weights: number[], totalSeats: number, floorPerUnit: number): number[] {
   const sumWeights = weights.reduce((s, w) => s + w, 0);
-  const quotas = weights.map((w) => (w / sumWeights) * totalTargetSeats);
-  const floors = quotas.map((q) => Math.max(2, Math.floor(q)));
+  const quotas = weights.map((w) => (w / sumWeights) * totalSeats);
+  const floors = quotas.map((q) => Math.max(floorPerUnit, Math.floor(q)));
   let allocated = floors.reduce((s, f) => s + f, 0);
 
-  // Adjust remainders cleanly to hit exact totalTargetSeats (225)
-  const order = quotas
-    .map((q, idx) => ({ idx, rem: q - floors[idx] }))
-    .sort((a, b) => b.rem - a.rem);
+  const order = quotas.map((q, idx) => ({ idx, rem: q - floors[idx] })).sort((a, b) => b.rem - a.rem);
 
   let cursor = 0;
-  while (allocated < totalTargetSeats && cursor < order.length) {
+  while (allocated < totalSeats && cursor < order.length) {
     floors[order[cursor].idx] += 1;
     allocated += 1;
     cursor += 1;
   }
   cursor = order.length - 1;
-  while (allocated > totalTargetSeats && cursor >= 0) {
-    if (floors[order[cursor].idx] > 2) {
+  while (allocated > totalSeats && cursor >= 0) {
+    if (floors[order[cursor].idx] > floorPerUnit) {
       floors[order[cursor].idx] -= 1;
       allocated -= 1;
     }
     cursor -= 1;
   }
+  return floors;
+}
+
+/**
+ * Predicts Assembly seat allocation across AP's 28 districts using largest-remainder apportionment.
+ */
+export function allocateDelimitationSeats(
+  model: DelimitationModel,
+  totalTargetSeats = 263
+): Array<DistrictDemographic & { projectedSeats: number; delta: number }> {
+  const weights = DISTRICT_DEMOGRAPHICS.map((d) => {
+    if (model === 'population-2026') return d.popNowLakh;
+    if (model === 'urban-growth') return d.popNowLakh * (1 + (d.urbanPct / 100) * 0.25);
+    return d.pop2011Lakh;
+  });
+
+  const floors = apportionSeats(weights, totalTargetSeats, 2);
 
   return DISTRICT_DEMOGRAPHICS.map((d, idx) => ({
     ...d,
     projectedSeats: floors[idx],
     delta: floors[idx] - d.currentMlaSeats,
   }));
+}
+
+export type DelimitationPackageRow = DistrictDemographic & {
+  projectedMlaSeats: number;
+  mlaDelta: number;
+  currentMpShare: number;
+  projectedMpShare: number;
+  mpDelta: number;
+  womenReserved33Mla: number;
+  peoplePerMla2011Lakh: number;
+  peoplePerMla2026Lakh: number;
+};
+
+/**
+ * Full dual-house AP Delimitation calculator (Assembly 175->263 + Lok Sabha 25->38 + Women 33% & voter ratios).
+ */
+export function allocateDelimitationPackage(
+  model: DelimitationModel,
+  targetMlas = 263,
+  targetMps = 38
+): {
+  rows: DelimitationPackageRow[];
+  summary: {
+    targetMlas: number;
+    targetMps: number;
+    netMlaAdded: number;
+    netMpAdded: number;
+    womenMlas33: number;
+    womenMps33: number;
+    scEstimatedMlas: number;
+    stEstimatedMlas: number;
+    majorityMlas: number;
+    peoplePerMla2011Lakh: number;
+    peoplePerMp2011Lakh: number;
+    nationalLsSharePct: number;
+  };
+} {
+  const mlaRows = allocateDelimitationSeats(model, targetMlas);
+  const weights = DISTRICT_DEMOGRAPHICS.map((d) => {
+    if (model === 'population-2026') return d.popNowLakh;
+    if (model === 'urban-growth') return d.popNowLakh * (1 + (d.urbanPct / 100) * 0.25);
+    return d.pop2011Lakh;
+  });
+  const baseMps = apportionSeats(DISTRICT_DEMOGRAPHICS.map((d) => d.pop2011Lakh), 25, 0);
+  const projMps = apportionSeats(weights, targetMps, 0);
+
+  const rows: DelimitationPackageRow[] = mlaRows.map((row, idx) => ({
+    ...row,
+    projectedMlaSeats: row.projectedSeats,
+    mlaDelta: row.delta,
+    currentMpShare: baseMps[idx],
+    projectedMpShare: projMps[idx],
+    mpDelta: projMps[idx] - baseMps[idx],
+    womenReserved33Mla: Math.round(row.projectedSeats * 0.33),
+    peoplePerMla2011Lakh: +(row.pop2011Lakh / Math.max(1, row.projectedSeats)).toFixed(2),
+    peoplePerMla2026Lakh: +(row.popNowLakh / Math.max(1, row.projectedSeats)).toFixed(2),
+  }));
+
+  const estNationalLsTotal = targetMps <= 25 ? 543 : Math.round(543 * (targetMps / 25));
+  return {
+    rows,
+    summary: {
+      targetMlas,
+      targetMps,
+      netMlaAdded: targetMlas - 175,
+      netMpAdded: targetMps - 25,
+      womenMlas33: Math.round(targetMlas * 0.33),
+      womenMps33: Math.round(targetMps * 0.33),
+      scEstimatedMlas: Math.round(targetMlas * (29 / 175)),
+      stEstimatedMlas: Math.round(targetMlas * (7 / 175)),
+      majorityMlas: Math.floor(targetMlas / 2) + 1,
+      peoplePerMla2011Lakh: +(495.77 / Math.max(1, targetMlas)).toFixed(2),
+      peoplePerMp2011Lakh: +(495.77 / Math.max(1, targetMps)).toFixed(2),
+      nationalLsSharePct: +((targetMps / Math.max(543, estNationalLsTotal)) * 100).toFixed(2),
+    },
+  };
 }

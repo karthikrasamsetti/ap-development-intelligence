@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useDistrictFilter } from './DistrictContext';
 import LiveIntelligenceDesk, { useIntelligence, type Developments } from './LiveIntelligenceDesk';
+import { allocateDelimitationSeats } from '../lib/apDemographics';
 import { ASSEMBLY_CONSTITUENCIES, type AssemblyConstituency } from '../lib/apElectoral';
 import { SATELLITE_PINS, type PinCategory, type SatellitePin } from '../lib/apGeoPins';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
@@ -23,6 +24,7 @@ const polygons = (feature: Feature) =>
 const layers = [
   ['satellite', 'Real Satellite Imagery'],
   ['electoral', 'Satellite + 2024 Mandate'],
+  ['delimitation', 'Satellite + 263 Delimitation (+Δ)'],
   ['investment', 'Satellite + Investment'],
   ['infrastructure', 'Satellite + Infrastructure'],
   ['schemes', 'Satellite + Schemes'],
@@ -125,26 +127,37 @@ export default function APBoundaryMap({
     return out;
   }, []);
 
+  const delimByDistrict = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const r of allocateDelimitationSeats('expansion-50', 263)) {
+      out[r.district] = r.delta;
+    }
+    return out;
+  }, []);
+
   const values = useMemo(() => {
     const map: Record<string, number> =
       {
         satellite: {},
         electoral: {},
+        delimitation: delimByDistrict,
         investment: metrics?.proposed_investment_by_district ?? {},
         infrastructure: metrics?.verified_infrastructure_by_district ?? {},
         schemes: metrics?.verified_schemes_by_district ?? {},
         jobs: metrics?.verified_jobs_by_district ?? {},
       }[layer] ?? {};
     return map;
-  }, [layer, metrics]);
+  }, [layer, metrics, delimByDistrict]);
 
   const highest = Math.max(1, ...Object.values(values));
   const format = (value?: number) =>
     value == null
       ? 'Unavailable'
-      : layer === 'investment'
-        ? `₹${value.toLocaleString('en-IN')} crore`
-        : value.toLocaleString('en-IN');
+      : layer === 'delimitation'
+        ? `+${value} MLAs (263 Target)`
+        : layer === 'investment'
+          ? `₹${value.toLocaleString('en-IN')} crore`
+          : value.toLocaleString('en-IN');
 
   useEffect(() => {
     const controller = new AbortController();
