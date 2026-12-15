@@ -4,7 +4,7 @@ Run manually inside the API container:
   docker compose exec -T api python -m app.seed_ap_demo
 """
 from datetime import date
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from .db import engine
 from .models import Development, Source
@@ -74,6 +74,8 @@ STARTER_RECORDS = [
 
 
 def seed(db: Session) -> int:
+    # Remove initial migration demo placeholders once live verified records are seeded
+    db.execute(delete(Development).where(Development.is_demo.is_(True)))
     inserted = 0
     for item in STARTER_RECORDS:
         if db.get(Development, item["id"]):
