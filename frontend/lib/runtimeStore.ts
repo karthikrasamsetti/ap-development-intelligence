@@ -99,19 +99,24 @@ export function defaultControlState(): PlatformControlState {
   };
 }
 
+function getRedisRestConfig(): { url: string; token: string } | null {
+  const url = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').trim();
+  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '').trim();
+  return url && token ? { url, token } : null;
+}
+
 export function hasUpstashRedis(): boolean {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+  return Boolean(getRedisRestConfig());
 }
 
 export async function upstashCommand<T = unknown>(args: Array<string | number>): Promise<T | null> {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
+  const cfg = getRedisRestConfig();
+  if (!cfg) return null;
   try {
-    const res = await fetch(url.replace(/\/+$/, ''), {
+    const res = await fetch(cfg.url.replace(/\/+$/, ''), {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${cfg.token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(args),
