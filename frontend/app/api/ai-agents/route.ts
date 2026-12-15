@@ -14,6 +14,8 @@ import {
   FUTURE_AP_PROJECTS,
 } from '@/lib/apKnowledge';
 import { APTDC_PORTAL, TOURISM_CIRCUITS, TOURISM_DESTINATIONS } from '@/lib/apTourism';
+import { AP_GOVERNANCE_POLICIES, MEGA_PROJECT_STEPS } from '@/lib/apGovernance';
+import { AP_UAE_CORRIDORS, UAE_EMIRATES } from '@/lib/apUaeData';
 
 export const dynamic = 'force-dynamic';
 
@@ -193,6 +195,10 @@ export async function POST(req: NextRequest) {
     /\b(tour|tourism|aptdc|visit|travel|itinerary|trip|beach|hill|temple|tirupati|araku|gandikota|belum|haritha|srisailam|konaseema|papikondalu|lepakshi|lambasingi)\b/.test(lowerQ);
   const isElectoral =
     /\b(election|electoral|vote|constituenc|assembly|lok sabha|parliament|mla|mp|tdp|jsp|bjp|ysrcp|nda|chandrababu|pawan|kuppam|pithapuram|seats|winner)\b/.test(lowerQ);
+  const isUae =
+    /\b(uae|dubai|abu dhabi|sharjah|ajman|fujairah|ras al khaimah|umm al quwain|emirates|jebel ali|masdar|khalifa port|gulf|nri|diaspora)\b/.test(lowerQ);
+  const isGov =
+    /\b(policy|policies|cabinet|idp|governance|milestone|agency|crda|ppa|bhogapuram|polavaram|veligonda|amaravati|maritime)\b/.test(lowerQ);
   const matchedDistricts = DISTRICT_DOSSIERS.filter(
     (d) =>
       lowerQ.includes(d.name.toLowerCase()) ||
@@ -497,6 +503,83 @@ export async function POST(req: NextRequest) {
       finding: `Matched ${matchedLS.length} Lok Sabha and ${matchedAC.length} Assembly constituencies.`,
       latencyMs: 16,
     });
+  }
+
+  // 5c. AP Governance & UAE Strategic Corridor Analyst
+  if (isUae || isGov || matchedDistricts.length > 0) {
+    const matchedUae = AP_UAE_CORRIDORS.filter((c) => {
+      if (isUae && scoreMatch(`${c.pillar} ${c.title} ${c.apNode} ${c.uaeNode} ${c.summary}`, terms) > 0) return true;
+      return matchedDistricts.some((d) => c.apDistricts.includes(d.name)) && isUae;
+    }).slice(0, 3);
+
+    const matchedEmirates = UAE_EMIRATES.filter((em) =>
+      isUae && (terms.some((t) => `${em.name} ${em.apTwinDistrict} ${em.majorPortOrHub}`.toLowerCase().includes(t)) || terms.includes('uae') || terms.includes('emirates'))
+    ).slice(0, 2);
+
+    const matchedGov = MEGA_PROJECT_STEPS.filter((m) => {
+      if (matchedDistricts.some((d) => d.name === m.district)) return true;
+      return isGov && terms.some((t) => `${m.nodalAgency} ${m.corridor} ${m.district} ${m.steps.map((s) => s.label).join(' ')}`.toLowerCase().includes(t));
+    }).slice(0, 2);
+
+    const matchedPolicies = AP_GOVERNANCE_POLICIES.filter((p) =>
+      isGov && (p.districtScope === 'All 28 Districts' || terms.some((t) => `${p.title} ${p.department} ${p.impactSummary}`.toLowerCase().includes(t)))
+    ).slice(0, 2);
+
+    for (const c of matchedUae) {
+      highlights.push(`AP ↔ UAE Corridor (${c.pillar}): ${c.apNode} ↔ ${c.uaeNode} — ${c.summary}`);
+      cards.push({
+        id: c.id,
+        badge: `AP ↔ UAE · ${c.metricBadge}`,
+        title: c.title,
+        subtitle: `${c.apNode} ↔ ${c.uaeNode}`,
+        detail: `${c.summary} Next step: ${c.opportunityNote}`,
+        provenance: 'APDI AP ↔ UAE Strategic Corridor',
+      });
+    }
+    for (const em of matchedEmirates) {
+      highlights.push(`UAE Twin · ${em.name} ↔ ${em.apTwinDistrict}: ${em.twinRationale}`);
+      cards.push({
+        id: `uae-${em.id}`,
+        badge: `7-EMIRATES TWIN · ${em.apTwinDistrict.toUpperCase()}`,
+        title: `${em.name} (${em.arabicName}) ↔ ${em.apTwinDistrict}`,
+        subtitle: `${em.majorPortOrHub} · ${em.cleanEnergyMw}`,
+        detail: `${em.twinRationale} Vision 2031: ${em.vision2031Focus}.`,
+        provenance: 'APDI 7-Emirates Experimental Twin (/uae)',
+      });
+    }
+    for (const m of matchedGov) {
+      const doneCount = m.steps.filter((s) => s.done).length;
+      highlights.push(`Governance Milestone (${m.corridor}, ${m.outlayLabel}): ${doneCount}/${m.steps.length} phases complete (${m.nodalAgency}).`);
+      cards.push({
+        id: `gov-${m.projectId}`,
+        badge: `MEGA-PROJECT · ${doneCount}/${m.steps.length} PHASES`,
+        title: m.corridor,
+        subtitle: `Nodal: ${m.nodalAgency} · ${m.outlayLabel}`,
+        detail: m.steps.map((s) => `${s.done ? '✓' : '○'} ${s.label} (${s.quarter})`).join(' | '),
+        provenance: 'APDI Governance Milestone Tracker (/projects)',
+      });
+    }
+    for (const p of matchedPolicies) {
+      cards.push({
+        id: p.id,
+        badge: `CABINET POLICY · ${p.status.toUpperCase()}`,
+        title: p.title,
+        subtitle: `${p.department} · Scope: ${p.districtScope}`,
+        detail: p.impactSummary,
+        provenance: `Official Policy (${p.sourceLabel})`,
+        url: p.sourceUrl,
+      });
+    }
+
+    if (matchedUae.length + matchedEmirates.length + matchedGov.length + matchedPolicies.length > 0) {
+      trace.push({
+        agent: 'Governance & UAE Corridor Analyst',
+        role: 'Mega-Project Milestones, Cabinet GOs & AP ↔ UAE Twin',
+        status: 'completed',
+        finding: `Analyzed ${matchedGov.length} mega-project checklists, ${matchedPolicies.length} Cabinet policies, and ${matchedUae.length + matchedEmirates.length} UAE corridor twins.`,
+        latencyMs: 14,
+      });
+    }
   }
 
   // 6. Optional OpenAI grounded synthesis if allowed by Admin gate & OPENAI_API_KEY

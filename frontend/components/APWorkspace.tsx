@@ -213,7 +213,34 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   const [tourOpen, setTourOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [installPromptEvt, setInstallPromptEvt] = useState<{ prompt: () => Promise<void> } | null>(null);
+  const [maintenanceBanner, setMaintenanceBanner] = useState('');
+  const [platformFlags, setPlatformFlags] = useState({
+    uaeTwin: true,
+    aiCopilot: true,
+    liveTicker: true,
+  });
   const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/ai-access', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cfg) => {
+        if (cancelled || !cfg) return;
+        if (typeof cfg.maintenanceBanner === 'string') setMaintenanceBanner(cfg.maintenanceBanner);
+        if (cfg.features) {
+          setPlatformFlags({
+            uaeTwin: cfg.features.uaeTwin ?? true,
+            aiCopilot: cfg.features.aiCopilot ?? true,
+            liveTicker: cfg.features.liveTicker ?? true,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
 
   useEffect(() => {
     const onBeforeInstall = (e: Event) => {
@@ -258,6 +285,12 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   } = useDistrictFilter();
 
   const filteredNav = useMemo(() => {
+    const baseNav = navMode === 'explorer' ? explorerNavigation : focusNavigation;
+    const activeNav = platformFlags.uaeTwin
+      ? baseNav
+      : baseNav
+          .map((g) => ({ ...g, links: g.links.filter(([, href]) => href !== '/uae') }))
+          .filter((g) => g.links.length > 0);
     const q = menuFilter.trim().toLowerCase();
     if (q) {
       return explorerNavigation
@@ -265,15 +298,16 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
           ...g,
           links: g.links.filter(
             ([label, href, pill]) =>
-              label.toLowerCase().includes(q) ||
-              href.toLowerCase().includes(q) ||
-              pill.toLowerCase().includes(q)
+              (platformFlags.uaeTwin || href !== '/uae') &&
+              (label.toLowerCase().includes(q) ||
+                href.toLowerCase().includes(q) ||
+                pill.toLowerCase().includes(q))
           ),
         }))
         .filter((g) => g.links.length > 0);
     }
-    return navMode === 'explorer' ? explorerNavigation : focusNavigation;
-  }, [menuFilter, navMode]);
+    return activeNav;
+  }, [menuFilter, navMode, platformFlags.uaeTwin]);
 
   if (path === '/admin' || path.startsWith('/admin/')) return children;
 
@@ -552,13 +586,15 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
                   >
                     🌐 Language: {language === 'en' ? 'Switch to తెలుగు' : 'Switch to English'}
                   </button>
-                  <Link
-                    href="/uae"
-                    onClick={() => setToolsOpen(false)}
-                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', textDecoration: 'none' }}
-                  >
-                    🇦🇪 AP ↔ UAE Corridor &amp; Twin
-                  </Link>
+                  {platformFlags.uaeTwin && (
+                    <Link
+                      href="/uae"
+                      onClick={() => setToolsOpen(false)}
+                      style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', textDecoration: 'none' }}
+                    >
+                      🇦🇪 AP ↔ UAE Corridor &amp; Twin
+                    </Link>
+                  )}
                   <Link
                     href="/showcase"
                     onClick={() => setToolsOpen(false)}
@@ -620,7 +656,23 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <LiveTickerRibbon />
+        {maintenanceBanner && (
+          <div
+            role="status"
+            style={{
+              background: 'linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(13, 148, 136, 0.14))',
+              borderBottom: '1px solid rgba(245, 158, 11, 0.35)',
+              padding: '8px clamp(16px, 3vw, 40px)',
+              fontSize: 12.5,
+              fontWeight: 700,
+              color: 'var(--ap-ink)',
+            }}
+          >
+            ⚠ Notice: {maintenanceBanner}
+          </div>
+        )}
+
+        {platformFlags.liveTicker && <LiveTickerRibbon />}
         <HubSubNav />
 
         {watchOpen && (
@@ -692,7 +744,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
         <div className="ad-workspace-content">{children}</div>
       </div>
 
-      <APAgentCopilot />
+      {platformFlags.aiCopilot && <APAgentCopilot />}
       <GuidedTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
 
       {toastMessage && (

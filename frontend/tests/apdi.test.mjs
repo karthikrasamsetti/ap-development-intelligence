@@ -156,6 +156,7 @@ test('Rate limit, caching, security headers, Admin Console & deployment docs exi
     'app/api/ai-access/route.ts',
     'app/api/admin/session/route.ts',
     'app/api/admin/control/route.ts',
+    'app/api/health/route.ts',
     'app/admin/page.tsx',
   ]) {
     assert.ok(fs.existsSync(path.join(root, rel)), `Missing security/admin file: ${rel}`);
