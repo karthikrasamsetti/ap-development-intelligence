@@ -39,22 +39,12 @@ OPENAI_API_KEY=
 
 Add this when you also want the **8 AM daily worker**, **editorial database queues**, and **Python LangGraph SSE backend**:
 
-1. **PostgreSQL (`$0/mo`)**: **Neon Free (`0.5 GB`)** or **Supabase Free (`500 MB`)**.
-2. **Backend API (`$0/mo`)**: **Hugging Face Spaces (Docker SDK, 16 GB RAM Free)** or **Render / Koyeb Free** pointing to `backend/Dockerfile`:
-   ```sh
-   DATABASE_URL=postgresql://<neon-connection-string>
-   APDI_ADMIN_TOKEN=<same 64-char hex token>
-   APDI_CORS_ORIGINS=https://<your-vercel-domain>,http://127.0.0.1:3000
-   APDI_PUBLIC_RPM=90
-   APDI_AI_RPM=15
-   OPENAI_API_KEY=<optional>
-   ```
-   Run Alembic once against `DATABASE_URL`:
-   ```sh
-   cd backend
-   DATABASE_URL="postgresql://..." alembic upgrade head
-   ```
-3. **Connect Vercel Frontend**: Set `APDI_API_URL=https://<your-backend-host>` in Vercel and redeploy.
+1. **PostgreSQL (`$0/mo`)**: **Neon Free (`0.5 GB`)** or **Supabase Free (`500 MB`)** — copy the PostgreSQL connection string.
+2. **Backend API (`$0/mo`, 1-Click Render Blueprint)**:
+   - On [render.com](https://render.com), choose **New → Blueprint** and select `karthikrasamsetti/ap-development-intelligence` (`main` branch).
+   - Render detects [`render.yaml`](../render.yaml) automatically (`backend/Dockerfile`, `/health`, auto Alembic migration `APDI_AUTO_MIGRATE=1`, CORS configured for `https://ap-development-intelligence.vercel.app`).
+   - Paste `DATABASE_URL` (from Neon/Supabase) and `APDI_ADMIN_TOKEN` (matching Vercel), plus optional `OPENAI_API_KEY`.
+3. **Connect Vercel Frontend**: Add `APDI_API_URL=https://<your-render-service>.onrender.com` in Vercel → **Settings → Environment Variables**, then redeploy once.
 
 ---
 
