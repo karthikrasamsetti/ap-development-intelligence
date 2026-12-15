@@ -120,3 +120,12 @@ test('Sports/Innovation directory & PNG infographic card exporter exist', () => 
   const expSrc = fs.readFileSync(path.join(root, 'lib/apExportCard.ts'), 'utf8');
   assert.ok(expSrc.includes('downloadInfographicPng'));
 });
+
+test('Showcase hub, GuidedTour, OpenGraph & Sitemap assets exist', () => {
+  assert.ok(fs.existsSync(path.join(root, 'app/showcase/page.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'app/opengraph-image.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'app/twitter-image.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'app/sitemap.ts')));
+  assert.ok(fs.existsSync(path.join(root, 'app/robots.ts')));
+  assert.ok(fs.existsSync(path.join(root, 'components/GuidedTourModal.tsx')));
+});

@@ -17,6 +17,7 @@ import {
 } from './LiveIntelligenceDesk';
 import { AP_DISTRICT_TOWN_ATLAS } from '../lib/apDirectory';
 import { AP_ELECTORAL_SUMMARY, ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
+import { downloadInfographicPng } from '../lib/apExportCard';
 import {
   AP_STATE_SNAPSHOT,
   CULTURAL_HERITAGE_DICTIONARY,
@@ -101,6 +102,7 @@ const modules = [
   ['Analytics Hub (7 Charts)', '/analytics', 'Interactive Donut, Bar Rankings, Temp vs AQI Scatter, GSDP & Matrix Charts.'],
   ['Constituencies, Swing & Delimitation', '/constituencies', '175 Assembly & 25 Lok Sabha seats, 2029 Swing & 225 Delimitation Predictor.'],
   ['AP Tourism & Festivals', '/tourism', 'Official tourism.ap.gov.in circuits, Haritha stays, weather & 3-day AI planner.'],
+  ['APDI Highlights & Showcase', '/showcase', 'Platform tour, shareable PNG fact cards & OpenGraph showcase hub.'],
   ['AP Visual Atlas (Live)', '/gallery', 'Multi-source Wikimedia Commons, Wikipedia & Openverse CC photos for 28 districts.'],
   ['AP Towns, Highways & Symbols', '/directory', 'Search towns, 77 divisions, PIN prefixes, NH corridors, SCoR rail & state symbols.'],
   ['AI Agents Studio & SSE Stream', '/ai-agents', 'Live streaming LangGraph squad, GO/PDF extractor & investor advisor.'],
@@ -352,7 +354,7 @@ function DistrictImpact({ district }: { district: string }) {
 
 export default function APAtlas() {
   const router = useRouter();
-  const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
+  const { selectedDistrict, setSelectedDistrict, copyShareUrl } = useDistrictFilter();
 
   const news = useIntelligence<{ news: News[] }>('/api/ap-pulse');
   const developments = useIntelligence<Developments>(
@@ -800,6 +802,72 @@ export default function APAtlas() {
               tourism.ap.gov.in Integrated ↗
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* Spotlight Highlights & One-Click Share */}
+      <section className="ap-card" style={{ padding: 18, marginBottom: 24, display: 'grid', gap: 12 }} aria-label="AP Spotlight Fact Cards">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <div>
+            <span className="ap-eyebrow">HIGHLIGHT &amp; SHARE ANDHRA PRADESH</span>
+            <h2 style={{ margin: '2px 0 0', fontSize: 19 }}>Signature Spotlight Facts</h2>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => copyShareUrl()} className="ap-chip-btn">
+              🔗 Copy Share Link
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadInfographicPng({
+                  filename: `apdi-${(selectedDistrict || 'andhra-pradesh').toLowerCase().replace(/\s+/g, '-')}-spotlight.png`,
+                  eyebrow: 'ANDHRA PRADESH DEVELOPMENT INTELLIGENCE',
+                  title: selectedDistrict ? `${selectedDistrict} District Spotlight` : 'Swarna Andhra @ 2047 Spotlight',
+                  subtitle: selectedDossier?.tagline || '974 km Coastline · 28 Districts · 175→263 Delimitation · $2.4T Vision',
+                  metrics: [
+                    { label: 'Districts Mapped', value: '28 Districts' },
+                    { label: '50% Delimitation', value: '263 MLA / 38 MP' },
+                    { label: 'Vizag Compute', value: '$15B Google AI Hub' },
+                    { label: 'Clean Grid', value: '48.8 GW Target' },
+                    { label: 'Coastline & Ports', value: '974 km · 7 Seaports' },
+                    { label: 'Aquaculture Rank', value: '#1 in India' },
+                  ],
+                  footer: 'Explore interactively at APDI Showcase (/showcase)',
+                })
+              }
+              className="ap-chip-btn primary"
+            >
+              ⬇ Share Fact PNG
+            </button>
+            <Link href="/showcase" className="ap-chip-btn">
+              ✦ Full Showcase ↗
+            </Link>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: 10 }}>
+          {[
+            { k: '50% DELIMITATION', v: '175→263 MLA · 25→38 MP', href: '/constituencies' },
+            { k: 'GLOBAL AI & QUANTUM', v: '$15B Vizag AI + Amaravati', href: '/future-ap' },
+            { k: 'COASTLINE & PORTS', v: '974 km · 7 Seaports Live', href: '/economy' },
+            { k: 'REAL PHOTO ATLAS', v: 'Wikimedia + Corner ⓘ Info', href: '/gallery' },
+          ].map((item) => (
+            <Link
+              key={item.k}
+              href={item.href}
+              style={{
+                padding: '10px 12px',
+                borderRadius: 12,
+                border: '1px solid var(--ap-line)',
+                background: 'var(--ap-surface)',
+                textDecoration: 'none',
+                color: 'inherit',
+              }}
+            >
+              <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--ap-teal-dark)', display: 'block' }}>{item.k}</span>
+              <strong style={{ fontSize: 13 }}>{item.v} →</strong>
+            </Link>
+          ))}
         </div>
       </section>
 

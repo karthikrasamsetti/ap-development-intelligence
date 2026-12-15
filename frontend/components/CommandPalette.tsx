@@ -18,6 +18,7 @@ type SearchHit = {
 
 const PAGES: SearchHit[] = [
   { id: 'p-home', kind: 'Page', title: 'AP Portal & Satellite Atlas', subtitle: 'Overview, satellite map, live pulse & dictionary', href: '/' },
+  { id: 'p-showcase', kind: 'Page', title: 'APDI Platform Showcase & Tour', subtitle: '6 signature pillars, shareable PNG cards & 60s guided tour', href: '/showcase' },
   { id: 'p-analytics', kind: 'Page', title: 'AP Multi-Chart Analytics Hub', subtitle: '7 interactive SVG charts with synced District & Region filters', href: '/analytics' },
   { id: 'p-const', kind: 'Page', title: 'Constituencies, Swing & 50% Delimitation', subtitle: '175->263 MLA & 25->38 MP Delimitation Predictor + 2029 Swing', href: '/constituencies' },
   { id: 'p-dist', kind: 'Page', title: '28 Districts Satellite Dossiers', subtitle: 'History, Present, Future & MLA seats per district', href: '/districts' },

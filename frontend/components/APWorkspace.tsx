@@ -7,6 +7,7 @@ import APAgentCopilot from './APAgentCopilot';
 import APLogo from './APLogo';
 import CommandPalette from './CommandPalette';
 import { DistrictProvider, useDistrictFilter } from './DistrictContext';
+import GuidedTourModal from './GuidedTourModal';
 import LiveTickerRibbon from './LiveTickerRibbon';
 import NotificationBell from './NotificationBell';
 import TopbarWeatherPill from './TopbarWeatherPill';
@@ -44,6 +45,7 @@ const navigation: ReadonlyArray<{
     title: 'Core Atlas & People',
     links: [
       ['AP Portal & Atlas', '/', 'LIVE', 'atlas'],
+      ['APDI Highlights & Tour', '/showcase', 'NEW', 'spark'],
       ['Analytics Hub (7 Charts)', '/analytics', 'BI', 'chart'],
       ['AP Encyclopedia', '/encyclopedia', 'DICT', 'book'],
       ['Constituencies & Votes', '/constituencies', '175/25', 'vote'],
@@ -153,7 +155,18 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   const [watchOpen, setWatchOpen] = useState(false);
   const [menuFilter, setMenuFilter] = useState('');
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
+  const [tourOpen, setTourOpen] = useState(false);
+  const [installPromptEvt, setInstallPromptEvt] = useState<{ prompt: () => Promise<void> } | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPromptEvt(e as unknown as { prompt: () => Promise<void> });
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
   const open = openedAt === path;
   const {
     selectedDistrict,
@@ -409,6 +422,30 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
             >
               {theme === 'light' ? '☾ Dark' : theme === 'dark' ? '✦ Holo-FX' : '☀ Light'}
             </button>
+            <Link href="/showcase" className="ap-chip-btn" title="Executive Highlights & Showcase">
+              ✦ Highlights
+            </Link>
+            <button
+              type="button"
+              onClick={() => setTourOpen(true)}
+              className="ap-chip-btn"
+              title="60-Second Guided APDI Walkthrough"
+            >
+              ? Tour
+            </button>
+            {installPromptEvt && (
+              <button
+                type="button"
+                onClick={() => {
+                  installPromptEvt.prompt().catch(() => {});
+                  setInstallPromptEvt(null);
+                }}
+                className="ap-chip-btn"
+                title="Install APDI Offline App"
+              >
+                ⬇ Install
+              </button>
+            )}
             <Link href="/sources" className="ap-chip-btn" title="Data Sources & Pipeline Provenance">
               ◉ Sources
             </Link>
@@ -490,6 +527,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
       </div>
 
       <APAgentCopilot />
+      <GuidedTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
 
       {toastMessage && (
         <div className="ap-toast" role="status" aria-live="polite">
