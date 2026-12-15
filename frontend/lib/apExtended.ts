@@ -150,9 +150,12 @@ export const TELUGU_LABELS: Record<string, string> = {
   'AI Impact Lab & Quiz': 'ఏఐ ఇంపాక్ట్ ల్యాబ్ & క్విజ్',
   'Research Notebook': 'పరిశోధనా నోట్‌బుక్',
   'Data Sources & Flow': 'డేటా వనరులు & ప్రవాహం',
+  'AP Visual Atlas': 'ఏపీ లైవ్ ఫోటో అట్లాస్',
   'History, Present & Future AP in one Atlas.': 'చరిత్ర, వర్తమానం & భవిష్యత్ ఆంధ్రప్రదేశ్.',
   'Real Satellite Map': 'లైవ్ శాటిలైట్ మ్యాప్',
   'All 28 Districts': 'అన్ని 28 జిల్లాలు',
+  'District Crop, Soil & Allied Atlas': 'జిల్లాల పంటలు, నేలలు & అనుబంధ రంగం',
+  'Live Photography': 'లైవ్ ఫోటోగ్రఫీ',
 };
 
 export const DISTRICT_TELUGU: Record<string, string> = {

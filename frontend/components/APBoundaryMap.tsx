@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useDistrictFilter } from './DistrictContext';
 import LiveIntelligenceDesk, { useIntelligence, type Developments } from './LiveIntelligenceDesk';
-import { ASSEMBLY_CONSTITUENCIES } from '../lib/apElectoral';
+import { ASSEMBLY_CONSTITUENCIES, type AssemblyConstituency } from '../lib/apElectoral';
 import { SATELLITE_PINS, type PinCategory, type SatellitePin } from '../lib/apGeoPins';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 import { AP_CORRIDOR_PATHS, AP_RAIL_PATHS, AP_RIVER_PATHS } from '../lib/apPhase2';
@@ -31,6 +31,13 @@ const layers = [
 
 type Layer = (typeof layers)[number][0];
 const layerLabel = Object.fromEntries(layers);
+
+const PARTY_DOT_COLORS: Record<string, string> = {
+  TDP: '#eab308',
+  JSP: '#ef4444',
+  BJP: '#f97316',
+  YSRCP: '#3b82f6',
+};
 
 const PIN_STYLES: Record<PinCategory, { color: string; label: string }> = {
   future: { color: '#2dd4bf', label: 'Mega Hubs' },
@@ -75,6 +82,7 @@ export default function APBoundaryMap({
   const [showRivers, setShowRivers] = useState(true);
   const [showCorridors, setShowCorridors] = useState(false);
   const [showRail, setShowRail] = useState(false);
+  const [showSeats, setShowSeats] = useState(false);
   const [zoomOffset, setZoomOffset] = useState(0);
   const [activePinCats, setActivePinCats] = useState<Record<PinCategory, boolean>>({
     future: true,
@@ -83,6 +91,7 @@ export default function APBoundaryMap({
     tourism: false,
   });
   const [activePin, setActivePin] = useState<SatellitePin | null>(null);
+  const [activeSeatPin, setActiveSeatPin] = useState<AssemblyConstituency | null>(null);
 
   const selected = globalDistrict || localSelected;
 
@@ -268,7 +277,23 @@ export default function APBoundaryMap({
     const corridors = AP_CORRIDOR_PATHS.map((c) => ({ ...c, pointsAttr: projectLine(c.points) }));
     const rails = AP_RAIL_PATHS.map((rl) => ({ ...rl, pointsAttr: projectLine(rl.points) }));
 
-    return { z, tiles, features, pins, rivers, corridors, rails };
+    const seatPins: Array<{ seat: AssemblyConstituency; sx: number; sy: number }> = [];
+    for (const f of features) {
+      if (selected && f.name.toLowerCase() !== selected.toLowerCase()) continue;
+      const dSeats = ASSEMBLY_CONSTITUENCIES.filter((s) => s.district.toLowerCase() === f.name.toLowerCase());
+      const radius = selected ? 38 : 11;
+      dSeats.forEach((seat, idx) => {
+        const angle = (idx / Math.max(1, dSeats.length)) * Math.PI * 2 - Math.PI / 2;
+        const ring = idx >= 6 ? radius * 1.45 : radius;
+        seatPins.push({
+          seat,
+          sx: f.labelX + Math.cos(angle) * ring,
+          sy: f.labelY + Math.sin(angle) * ring,
+        });
+      });
+    }
+
+    return { z, tiles, features, pins, rivers, corridors, rails, seatPins };
   }, [data, selected, zoomOffset, activePinCats]);
 
   const activeDossier = DISTRICT_DOSSIERS.find((d) => d.name.toLowerCase() === selected.toLowerCase());
@@ -492,6 +517,21 @@ export default function APBoundaryMap({
             >
               Rail &amp; Transit
             </button>
+            <button
+              type="button"
+              onClick={() => setShowSeats((v) => !v)}
+              style={{
+                padding: '4px 10px',
+                borderRadius: 999,
+                border: `1px solid ${showSeats ? '#eab308' : 'rgba(148,163,184,0.28)'}`,
+                background: showSeats ? 'rgba(234,179,8,0.18)' : 'transparent',
+                color: showSeats ? '#fef08a' : '#94a3b8',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              MLA Seats (175)
+            </button>
           </div>
 
           <div className="ap-sat-svg-wrap" style={{ padding: 0, position: 'relative' }}>
@@ -676,6 +716,31 @@ export default function APBoundaryMap({
                     </g>
                   );
                 })}
+
+                {/* 175 Assembly Constituency Locator Pins */}
+                {(showSeats || layer === 'electoral') &&
+                  mapScene.seatPins.map(({ seat, sx, sy }) => {
+                    const color = PARTY_DOT_COLORS[seat.party] || '#94a3b8';
+                    const isSeatActive = activeSeatPin?.name === seat.name;
+                    return (
+                      <g
+                        key={`seat-${seat.name}`}
+                        transform={`translate(${sx}, ${sy})`}
+                        style={{ cursor: 'pointer' }}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${seat.name} Assembly Constituency`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActivePin(null);
+                          setActiveSeatPin(isSeatActive ? null : seat);
+                        }}
+                      >
+                        <circle r={isSeatActive ? 7 : selected ? 5 : 3.2} fill={color} stroke="#030d16" strokeWidth={1.2} />
+                        <title>{`${seat.name} (${seat.reservation}) · ${seat.party} · ${seat.winner}`}</title>
+                      </g>
+                    );
+                  })}
               </svg>
             ) : (
               <p role="status" style={{ padding: 24, color: '#cbd5e1' }}>
@@ -727,6 +792,46 @@ export default function APBoundaryMap({
                     Open Module ↗
                   </Link>
                 </div>
+              </div>
+            )}
+
+            {activeSeatPin && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 14,
+                  bottom: 14,
+                  right: 14,
+                  maxWidth: 420,
+                  background: 'rgba(5, 13, 21, 0.94)',
+                  backdropFilter: 'blur(10px)',
+                  border: `1px solid ${PARTY_DOT_COLORS[activeSeatPin.party] || '#eab308'}`,
+                  borderRadius: 14,
+                  padding: '12px 14px',
+                  color: '#f8fafc',
+                  fontSize: 12.5,
+                  zIndex: 6,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: 10, fontWeight: 800, color: PARTY_DOT_COLORS[activeSeatPin.party] || '#fef08a' }}>
+                    {activeSeatPin.party} ({activeSeatPin.alliance}) · {activeSeatPin.reservation} · {activeSeatPin.district.toUpperCase()}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSeatPin(null)}
+                    style={{ background: 'transparent', border: 0, color: '#94a3b8', cursor: 'pointer', fontWeight: 800 }}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <strong style={{ display: 'block', fontSize: 15, margin: '4px 0' }}>{activeSeatPin.name} Assembly</strong>
+                <p style={{ margin: '0 0 8px', color: '#cbd5e1', lineHeight: 1.45 }}>
+                  2024 MLA Winner: <strong>{activeSeatPin.winner}</strong> · Lok Sabha: {activeSeatPin.lokSabha}
+                </p>
+                <Link href="/constituencies" style={{ color: '#5eead4', fontSize: 11.5, fontWeight: 700 }}>
+                  Explore All 175 Seats &amp; 225 Delimitation ↗
+                </Link>
               </div>
             )}
           </div>

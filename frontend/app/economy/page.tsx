@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import TransitCalculator from '../../components/TransitCalculator';
+import { DISTRICT_AGRICULTURE } from '../../lib/apAgriculture';
 import { DISTRICT_DEMOGRAPHICS } from '../../lib/apDemographics';
 import { AP_ECONOMY_METRICS } from '../../lib/apExtended';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
@@ -313,6 +314,47 @@ export default function EconomyPage() {
       {/* Inter-District Logistics & Transit Calculator */}
       <section className="ap-section">
         <TransitCalculator />
+      </section>
+
+      {/* District Agricultural Crop, Aquaculture & Soil Atlas */}
+      <section className="ap-section">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">AGRO-CLIMATIC ZONES · HORTICULTURE &amp; GI CROPS</span>
+            <h2>District Crop, Soil &amp; Allied Atlas</h2>
+          </div>
+          <Link href="/water-grid" className="ap-link-more">
+            Link With Reservoirs Grid ↗
+          </Link>
+        </div>
+        <div className="ap-grid-3">
+          {DISTRICT_AGRICULTURE.filter(
+            (a) => !selectedDistrict || a.district.toLowerCase() === selectedDistrict.toLowerCase()
+          )
+            .slice(0, selectedDistrict ? 1 : 9)
+            .map((a) => (
+              <article key={a.district} className="ap-card" style={{ padding: 18 }}>
+                <span className="ap-card-meta">
+                  {a.agroZone} · {a.soilType}
+                </span>
+                <h3 style={{ margin: '6px 0 8px' }}>{districtLabel(a.district)}</h3>
+                <div style={{ display: 'grid', gap: 6, fontSize: 12.5, lineHeight: 1.5 }}>
+                  <div>
+                    <strong>Kharif / Rabi:</strong> {a.kharifCrops.join(', ')} · <em>{a.rabiCrops.join(', ')}</em>
+                  </div>
+                  <div>
+                    <strong>Horticulture / GI:</strong> {a.horticultureAndGi.join(', ')}
+                  </div>
+                  <div style={{ color: 'var(--ap-ink-soft)' }}>
+                    <strong>Allied:</strong> {a.alliedStrength}
+                  </div>
+                  <div style={{ color: 'var(--ap-teal-dark)', fontWeight: 700, fontSize: 11.5 }}>
+                    Irrigation: {a.irrigationLink}
+                  </div>
+                </div>
+              </article>
+            ))}
+        </div>
       </section>
     </main>
   );

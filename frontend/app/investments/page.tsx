@@ -8,6 +8,7 @@ import APDaily from '../../components/APDaily';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { DevelopmentRecords } from '../../components/LiveIntelligenceDesk';
+import LivePhotoGallery from '../../components/LivePhotoGallery';
 import SourceBadge from '../../components/SourceBadge';
 import { AP_ECONOMY_METRICS } from '../../lib/apExtended';
 import { DISTRICT_DOSSIERS, FUTURE_AP_PROJECTS } from '../../lib/apKnowledge';
@@ -244,6 +245,16 @@ export default function InvestmentsPage() {
           </div>
         </div>
         <APDaily section="investments" embedded />
+      </section>
+
+      <section className="ap-section">
+        <LivePhotoGallery
+          district={selectedDistrict}
+          topic="Visakhapatnam port Sri City Kakinada industrial"
+          limit={6}
+          compact
+          title="Industrial Zones & Port Gateways (Live Photography)"
+        />
       </section>
     </main>
   );

@@ -1,8 +1,9 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { getDistrictMedia, resolvePhotoQuery, type LivePhotoItem } from '../../../lib/apMedia';
 
 export const dynamic = 'force-dynamic';
 
-const queries: Record<string, string> = {
+const PRESET_QUERIES: Record<string, string> = {
   general: 'Andhra Pradesh landscape Eastern Ghats',
   investments: 'Visakhapatnam port industrial Andhra Pradesh',
   projects: 'Amaravati Andhra Pradesh',
@@ -19,7 +20,9 @@ const queries: Record<string, string> = {
   tourism_srisailam: 'Srisailam dam temple Andhra Pradesh',
 };
 
-type Page = {
+const USER_AGENT = 'APDI-research-atlas/2.0 (educational multi-source open media attribution)';
+
+type CommonsPage = {
   title?: string;
   imageinfo?: {
     thumburl?: string;
@@ -27,52 +30,212 @@ type Page = {
     extmetadata?: {
       LicenseShortName?: { value: string };
       Artist?: { value: string };
+      ObjectName?: { value: string };
     };
   }[];
 };
 
-export async function GET() {
+function cleanText(raw?: string, max = 120): string {
+  return (raw || '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+function isAllowedHttpUrl(url?: string): boolean {
+  if (!url) return false;
+  try {
+    return ['http:', 'https:'].includes(new URL(url).protocol);
+  } catch {
+    return false;
+  }
+}
+
+async function fetchWikimediaCommons(query: string, limit = 8, district?: string): Promise<LivePhotoItem[]> {
+  try {
+    const search = new URL('https://commons.wikimedia.org/w/api.php');
+    search.searchParams.set('action', 'query');
+    search.searchParams.set('generator', 'search');
+    search.searchParams.set('gsrsearch', `filetype:bitmap ${query}`);
+    search.searchParams.set('gsrnamespace', '6');
+    search.searchParams.set('gsrlimit', String(Math.min(18, Math.max(limit * 2, 8))));
+    search.searchParams.set('prop', 'imageinfo');
+    search.searchParams.set('iiprop', 'url|extmetadata');
+    search.searchParams.set('iiurlwidth', '960');
+    search.searchParams.set('format', 'json');
+    const r = await fetch(search.toString(), {
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(6500),
+      headers: { 'User-Agent': USER_AGENT },
+    });
+    if (!r.ok) return [];
+    const data = await r.json();
+    const pages = Object.values((data.query?.pages || {}) as Record<string, CommonsPage>);
+    const items: LivePhotoItem[] = [];
+    for (const p of pages) {
+      const im = p.imageinfo?.[0];
+      const license = cleanText(im?.extmetadata?.LicenseShortName?.value, 60);
+      if (
+        im?.thumburl &&
+        im.descriptionurl &&
+        isAllowedHttpUrl(im.thumburl) &&
+        isAllowedHttpUrl(im.descriptionurl) &&
+        /CC BY|CC0|Public domain|PD-/i.test(license)
+      ) {
+        const title = cleanText(im.extmetadata?.ObjectName?.value || p.title?.replace(/^File:/, '').replace(/\.\w+$/, ''), 90);
+        items.push({
+          id: `commons-${items.length}-${title.slice(0, 18)}`,
+          url: im.thumburl,
+          pageUrl: im.descriptionurl,
+          title: title || query,
+          source: 'Wikimedia Commons',
+          license,
+          artist: cleanText(im.extmetadata?.Artist?.value, 100) || 'Wikimedia Commons contributor',
+          district,
+        });
+        if (items.length >= limit) break;
+      }
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+async function fetchWikipediaLead(wikiTitle: string, district?: string): Promise<LivePhotoItem | null> {
+  if (!wikiTitle) return null;
+  try {
+    const endpoint = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitle)}`;
+    const r = await fetch(endpoint, {
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(5000),
+      headers: { 'User-Agent': USER_AGENT },
+    });
+    if (!r.ok) return null;
+    const data = await r.json();
+    const imgUrl = data?.thumbnail?.source || data?.originalimage?.source;
+    const pageUrl = data?.content_urls?.desktop?.page;
+    if (!isAllowedHttpUrl(imgUrl) || !isAllowedHttpUrl(pageUrl)) return null;
+    return {
+      id: `wiki-${wikiTitle}`,
+      url: imgUrl,
+      pageUrl,
+      title: cleanText(data.title, 90) || wikiTitle.replace(/_/g, ' '),
+      source: 'Wikipedia',
+      license: 'Wikipedia / CC BY-SA',
+      artist: 'Wikipedia Encyclopedia Visual',
+      district,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchOpenversePhotos(query: string, limit = 4, district?: string): Promise<LivePhotoItem[]> {
+  try {
+    const u = new URL('https://api.openverse.org/v1/images/');
+    u.searchParams.set('q', query);
+    u.searchParams.set('license_type', 'all-cc');
+    u.searchParams.set('page_size', String(Math.min(8, limit)));
+    const r = await fetch(u.toString(), {
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(5500),
+      headers: { 'User-Agent': USER_AGENT },
+    });
+    if (!r.ok) return [];
+    const data = await r.json();
+    const rows = Array.isArray(data?.results) ? data.results : [];
+    const items: LivePhotoItem[] = [];
+    for (const row of rows) {
+      const url = row.thumbnail || row.url;
+      const pageUrl = row.foreign_landing_url || row.url;
+      if (isAllowedHttpUrl(url) && isAllowedHttpUrl(pageUrl)) {
+        items.push({
+          id: `openverse-${row.id || items.length}`,
+          url,
+          pageUrl,
+          title: cleanText(row.title, 90) || query,
+          source: 'Openverse',
+          license: cleanText(`${row.license || 'CC'} ${row.license_version || ''}`, 40).toUpperCase(),
+          artist: cleanText(row.creator, 90) || 'Openverse contributor',
+          district,
+        });
+      }
+      if (items.length >= limit) break;
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+export async function GET(req: NextRequest) {
+  const sp = req.nextUrl.searchParams;
+  const district = (sp.get('district') || '').trim();
+  const topic = (sp.get('topic') || sp.get('q') || '').trim();
+  const limit = Math.min(12, Math.max(2, Number(sp.get('limit') || '6') || 6));
+
+  // Dynamic query mode (?district=... or ?topic=... or ?q=...)
+  if (district || topic || sp.has('limit')) {
+    const resolved = resolvePhotoQuery(district, topic);
+    const [wikiHero, commonsList] = await Promise.all([
+      fetchWikipediaLead(resolved.wikiTitle, district || undefined),
+      fetchWikimediaCommons(resolved.query, limit, district || undefined),
+    ]);
+
+    const combined: LivePhotoItem[] = [];
+    const seen = new Set<string>();
+    const pushUnique = (item: LivePhotoItem | null) => {
+      if (!item || seen.has(item.url)) return;
+      seen.add(item.url);
+      combined.push(item);
+    };
+
+    pushUnique(wikiHero);
+    commonsList.forEach((c) => pushUnique(c));
+
+    if (combined.length < Math.min(4, limit)) {
+      const ov = await fetchOpenversePhotos(resolved.query, limit - combined.length, district || undefined);
+      ov.forEach((c) => pushUnique(c));
+    }
+
+    // Offline / blocked fallback so gallery never renders broken/empty
+    if (combined.length === 0) {
+      const fallbackPath = getDistrictMedia(district || 'Visakhapatnam');
+      pushUnique({
+        id: `local-fallback-${district || 'ap'}`,
+        url: fallbackPath,
+        pageUrl: '/gallery',
+        title: `${district || 'Andhra Pradesh'} Illustrative Visual`,
+        source: 'APDI Local Visual',
+        license: 'APDI Local Asset',
+        artist: 'APDI Studio',
+        district: district || undefined,
+      });
+    }
+
+    return NextResponse.json(
+      {
+        photos: combined.slice(0, limit),
+        queryUsed: resolved.query,
+        wikiTitle: resolved.wikiTitle,
+        sources: Array.from(new Set(combined.map((c) => c.source))),
+        note: 'Multi-source CC-licensed photography fetched from Wikimedia Commons, Wikipedia REST & Openverse with attribution metadata.',
+      },
+      { headers: { 'Cache-Control': 'public, s-maxage=86400' } }
+    );
+  }
+
+  // Backward-compatible preset category map (used by /tourism highlights)
   const results: Record<string, { url: string; page: string; license: string; artist: string } | null> = {};
   await Promise.all(
-    Object.entries(queries).map(async ([cat, q]) => {
-      results[cat] = null;
-      try {
-        const search = new URL('https://commons.wikimedia.org/w/api.php');
-        search.searchParams.set('action', 'query');
-        search.searchParams.set('generator', 'search');
-        search.searchParams.set('gsrsearch', 'filetype:bitmap ' + q);
-        search.searchParams.set('gsrnamespace', '6');
-        search.searchParams.set('gsrlimit', '8');
-        search.searchParams.set('prop', 'imageinfo');
-        search.searchParams.set('iiprop', 'url|extmetadata');
-        search.searchParams.set('iiurlwidth', '900');
-        search.searchParams.set('format', 'json');
-        const r = await fetch(search.toString(), {
-          next: { revalidate: 86400 },
-          signal: AbortSignal.timeout(7000),
-          headers: { 'User-Agent': 'APDI-personal-news-project/1.0 (educational image attribution)' },
-        });
-        if (!r.ok) return;
-        const data = await r.json();
-        const pages = Object.values((data.query?.pages || {}) as Record<string, Page>);
-        for (const p of pages) {
-          const im = p.imageinfo?.[0];
-          const license = im?.extmetadata?.LicenseShortName?.value || '';
-          if (im?.thumburl && im.descriptionurl && /CC BY|CC0|Public domain|PD-/i.test(license)) {
-            results[cat] = {
-              url: im.thumburl,
-              page: im.descriptionurl,
-              license,
-              artist: (im.extmetadata?.Artist?.value || 'Wikimedia Commons contributor')
-                .replace(/<[^>]*>/g, '')
-                .slice(0, 140),
-            };
-            break;
-          }
-        }
-      } catch {
-        // Ignore network errors cleanly
-      }
+    Object.entries(PRESET_QUERIES).map(async ([cat, q]) => {
+      const list = await fetchWikimediaCommons(q, 1);
+      const first = list[0];
+      results[cat] = first
+        ? { url: first.url, page: first.pageUrl, license: first.license, artist: first.artist }
+        : null;
     })
   );
 

@@ -7,6 +7,7 @@ import AnimatedNumber from '../../components/AnimatedNumber';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { DevelopmentRecords } from '../../components/LiveIntelligenceDesk';
+import LivePhotoGallery from '../../components/LivePhotoGallery';
 import SourceBadge from '../../components/SourceBadge';
 import { AP_CITIZEN_SCHEMES } from '../../lib/apExtended';
 import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
@@ -216,6 +217,16 @@ export default function PublicImpactPage() {
         <div className="ap-card" style={{ padding: 20 }}>
           <DevelopmentRecords area="impact" />
         </div>
+      </section>
+
+      <section className="ap-section">
+        <LivePhotoGallery
+          district={selectedDistrict}
+          topic="IIT Tirupati Andhra University handloom craft"
+          limit={3}
+          compact
+          title="Campus, Artisan & Livelihood Gallery (Live Photography)"
+        />
       </section>
     </main>
   );

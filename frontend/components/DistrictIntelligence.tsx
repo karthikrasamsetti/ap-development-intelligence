@@ -6,6 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import AudioBriefButton from './AudioBriefButton';
 import { useDistrictFilter } from './DistrictContext';
+import LivePhotoGallery from './LivePhotoGallery';
+import { DISTRICT_AGRICULTURE } from '../lib/apAgriculture';
 import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 import { getDistrictMedia } from '../lib/apMedia';
@@ -329,6 +331,18 @@ function DistrictIntelligenceInner() {
                 <strong>Tourism &amp; Icons</strong>
                 <div>{selectedDossier.topTourism.join(' · ')}</div>
               </div>
+              {(() => {
+                const agri = DISTRICT_AGRICULTURE.find((a) => a.district === selectedDossier.name);
+                if (!agri) return null;
+                return (
+                  <div className="ap-trace-node">
+                    <strong>Crop, Soil &amp; Agro-Zone ({agri.agroZone})</strong>
+                    <div>
+                      {agri.kharifCrops.join(', ')} · GI/Hort: {agri.horticultureAndGi.join(', ')} · Soil: {agri.soilType}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {selectedSeats.length > 0 && (
@@ -480,6 +494,16 @@ function DistrictIntelligenceInner() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="ap-section" style={{ marginTop: 22 }}>
+        <LivePhotoGallery
+          district={district === 'All districts' ? '' : district}
+          topic={district === 'All districts' ? 'Andhra Pradesh districts heritage coast' : ''}
+          limit={6}
+          compact
+          title={district === 'All districts' ? 'Live District Photography Across Andhra Pradesh' : `Live Photography: ${district} District`}
+        />
       </section>
     </main>
   );

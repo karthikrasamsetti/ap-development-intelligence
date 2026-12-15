@@ -8,6 +8,7 @@ import APDaily from '../../components/APDaily';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { DevelopmentRecords } from '../../components/LiveIntelligenceDesk';
+import LivePhotoGallery from '../../components/LivePhotoGallery';
 import SourceBadge from '../../components/SourceBadge';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
 import { DISTRICT_DOSSIERS, FUTURE_AP_PROJECTS } from '../../lib/apKnowledge';
@@ -249,6 +250,16 @@ export default function ProjectsPage() {
           </div>
         </div>
         <APDaily section="projects" embedded />
+      </section>
+
+      <section className="ap-section">
+        <LivePhotoGallery
+          district={selectedDistrict}
+          topic="Polavaram Prakasam Barrage Visakhapatnam Port Bhogapuram"
+          limit={6}
+          compact
+          title="Ports, Airports & Dam Corridors (Live Wikimedia Media)"
+        />
       </section>
     </main>
   );

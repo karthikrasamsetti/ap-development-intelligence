@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { DevelopmentArea } from '../../components/LiveIntelligenceDesk';
+import LivePhotoGallery from '../../components/LivePhotoGallery';
 import { AP_STATE_SNAPSHOT, FUTURE_AP_PROJECTS } from '../../lib/apKnowledge';
 import { FUTURE_GANTT_MILESTONES } from '../../lib/apPhase2';
 
@@ -153,6 +154,16 @@ export default function FutureAPPage() {
         <div className="ap-card" style={{ padding: 20 }}>
           <DevelopmentArea area="future" />
         </div>
+      </section>
+
+      <section className="ap-section">
+        <LivePhotoGallery
+          district={selectedDistrict}
+          topic="Visakhapatnam Amaravati port airport solar"
+          limit={6}
+          compact
+          title="Live Hub & Growth Corridor Photography"
+        />
       </section>
     </main>
   );
