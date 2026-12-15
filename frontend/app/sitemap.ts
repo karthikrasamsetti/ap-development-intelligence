@@ -23,6 +23,7 @@ const PUBLIC_ROUTES = [
   '/projects',
   '/public-impact',
   '/compare',
+  '/uae',
   '/ai-agents',
   '/ai-lab',
   '/notebook',

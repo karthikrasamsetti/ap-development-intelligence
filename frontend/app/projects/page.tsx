@@ -11,6 +11,7 @@ import { DevelopmentRecords } from '../../components/LiveIntelligenceDesk';
 import LivePhotoGallery from '../../components/LivePhotoGallery';
 import SourceBadge from '../../components/SourceBadge';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
+import { AP_GOVERNANCE_POLICIES, MEGA_PROJECT_STEPS } from '../../lib/apGovernance';
 import { DISTRICT_DOSSIERS, FUTURE_AP_PROJECTS } from '../../lib/apKnowledge';
 import { AP_MEDIA, getDistrictMedia } from '../../lib/apMedia';
 import { FUTURE_GANTT_MILESTONES } from '../../lib/apPhase2';
@@ -18,6 +19,16 @@ import { FUTURE_GANTT_MILESTONES } from '../../lib/apPhase2';
 export default function ProjectsPage() {
   const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
   const [pinFilter, setPinFilter] = useState<'all' | 'airport' | 'port' | 'future'>('all');
+  const [policyStatus, setPolicyStatus] = useState<'all' | 'Policy Active' | 'Execution'>('all');
+
+  const policies = useMemo(() => {
+    const q = selectedDistrict.toLowerCase();
+    return AP_GOVERNANCE_POLICIES.filter((p) => {
+      if (policyStatus !== 'all' && p.status !== policyStatus) return false;
+      if (q && p.districtScope !== 'All 28 Districts' && p.districtScope.toLowerCase() !== q) return false;
+      return true;
+    });
+  }, [selectedDistrict, policyStatus]);
 
   const gantt = useMemo(() => {
     const q = selectedDistrict.toLowerCase();
@@ -142,27 +153,117 @@ export default function ProjectsPage() {
         </div>
 
         <div className="ap-grid-2">
-          {gantt.map((item) => (
-            <article key={item.id} className="ap-card" style={{ padding: 20, display: 'grid', gap: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <span className="ap-card-meta">
-                  {item.district} · {item.window}
-                </span>
-                <span className="ap-chip-pill">{item.progressPct}% Complete</span>
+          {gantt.map((item) => {
+            const gov = MEGA_PROJECT_STEPS.find((m) => m.projectId === item.id);
+            const r = 20;
+            const circ = 2 * Math.PI * r;
+            const dash = circ * (1 - item.progressPct / 100);
+            return (
+              <article key={item.id} className="ap-card" style={{ padding: 20, display: 'grid', gap: 12 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <div style={{ display: 'grid', gap: 4 }}>
+                    <span className="ap-card-meta">
+                      {item.district} · {item.window} {gov ? `· ${gov.outlayLabel}` : ''}
+                    </span>
+                    <h3 style={{ margin: 0, fontSize: 17.5 }}>{item.title}</h3>
+                    {gov && (
+                      <small style={{ color: 'var(--ap-muted)', fontSize: 12 }}>
+                        Nodal: <strong>{gov.nodalAgency}</strong> · {gov.corridor}
+                      </small>
+                    )}
+                  </div>
+                  <svg width="54" height="54" viewBox="0 0 54 54" aria-label={`${item.progressPct}% complete`} style={{ flexShrink: 0 }}>
+                    <circle cx="27" cy="27" r={r} fill="none" stroke="var(--ap-line)" strokeWidth="5" />
+                    <circle
+                      cx="27"
+                      cy="27"
+                      r={r}
+                      fill="none"
+                      stroke="#0d9488"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      strokeDasharray={circ}
+                      strokeDashoffset={dash}
+                      transform="rotate(-90 27 27)"
+                    />
+                    <text x="27" y="31" textAnchor="middle" fontSize="11" fontWeight="800" fill="currentColor">
+                      {item.progressPct}%
+                    </text>
+                  </svg>
+                </div>
+
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)' }}>
+                  <strong>{item.status}:</strong> {item.milestone}
+                </p>
+
+                {gov && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 6 }}>
+                    {gov.steps.map((s) => (
+                      <div
+                        key={s.label}
+                        style={{
+                          padding: '6px 9px',
+                          borderRadius: 9,
+                          border: '1px solid var(--ap-line)',
+                          background: s.done ? 'rgba(13, 148, 136, 0.08)' : 'transparent',
+                          fontSize: 11.5,
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          gap: 6,
+                        }}
+                      >
+                        <span>
+                          {s.done ? '✓' : '○'} {s.label}
+                        </span>
+                        <strong style={{ color: s.done ? 'var(--ap-teal-dark)' : 'var(--ap-muted)', whiteSpace: 'nowrap' }}>
+                          {s.quarter}
+                        </strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* AP Governance & Cabinet Policies Tracker */}
+      <section className="ap-section">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">CABINET DECISIONS &amp; STATUTORY MISSIONS</span>
+            <h2>AP Governance Policies &amp; Policy Tracker ({policies.length})</h2>
+          </div>
+          <div className="ap-tabs" style={{ marginBottom: 0 }}>
+            {(['all', 'Policy Active', 'Execution'] as const).map((st) => (
+              <button
+                key={st}
+                type="button"
+                className={`ap-tab-btn ${policyStatus === st ? 'active' : ''}`}
+                onClick={() => setPolicyStatus(st)}
+              >
+                {st === 'all' ? 'All Policies' : st}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="ap-grid-3">
+          {policies.map((pol) => (
+            <article key={pol.id} className="ap-card" style={{ padding: 18, display: 'grid', gap: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
+                <span className="ap-card-meta">{pol.department}</span>
+                <span className="ap-chip-pill">{pol.status}</span>
               </div>
-              <h3 style={{ margin: 0, fontSize: 18 }}>{item.title}</h3>
-              <div style={{ height: 9, borderRadius: 999, background: 'var(--ap-line)', overflow: 'hidden' }}>
-                <div
-                  style={{
-                    width: `${item.progressPct}%`,
-                    height: '100%',
-                    background: 'linear-gradient(90deg, #0d9488, #38bdf8)',
-                  }}
-                />
+              <h3 style={{ margin: 0, fontSize: 16.5 }}>{pol.title}</h3>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)' }}>{pol.impactSummary}</p>
+              <div className="ap-card-foot">
+                <span style={{ fontSize: 11.5, color: 'var(--ap-muted)' }}>Scope: {pol.districtScope}</span>
+                <a href={pol.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  {pol.sourceLabel} ↗
+                </a>
               </div>
-              <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)' }}>
-                <strong>{item.status}:</strong> {item.milestone}
-              </p>
             </article>
           ))}
         </div>

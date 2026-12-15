@@ -6,6 +6,7 @@ import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 
 export type AppLanguage = 'en' | 'te';
 export type AppTheme = 'light' | 'dark' | 'holo';
+export type NavMode = 'focus' | 'explorer';
 
 export interface WatchlistItem {
   id: string;
@@ -29,6 +30,8 @@ type DistrictContextValue = {
   isWatched: (id: string) => boolean;
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (v: boolean) => void;
+  navMode: NavMode;
+  setNavMode: (mode: NavMode) => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
   copyShareUrl: (route?: string) => void;
@@ -39,6 +42,7 @@ const STORAGE_LANG = 'apdi:language';
 const STORAGE_THEME = 'apdi:theme';
 const STORAGE_WATCH = 'apdi:watchlist';
 const STORAGE_COLLAPSED = 'apdi:sidebarCollapsed';
+const STORAGE_NAV_MODE = 'apdi:navMode';
 const STORE_EVENT = 'apdi:store-change';
 
 function subscribeStore(callback: () => void) {
@@ -85,6 +89,8 @@ const DistrictContext = createContext<DistrictContextValue>({
   isWatched: () => false,
   sidebarCollapsed: false,
   setSidebarCollapsed: () => {},
+  navMode: 'focus',
+  setNavMode: () => {},
   toastMessage: null,
   showToast: () => {},
   copyShareUrl: () => {},
@@ -123,6 +129,13 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
     () => 'false'
   );
   const sidebarCollapsed = rawCollapsed === 'true';
+
+  const rawNavMode = useSyncExternalStore(
+    subscribeStore,
+    () => readStorage(STORAGE_NAV_MODE, 'focus'),
+    () => 'focus'
+  );
+  const navMode: NavMode = rawNavMode === 'explorer' ? 'explorer' : 'focus';
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const showToast = useCallback((msg: string) => {
@@ -194,6 +207,11 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
     writeStorage(STORAGE_COLLAPSED, next ? 'true' : 'false');
   }
 
+  function setNavMode(next: NavMode) {
+    writeStorage(STORAGE_NAV_MODE, next);
+    showToast(next === 'focus' ? 'Focus Mode: calm 5-workspace sidebar' : 'Explorer Mode: all 29 links visible');
+  }
+
   function toggleWatchlist(item: WatchlistItem) {
     const exists = watchlist.some((w) => w.id === item.id);
     const next = exists ? watchlist.filter((w) => w.id !== item.id) : [item, ...watchlist].slice(0, 24);
@@ -234,6 +252,8 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
         isWatched,
         sidebarCollapsed,
         setSidebarCollapsed,
+        navMode,
+        setNavMode,
         toastMessage,
         showToast,
         copyShareUrl,

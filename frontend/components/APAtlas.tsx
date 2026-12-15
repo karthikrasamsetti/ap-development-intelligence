@@ -845,9 +845,11 @@ export default function APAtlas() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: 10 }}>
           {[
             { k: '50% DELIMITATION', v: '175→263 MLA · 25→38 MP', href: '/constituencies' },
+            { k: 'GOVT & MEGA-PROJECTS', v: 'Bhogapuram 92% · Polavaram 76%', href: '/projects' },
+            { k: 'AP ↔ UAE CORRIDOR', v: 'Ports, Masdar & 7-Emirates Twin', href: '/uae' },
             { k: 'GLOBAL AI & QUANTUM', v: '$15B Vizag AI + Amaravati', href: '/future-ap' },
             { k: 'COASTLINE & PORTS', v: '974 km · 7 Seaports Live', href: '/economy' },
             { k: 'REAL PHOTO ATLAS', v: 'Wikimedia + Corner ⓘ Info', href: '/gallery' },

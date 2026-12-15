@@ -35,6 +35,9 @@ const PAGES: SearchHit[] = [
   { id: 'p-weather', kind: 'Page', title: 'AP Weather & Climate Radar', subtitle: 'Live 28-district telemetry, US AQI, coastal winds & 5-day forecast', href: '/weather' },
   { id: 'p-3d', kind: 'Page', title: '3D AP Horizon Skyline', subtitle: 'Interactive 3D extruded isometric map of all 28 AP districts', href: '/horizon-3d' },
   { id: 'p-water', kind: 'Page', title: 'AP Reservoirs & Irrigation Grid', subtitle: 'Polavaram, Srisailam, Prakasam Barrage, Veligonda & HNSS telemetry', href: '/water-grid' },
+  { id: 'p-proj', kind: 'Page', title: 'AP Governance & Mega-Projects', subtitle: 'Amaravati, Polavaram, Bhogapuram milestones & Cabinet policies', href: '/projects' },
+  { id: 'p-econ', kind: 'Page', title: 'Economy, Budget & Corridors', subtitle: 'GSDP mix, Fiscal Budget, Crops, Seaports & Transit Calculator', href: '/economy' },
+  { id: 'p-uae', kind: 'Page', title: 'AP ↔ UAE Corridor & 7-Emirates Twin', subtitle: 'DP World ports, Masdar clean energy, NRI diaspora & UAE satellite lab', href: '/uae' },
   { id: 'p-sources', kind: 'Page', title: 'Data Sources & Provenance', subtitle: 'Allowlisted govt portals, live APIs, pipeline flow & UI badges', href: '/sources' },
 ];
 

@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import AllToolsModal from './AllToolsModal';
 import APAgentCopilot from './APAgentCopilot';
 import APLogo from './APLogo';
 import CommandPalette from './CommandPalette';
 import { DistrictProvider, useDistrictFilter } from './DistrictContext';
 import GuidedTourModal from './GuidedTourModal';
+import HubSubNav from './HubSubNav';
 import LiveTickerRibbon from './LiveTickerRibbon';
 import NotificationBell from './NotificationBell';
 import TopbarWeatherPill from './TopbarWeatherPill';
@@ -35,7 +37,7 @@ type IconKey =
   | 'news'
   | 'doc';
 
-const navigation: ReadonlyArray<{
+const explorerNavigation: ReadonlyArray<{
   id: string;
   title: string;
   links: ReadonlyArray<readonly [string, string, string, IconKey]>;
@@ -70,18 +72,19 @@ const navigation: ReadonlyArray<{
     id: 'economy',
     title: 'Economy, 2047 & Civic',
     links: [
+      ['Mega-Projects & Govt', '/projects', 'GOV', 'rocket'],
       ['Economy & Corridors', '/economy', 'GSDP', 'chart'],
       ['Future AP 2047', '/future-ap', '2047', 'rocket'],
       ['Government Schemes', '/schemes', 'NEW', 'shield'],
       ['Investments & MoUs', '/investments', '', 'chart'],
-      ['Infrastructure & Projects', '/projects', '', 'rocket'],
       ['Public Impact & Policies', '/public-impact', '', 'shield'],
     ],
   },
   {
     id: 'ai',
-    title: 'AI Intelligence & Labs',
+    title: 'UAE Twin & AI Labs',
     links: [
+      ['AP ↔ UAE Corridor & Twin', '/uae', 'EXP', 'sat'],
       ['AI Agents Studio', '/ai-agents', 'AI', 'spark'],
       ['AI Impact Lab & Quiz', '/ai-lab', 'LAB', 'lab'],
       ['Research Notebook', '/notebook', 'NOTE', 'doc'],
@@ -96,6 +99,58 @@ const navigation: ReadonlyArray<{
       ['Latest News Pulse', '/news', 'RSS', 'news'],
       ['Events & Summits', '/events', '', 'compass'],
       ['Daily AP Briefing', '/briefing-history', '', 'doc'],
+    ],
+  },
+];
+
+const focusNavigation: ReadonlyArray<{
+  id: string;
+  title: string;
+  links: ReadonlyArray<readonly [string, string, string, IconKey]>;
+}> = [
+  {
+    id: 'home',
+    title: '1. Atlas Home',
+    links: [
+      ['AP Portal & Atlas', '/', 'LIVE', 'atlas'],
+      ['28 Districts', '/districts', '28', 'district'],
+      ['Highlights & Tour', '/showcase', 'TOUR', 'spark'],
+    ],
+  },
+  {
+    id: 'spatial',
+    title: '2. Maps & Grid',
+    links: [
+      ['Satellite District Map', '/ap-map', 'SAT', 'sat'],
+      ['Weather & Water Grid', '/weather', 'LIVE', 'cloud'],
+      ['Analytics & Compare', '/analytics', '7 BI', 'chart'],
+    ],
+  },
+  {
+    id: 'people',
+    title: '3. People & Votes',
+    links: [
+      ['Constituencies & 263', '/constituencies', '175/25', 'vote'],
+      ['AP Encyclopedia', '/encyclopedia', 'DICT', 'book'],
+      ['APTDC Tourism & Atlas', '/tourism', 'APTDC', 'compass'],
+    ],
+  },
+  {
+    id: 'economy',
+    title: '4. Economy & Govt',
+    links: [
+      ['Mega-Projects & Govt', '/projects', 'GOV', 'rocket'],
+      ['Economy & Corridors', '/economy', 'GSDP', 'chart'],
+      ['Future AP 2047 & Schemes', '/future-ap', '2047', 'shield'],
+    ],
+  },
+  {
+    id: 'uae-ai',
+    title: '5. UAE Twin & AI Studio',
+    links: [
+      ['AP ↔ UAE Twin', '/uae', 'EXP', 'sat'],
+      ['AI Agents Studio', '/ai-agents', 'AI', 'spark'],
+      ['Notebook & Sources', '/notebook', 'PDF', 'db'],
     ],
   },
 ];
@@ -197,24 +252,28 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
     toggleWatchlist,
     sidebarCollapsed,
     setSidebarCollapsed,
+    navMode,
+    setNavMode,
     toastMessage,
   } = useDistrictFilter();
 
   const filteredNav = useMemo(() => {
     const q = menuFilter.trim().toLowerCase();
-    if (!q) return navigation;
-    return navigation
-      .map((g) => ({
-        ...g,
-        links: g.links.filter(
-          ([label, href, pill]) =>
-            label.toLowerCase().includes(q) ||
-            href.toLowerCase().includes(q) ||
-            pill.toLowerCase().includes(q)
-        ),
-      }))
-      .filter((g) => g.links.length > 0);
-  }, [menuFilter]);
+    if (q) {
+      return explorerNavigation
+        .map((g) => ({
+          ...g,
+          links: g.links.filter(
+            ([label, href, pill]) =>
+              label.toLowerCase().includes(q) ||
+              href.toLowerCase().includes(q) ||
+              pill.toLowerCase().includes(q)
+          ),
+        }))
+        .filter((g) => g.links.length > 0);
+    }
+    return navMode === 'explorer' ? explorerNavigation : focusNavigation;
+  }, [menuFilter, navMode]);
 
   if (path === '/admin' || path.startsWith('/admin/')) return children;
 
@@ -358,6 +417,10 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
               </div>
             );
           })}
+
+          <div style={{ padding: '6px 0 4px' }}>
+            <AllToolsModal compactLabel />
+          </div>
         </nav>
 
         <div className="ap-sidebar-footer">
@@ -420,22 +483,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
             <TopbarWeatherPill />
             <NotificationBell />
             <CommandPalette />
-            <button
-              type="button"
-              onClick={() => setWatchOpen((v) => !v)}
-              className="ap-chip-btn"
-              title="My Saved AP Watchlist"
-            >
-              ★ {watchlist.length}
-            </button>
-            <button
-              type="button"
-              onClick={() => setLanguage(language === 'en' ? 'te' : 'en')}
-              className="ap-chip-btn"
-              title="Toggle English / Telugu"
-            >
-              {language === 'en' ? 'తెలుగు' : 'EN'}
-            </button>
+            <AllToolsModal />
             <button
               type="button"
               onClick={() => setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'holo' : 'light')}
@@ -451,9 +499,9 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
                 onClick={() => setToolsOpen((v) => !v)}
                 className="ap-chip-btn"
                 aria-expanded={toolsOpen}
-                title="Platform Highlights, Guided Tour & Sources"
+                title="Language, Watchlist, Sidebar Mode, Guided Tour & Sources"
               >
-                More ▾
+                More{watchlist.length > 0 ? ` (${watchlist.length})` : ''} ▾
               </button>
               {toolsOpen && (
                 <div
@@ -462,7 +510,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
                     position: 'absolute',
                     right: 0,
                     top: 'calc(100% + 8px)',
-                    minWidth: 210,
+                    minWidth: 235,
                     background: 'var(--ap-surface)',
                     color: 'var(--ap-ink)',
                     border: '1px solid var(--ap-line-strong)',
@@ -474,6 +522,43 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
                     zIndex: 60,
                   }}
                 >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNavMode(navMode === 'focus' ? 'explorer' : 'focus');
+                      setToolsOpen(false);
+                    }}
+                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--ap-teal-dark)', background: 'rgba(13, 148, 136, 0.08)', border: 0, textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    {navMode === 'focus' ? '▤ Switch to Full Sidebar (29)' : '▣ Switch to Focus Mode (Clean)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWatchOpen((v) => !v);
+                      setToolsOpen(false);
+                    }}
+                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', background: 'transparent', border: 0, textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    ★ My AP Watchlist ({watchlist.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLanguage(language === 'en' ? 'te' : 'en');
+                      setToolsOpen(false);
+                    }}
+                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', background: 'transparent', border: 0, textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    🌐 Language: {language === 'en' ? 'Switch to తెలుగు' : 'Switch to English'}
+                  </button>
+                  <Link
+                    href="/uae"
+                    onClick={() => setToolsOpen(false)}
+                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', textDecoration: 'none' }}
+                  >
+                    🇦🇪 AP ↔ UAE Corridor &amp; Twin
+                  </Link>
                   <Link
                     href="/showcase"
                     onClick={() => setToolsOpen(false)}
@@ -529,6 +614,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
         </header>
 
         <LiveTickerRibbon />
+        <HubSubNav />
 
         {watchOpen && (
           <div
