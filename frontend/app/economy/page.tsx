@@ -3,10 +3,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import TransitCalculator from '../../components/TransitCalculator';
+import { DISTRICT_DEMOGRAPHICS } from '../../lib/apDemographics';
 import { AP_ECONOMY_METRICS } from '../../lib/apExtended';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
 import { AP_MEDIA } from '../../lib/apMedia';
-import { AP_UNIVERSITIES } from '../../lib/apPhase2';
+import { AP_FISCAL_BUDGET, AP_UNIVERSITIES } from '../../lib/apPhase2';
 
 export default function EconomyPage() {
   const { selectedDistrict, setSelectedDistrict, districtLabel } = useDistrictFilter();
@@ -234,6 +236,83 @@ export default function EconomyPage() {
             <p style={{ margin: 0 }}>No national/research university entry pinned directly in {selectedDistrict} in this registry.</p>
           </div>
         )}
+      </section>
+
+      {/* Fiscal Budget Allocation & Demographic Profile */}
+      <section className="ap-section">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">AP FISCAL ALLOCATION · CAPITAL VS WELFARE OUTLAY</span>
+            <h2>Illustrative Budget Expenditure &amp; Demographic Mix</h2>
+          </div>
+          <Link href="/constituencies" className="ap-link-more">
+            2011–2026 Census &amp; 225 Delimitation ↗
+          </Link>
+        </div>
+
+        <div className="ap-grid-2">
+          <div className="ap-card" style={{ padding: 22, display: 'grid', gap: 12 }}>
+            <span className="ap-card-meta">SECTORAL ALLOCATION SHARE (CAPITAL · HUMAN · SOCIAL)</span>
+            {AP_FISCAL_BUDGET.map((b) => (
+              <div key={b.sector}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
+                  <strong>{b.sector}</strong>
+                  <span style={{ fontWeight: 800, fontFamily: 'var(--ap-font-mono)' }}>{b.sharePct}%</span>
+                </div>
+                <div style={{ height: 9, borderRadius: 999, background: 'var(--ap-line)', overflow: 'hidden', marginBottom: 4 }}>
+                  <div
+                    style={{
+                      width: `${Math.min(100, b.sharePct * 2.5)}%`,
+                      height: '100%',
+                      background:
+                        b.type === 'Capital & Infra'
+                          ? 'linear-gradient(90deg, #0d9488, #38bdf8)'
+                          : b.type === 'Human Capital'
+                            ? '#8b5cf6'
+                            : '#f59e0b',
+                    }}
+                  />
+                </div>
+                <small style={{ color: 'var(--ap-muted)' }}>
+                  [{b.type}] {b.note}
+                </small>
+              </div>
+            ))}
+          </div>
+
+          <div className="ap-card" style={{ padding: 22, display: 'grid', gap: 12, alignContent: 'start' }}>
+            <span className="ap-card-meta">
+              DEMOGRAPHIC BASELINE · {selectedDistrict || 'TOP URBAN & GROWTH DISTRICTS'}
+            </span>
+            <h3 style={{ margin: 0 }}>Population (2011 vs 2026 Est.) &amp; Urbanisation</h3>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {DISTRICT_DEMOGRAPHICS.filter(
+                (d) => !selectedDistrict || d.district.toLowerCase() === selectedDistrict.toLowerCase()
+              )
+                .sort((a, b) => b.popNowLakh - a.popNowLakh)
+                .slice(0, 6)
+                .map((d) => (
+                  <div key={d.district} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--ap-line)', fontSize: 13 }}>
+                    <div>
+                      <strong>{d.district}</strong>
+                      <div style={{ fontSize: 11.5, color: 'var(--ap-muted)' }}>
+                        Urban: {d.urbanPct}% · Literacy: {d.literacyPct}%
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <strong>{d.popNowLakh.toFixed(1)}L</strong>
+                      <div style={{ fontSize: 11, color: 'var(--ap-muted)' }}>2011: {d.pop2011Lakh.toFixed(1)}L</div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Inter-District Logistics & Transit Calculator */}
+      <section className="ap-section">
+        <TransitCalculator />
       </section>
     </main>
   );

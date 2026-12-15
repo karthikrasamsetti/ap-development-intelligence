@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { FormEvent, Suspense, useEffect, useState } from 'react';
+import { FormEvent, Suspense, useEffect, useRef, useState } from 'react';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { AP_ECONOMY_METRICS } from '../../lib/apExtended';
@@ -120,24 +120,68 @@ function StudioInner() {
   const [distB, setDistB] = useState('Tirupati');
   const [sectorChoice, setSectorChoice] = useState('Green Hydrogen & Clean Energy');
 
+  const liveStreamedRef = useRef(false);
+
   async function execute(text: string, selectedMode = mode) {
     const q = text.trim();
     if (q.length < 3) return;
     setBusy(true);
     setError('');
     setStreamedText('');
+    liveStreamedRef.current = false;
     const finalQuery =
       selectedDistrict && !q.toLowerCase().includes(selectedDistrict.toLowerCase()) ? `${q} (${selectedDistrict})` : q;
 
     try {
-      const res = await fetch('/api/ai-agents', {
+      const res = await fetch('/api/ai-agents?stream=1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: finalQuery, agentMode: selectedMode, lang: language }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Agent execution failed');
-      setResult(data);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error((errData as { error?: string }).error || 'Agent execution failed');
+      }
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('text/event-stream') || !res.body) {
+        const data = (await res.json()) as AgentResponse;
+        setResult(data);
+        return;
+      }
+
+      liveStreamedRef.current = true;
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let accText = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.split('\n\n');
+        buffer = frames.pop() || '';
+        for (const frame of frames) {
+          let eventName = 'message';
+          let rawData = '';
+          for (const line of frame.split('\n')) {
+            if (line.startsWith('event: ')) eventName = line.slice(7).trim();
+            else if (line.startsWith('data: ')) rawData += line.slice(6);
+          }
+          if (!rawData) continue;
+          const parsed = JSON.parse(rawData);
+          if (eventName === 'token' && typeof parsed.text === 'string') {
+            accText += parsed.text;
+            setStreamedText(accText);
+          } else if (eventName === 'done') {
+            setResult(parsed as AgentResponse);
+            if (!accText && typeof (parsed as AgentResponse).synthesis === 'string') {
+              setStreamedText((parsed as AgentResponse).synthesis);
+            }
+          }
+        }
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to run AI agents');
     } finally {
@@ -146,7 +190,7 @@ function StudioInner() {
   }
 
   useEffect(() => {
-    if (!result?.synthesis) return;
+    if (!result?.synthesis || liveStreamedRef.current) return;
     const full = result.synthesis;
     let idx = 0;
     const timer = setInterval(() => {

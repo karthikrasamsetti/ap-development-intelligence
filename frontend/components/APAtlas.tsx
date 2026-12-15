@@ -97,10 +97,11 @@ const HERO_SLIDES = [
 const modules = [
   ['AP Encyclopedia & Pioneers', '/encyclopedia', 'Timeline scrubber (230 BCE–2047), Pioneers, Food & GI Trail, 28 districts.'],
   ['Analytics Hub (7 Charts)', '/analytics', 'Interactive Donut, Bar Rankings, Temp vs AQI Scatter, GSDP & Matrix Charts.'],
-  ['Constituencies & Elections', '/constituencies', 'All 175 Assembly & 25 Lok Sabha seats, 2024 winners & coalition share.'],
+  ['Constituencies, Swing & Delimitation', '/constituencies', '175 Assembly & 25 Lok Sabha seats, 2029 Swing & 225 Delimitation Predictor.'],
   ['AP Tourism & Festivals', '/tourism', 'Official tourism.ap.gov.in circuits, Haritha stays, weather & 3-day AI planner.'],
-  ['AI Agents Studio & GO Extractor', '/ai-agents', 'Voice/streaming LangGraph squad, GO/PDF extractor & investor advisor.'],
+  ['AI Agents Studio & SSE Stream', '/ai-agents', 'Live streaming LangGraph squad, GO/PDF extractor & investor advisor.'],
   ['AI Impact Lab & 2047 Sim', '/ai-lab', 'What-If 2047 GSDP Simulator, 4-Agent AI Council, Radar & AP Quiz.'],
+  ['Research Notebook & Dossier', '/notebook', 'Synced Watchlist + personal notes & printable PDF/Markdown report compiler.'],
   ['Weather & Climate Radar', '/weather', 'Live 28-district telemetry, AQI, coastal wind radar & 5-day outlooks.'],
   ['3D Horizon Skyline (28)', '/horizon-3d', 'Interactive isometric 3D district columns for capex, clean energy & weather.'],
   ['Reservoirs & Water Grid', '/water-grid', 'Polavaram, Dowleswaram, Prakasam, Srisailam & Veligonda command simulator.'],

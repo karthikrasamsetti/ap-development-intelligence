@@ -61,6 +61,7 @@ function scoreMatch(haystack: string, terms: string[]): number {
 
 export async function POST(req: NextRequest) {
   const startedAt = Date.now();
+  const streamMode = req.nextUrl.searchParams.get('stream') === '1';
   let query = '';
   let agentMode: AgentMode = 'auto';
   try {
@@ -81,16 +82,35 @@ export async function POST(req: NextRequest) {
   const backendBase = (process.env.APDI_API_URL || process.env.BACKEND_URL || '').replace(/\/+$/, '');
   if (backendBase) {
     try {
-      const r = await fetch(`${backendBase}/api/v1/public/ai-agents/run`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, agent_mode: agentMode }),
-        signal: AbortSignal.timeout(9000),
-        cache: 'no-store',
-      });
-      if (r.ok) {
-        const backendData = await r.json();
-        return NextResponse.json({ ...backendData, engine: backendData.engine || 'fastapi-langgraph' });
+      if (streamMode) {
+        const sr = await fetch(`${backendBase}/api/v1/public/ai-agents/stream`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, agent_mode: agentMode }),
+          signal: AbortSignal.timeout(15000),
+          cache: 'no-store',
+        });
+        if (sr.ok && sr.body) {
+          return new Response(sr.body, {
+            headers: {
+              'Content-Type': 'text/event-stream; charset=utf-8',
+              'Cache-Control': 'no-cache, no-transform',
+              Connection: 'keep-alive',
+            },
+          });
+        }
+      } else {
+        const r = await fetch(`${backendBase}/api/v1/public/ai-agents/run`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, agent_mode: agentMode }),
+          signal: AbortSignal.timeout(9000),
+          cache: 'no-store',
+        });
+        if (r.ok) {
+          const backendData = await r.json();
+          return NextResponse.json({ ...backendData, engine: backendData.engine || 'fastapi-langgraph' });
+        }
       }
     } catch {
       // Gracefully continue with Next.js multi-agent pipeline + live feeds
@@ -490,18 +510,46 @@ export async function POST(req: NextRequest) {
     latencyMs: 11,
   });
 
-  return NextResponse.json(
-    {
-      query,
-      agentMode,
-      engine: engineMode,
-      synthesis,
-      cards: uniqueCards,
-      trace,
-      tourismPortal: APTDC_PORTAL.homeUrl,
-      notice:
-        'Multi-Agent APDI Orchestrator separates curated AP historical/official knowledge, APTDC tourism circuits, and live media headlines.',
-    },
-    { headers: { 'Cache-Control': 'no-store' } }
-  );
+  const payload = {
+    query,
+    agentMode,
+    engine: engineMode,
+    synthesis,
+    cards: uniqueCards,
+    trace,
+    tourismPortal: APTDC_PORTAL.homeUrl,
+    notice:
+      'Multi-Agent APDI Orchestrator separates curated AP historical/official knowledge, APTDC tourism circuits, and live media headlines.',
+  };
+
+  if (streamMode) {
+    const encoder = new TextEncoder();
+    const sse = new ReadableStream({
+      async start(controller) {
+        const send = (event: string, data: unknown) => {
+          controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+        };
+        for (const step of trace) {
+          send('trace', step);
+        }
+        const words = synthesis.split(' ');
+        for (let i = 0; i < words.length; i += 4) {
+          const piece = words.slice(i, i + 4).join(' ') + (i + 4 < words.length ? ' ' : '');
+          send('token', { text: piece });
+          await new Promise((r) => setTimeout(r, 12));
+        }
+        send('done', payload);
+        controller.close();
+      },
+    });
+    return new Response(sse, {
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+      },
+    });
+  }
+
+  return NextResponse.json(payload, { headers: { 'Cache-Control': 'no-store' } });
 }

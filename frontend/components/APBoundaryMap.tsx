@@ -7,7 +7,7 @@ import LiveIntelligenceDesk, { useIntelligence, type Developments } from './Live
 import { ASSEMBLY_CONSTITUENCIES } from '../lib/apElectoral';
 import { SATELLITE_PINS, type PinCategory, type SatellitePin } from '../lib/apGeoPins';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
-import { AP_CORRIDOR_PATHS, AP_RIVER_PATHS } from '../lib/apPhase2';
+import { AP_CORRIDOR_PATHS, AP_RAIL_PATHS, AP_RIVER_PATHS } from '../lib/apPhase2';
 
 type Point = [number, number];
 type Polygon = Point[][];
@@ -74,6 +74,7 @@ export default function APBoundaryMap({
   const [showLabels, setShowLabels] = useState(true);
   const [showRivers, setShowRivers] = useState(true);
   const [showCorridors, setShowCorridors] = useState(false);
+  const [showRail, setShowRail] = useState(false);
   const [zoomOffset, setZoomOffset] = useState(0);
   const [activePinCats, setActivePinCats] = useState<Record<PinCategory, boolean>>({
     future: true,
@@ -265,8 +266,9 @@ export default function APBoundaryMap({
 
     const rivers = AP_RIVER_PATHS.map((r) => ({ ...r, pointsAttr: projectLine(r.points) }));
     const corridors = AP_CORRIDOR_PATHS.map((c) => ({ ...c, pointsAttr: projectLine(c.points) }));
+    const rails = AP_RAIL_PATHS.map((rl) => ({ ...rl, pointsAttr: projectLine(rl.points) }));
 
-    return { z, tiles, features, pins, rivers, corridors };
+    return { z, tiles, features, pins, rivers, corridors, rails };
   }, [data, selected, zoomOffset, activePinCats]);
 
   const activeDossier = DISTRICT_DOSSIERS.find((d) => d.name.toLowerCase() === selected.toLowerCase());
@@ -475,6 +477,21 @@ export default function APBoundaryMap({
             >
               Corridors
             </button>
+            <button
+              type="button"
+              onClick={() => setShowRail((v) => !v)}
+              style={{
+                padding: '4px 10px',
+                borderRadius: 999,
+                border: `1px solid ${showRail ? '#c084fc' : 'rgba(148,163,184,0.28)'}`,
+                background: showRail ? 'rgba(192,132,252,0.18)' : 'transparent',
+                color: showRail ? '#f3e8ff' : '#94a3b8',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Rail &amp; Transit
+            </button>
           </div>
 
           <div className="ap-sat-svg-wrap" style={{ padding: 0, position: 'relative' }}>
@@ -616,6 +633,23 @@ export default function APBoundaryMap({
                       pointerEvents="none"
                     >
                       <title>{c.name}</title>
+                    </polyline>
+                  ))}
+
+                {showRail &&
+                  mapScene.rails.map((rl) => (
+                    <polyline
+                      key={rl.name}
+                      points={rl.pointsAttr}
+                      fill="none"
+                      stroke={rl.color}
+                      strokeWidth={2.4}
+                      strokeDasharray="3 4"
+                      strokeLinecap="round"
+                      opacity={0.95}
+                      pointerEvents="none"
+                    >
+                      <title>{rl.name}</title>
                     </polyline>
                   ))}
 

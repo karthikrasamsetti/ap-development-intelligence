@@ -24,12 +24,12 @@ A draft may be published after independent evidence supports its specific identi
 | --- | --- |
 | `frontend/public/data/ap-districts-28.geojson` | 28-district boundary polygons including Markapuram and Polavaram (derived from `ap-districts.geojson`) |
 | `frontend/lib/apKnowledge.ts` | History, Present, Future AP (2025–2047), Cultural/GI entries, and all 28 district dossiers |
-| `frontend/lib/apElectoral.ts` | 25 Lok Sabha and 175 Assembly constituencies with 2024 election results and reservation categories |
+| `frontend/lib/apElectoral.ts` & `frontend/lib/apDemographics.ts` | 25 Lok Sabha & 175 Assembly seats plus statutory 2011 Census population, 2026 estimates, and 175 -> 225 Delimitation projections across all 28 districts |
 | `frontend/lib/apTourism.ts` & `backend/app/tourism_api.py` | Curated APTDC destinations, Haritha stays, and circuits linked to `https://tourism.ap.gov.in/home` |
-| `frontend/lib/apExtended.ts` | Citizen welfare/MSME schemes, GSDP mix, industrial corridors, irrigation grids, festivals, and Telugu labels |
+| `frontend/lib/apExtended.ts` & `frontend/lib/apPhase2.ts` | Citizen welfare/MSME schemes, GSDP mix, industrial corridors, AP Fiscal Budget, rail corridors, irrigation grids, festivals, and Telugu labels |
 | `frontend/lib/apGeoPins.ts` | District HQ coordinates and GPS pins for airports, seaports, mega hubs, and tourism landmarks |
 | `frontend/lib/apQuiz.ts` & `frontend/lib/apDataSources.ts` | Interactive AP quiz dataset and typed provenance catalog (`apDataSources.ts`) |
-| `backend/app/ap_agents_api.py` & `frontend/app/api/ai-agents/route.ts` | LangGraph multi-agent orchestration (`/run` + 4-agent `/council` debate) separating verified DB records, curated knowledge, APTDC data, and live RSS |
+| `backend/app/ap_agents_api.py` & `frontend/app/api/ai-agents/route.ts` | LangGraph multi-agent orchestration (`/run`, live SSE `/stream`, and 4-agent `/council` debate) separating verified DB records, curated knowledge, APTDC data, and live RSS |
 | `backend/app/weather_api.py` & `frontend/app/api/ap-weather/route.ts` | Live 28-district forecast, US AQI, coastal wind advisories, 10-min TTL cache, and 24h snapshot history |
 | `backend/app/water_api.py` & `frontend/app/api/water-grid/route.ts` | Statutory CWC/APWRIMS/PPA dam specs paired with live Open-Meteo catchment rainfall |
 | `backend/app/sources_catalog_api.py` & `frontend/app/api/data-sources/route.ts` | Combined view of allowlisted sources (`source_registry.py`), candidate opt-in portals (`source_registry_v36.py`), and external live APIs |

@@ -163,3 +163,45 @@ export const AP_CORRIDOR_PATHS: Array<{ name: string; color: string; points: [nu
     ],
   },
 ];
+
+export const AP_RAIL_PATHS: Array<{ name: string; color: string; points: [number, number][] }> = [
+  {
+    name: 'South Coast Railway (SCoR) Coastal Mainline',
+    color: '#c084fc',
+    points: [
+      [84.42, 18.78],
+      [83.89, 18.29],
+      [83.40, 18.11],
+      [83.22, 17.69],
+      [82.25, 16.99],
+      [81.80, 17.00],
+      [81.10, 16.71],
+      [80.65, 16.51],
+      [80.44, 16.31],
+      [80.05, 15.51],
+      [79.99, 14.44],
+      [79.51, 13.65],
+    ],
+  },
+  {
+    name: 'Amaravati–Nandyal–Guntakal–Anantapur Rail Link',
+    color: '#e879f9',
+    points: [
+      [80.65, 16.51],
+      [80.44, 16.31],
+      [80.05, 16.24],
+      [79.27, 15.74],
+      [78.48, 15.48],
+      [77.60, 14.68],
+    ],
+  },
+];
+
+export const AP_FISCAL_BUDGET: Array<{ sector: string; sharePct: number; type: 'Capital & Infra' | 'Social & Welfare' | 'Human Capital'; note: string }> = [
+  { sector: 'Irrigation, Polavaram & Rural Water', sharePct: 14, type: 'Capital & Infra', note: 'Polavaram spillways, Veligonda tunnels, HNSS & canal modernization' },
+  { sector: 'Transport, Ports, Roads & Amaravati', sharePct: 16, type: 'Capital & Infra', note: 'Amaravati Capital trunk roads, greenfield ports, highways & Bhogapuram approaches' },
+  { sector: 'Power, Clean Energy & Industrial Parks', sharePct: 11, type: 'Capital & Infra', note: 'Pumped hydro corridors, green substations & APIIC industrial nodes' },
+  { sector: 'Education, Skilling & Universities', sharePct: 17, type: 'Human Capital', note: 'School infra, Talliki Vandanam & IIT/IIM/IIIT talent ecosystem' },
+  { sector: 'Public Healthcare & Sanitation', sharePct: 10, type: 'Human Capital', note: 'Tertiary medical colleges, AIIMS support & district hospitals' },
+  { sector: 'Farmer, Women, Pensions & DBT Safety Net', sharePct: 32, type: 'Social & Welfare', note: 'Annadata Sukhibhava, NTR Bharosa pensions, Deepam 2.0 & women SHG credit' },
+];

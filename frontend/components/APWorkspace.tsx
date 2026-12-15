@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import APAgentCopilot from './APAgentCopilot';
 import APLogo from './APLogo';
 import CommandPalette from './CommandPalette';
@@ -80,6 +80,7 @@ const navigation: ReadonlyArray<{
     links: [
       ['AI Agents Studio', '/ai-agents', 'AI', 'spark'],
       ['AI Impact Lab & Quiz', '/ai-lab', 'LAB', 'lab'],
+      ['Research Notebook', '/notebook', 'NOTE', 'doc'],
     ],
   },
   {
@@ -472,9 +473,14 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
                 ))
               )}
             </div>
-            <button type="button" onClick={() => setWatchOpen(false)} className="ap-chip-btn" style={{ padding: '4px 10px' }}>
-              Close
-            </button>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <Link href="/notebook" onClick={() => setWatchOpen(false)} className="ap-chip-btn" style={{ padding: '4px 10px' }}>
+                Open Notebook ↗
+              </Link>
+              <button type="button" onClick={() => setWatchOpen(false)} className="ap-chip-btn" style={{ padding: '4px 10px' }}>
+                Close
+              </button>
+            </div>
           </div>
         )}
 
@@ -493,6 +499,12 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
 }
 
 export default function APWorkspace({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }, []);
+
   return (
     <DistrictProvider>
       <WorkspaceShell>{children}</WorkspaceShell>
