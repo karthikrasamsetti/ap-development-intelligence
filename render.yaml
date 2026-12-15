@@ -3,6 +3,7 @@ services:
     name: apdi-api
     runtime: docker
     plan: free
+    autoDeploy: true
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /health
