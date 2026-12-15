@@ -364,7 +364,7 @@ export default function AdminCommandCenterPage() {
             <div style={{ display: 'grid', gap: 8, fontSize: 13 }}>
               {[
                 ['APDI_ADMIN_TOKEN (Timing-safe Auth)', data?.envReadiness.adminTokenConfigured],
-                ['UPSTASH_REDIS_REST_URL (Serverless Cache & RL)', data?.envReadiness.upstashRedisConfigured],
+                ['UPSTASH_REDIS_REST_URL / KV_REST_API_URL (Cache & RL)', data?.envReadiness.upstashRedisConfigured],
                 ['OPENAI_API_KEY (Optional GPT Synthesis)', data?.envReadiness.openaiConfigured],
                 ['APDI_API_URL (FastAPI + Postgres Pipeline)', data?.envReadiness.backendConfigured],
                 ['NEXT_PUBLIC_SITE_URL (Canonical Sitemap/OG)', data?.envReadiness.siteUrlConfigured],

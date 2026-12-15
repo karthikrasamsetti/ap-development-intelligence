@@ -17,7 +17,7 @@ Runs 100% of public hubs (`/`, `/districts`, `/constituencies`, `/uae`, `/projec
 APDI_ADMIN_TOKEN=<64-char hex from: openssl rand -hex 32>
 NEXT_PUBLIC_SITE_URL=https://<your-vercel-domain>
 
-# Upstash Redis Free (persists rate-limits, cache, AI access requests & passkeys across serverless functions)
+# Upstash Redis Free (auto-injected by Vercel Marketplace as KV_REST_API_URL/TOKEN, or set manually)
 UPSTASH_REDIS_REST_URL=https://<your-upstash-endpoint>.upstash.io
 UPSTASH_REDIS_REST_TOKEN=<your-upstash-token>
 

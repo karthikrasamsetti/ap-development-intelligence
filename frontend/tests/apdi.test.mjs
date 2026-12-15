@@ -165,6 +165,8 @@ test('Rate limit, caching, security headers, Admin Console & deployment docs exi
   assert.ok(nextCfg.includes('Content-Security-Policy'));
   assert.ok(nextCfg.includes('X-Frame-Options'));
   assert.ok(nextCfg.includes('https://*.wikimedia.org'));
+  const rtStore = fs.readFileSync(path.join(root, 'lib/runtimeStore.ts'), 'utf8');
+  assert.ok(rtStore.includes('KV_REST_API_URL') && rtStore.includes('UPSTASH_REDIS_REST_URL'));
   assert.ok(fs.existsSync(path.join(root, '../backend/app/rate_limit.py')));
   assert.ok(fs.existsSync(path.join(root, '../docs/DEPLOYMENT.md')));
 });
