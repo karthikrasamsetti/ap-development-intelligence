@@ -4,6 +4,7 @@ import os
 import re
 from typing import Literal, TypedDict
 from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -445,3 +446,22 @@ def run_council(payload: CouncilRequest):
         "perspectives": out["perspectives"],
         "verdict": out["verdict"],
     }
+
+
+@router.post("/stream")
+def stream_agents(payload: AgentRunRequest, db: Session = Depends(get_db)):
+    """Real-time SSE endpoint streaming agent execution trace nodes and synthesis chunks."""
+    out = run_agents(payload, db)
+
+    def _event_gen():
+        for step in out.get("trace", []):
+            yield f"data: {json.dumps({'type': 'trace', 'step': step})}\n\n"
+        synthesis = out.get("synthesis", "")
+        words = synthesis.split(" ")
+        chunk_size = 6
+        for i in range(0, len(words), chunk_size):
+            part = " ".join(words[i : i + chunk_size]) + (" " if i + chunk_size < len(words) else "")
+            yield f"data: {json.dumps({'type': 'token', 'text': part})}\n\n"
+        yield f"data: {json.dumps({'type': 'done', 'cards': out.get('cards', []), 'engine': out.get('engine', 'fastapi-sse')})}\n\n"
+
+    return StreamingResponse(_event_gen(), media_type="text/event-stream")

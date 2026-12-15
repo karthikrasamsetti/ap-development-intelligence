@@ -7,13 +7,13 @@ APDI is a unified **Andhra Pradesh Encyclopedia, Satellite GIS Atlas, Electoral 
 - **Unified Flagship Portal (`/`)**: Collapsible icon-rail sidebar, custom APDI SVG emblem, live telemetry ticker & alert bell, hero showcase carousel, strict global district filter, **Light / Obsidian Dark / ✦ Holo-FX** themes, English / Telugu (`తెలుగు`) toggle, `⌘K` Command Palette, and voice-enabled Multi-Agent AI Copilot.
 - **Analytics Hub (`/analytics`) & 3D Skyline (`/horizon-3d`)**: 7 synchronized SVG visualizations (2024 Mandate Donut, 28-District Leaderboard Bars, Live Temp vs AQI Scatter, GSDP 2047 Sector Curves, Reservoir Storage Bars, Capability Heatmap) plus an interactive rotatable 3D isometric district column view and CSV export.
 - **Weather Radar (`/weather`) & Reservoirs Grid (`/water-grid`)**: Live 28-district Open-Meteo temperature, US AQI, coastal wind advisories, 24h trend sparklines, plus APWRIMS/CWC/PPA statutory dam capacities paired with live Open-Meteo catchment rainfall.
-- **AI Agents Studio (`/ai-agents`) & AI Impact Lab (`/ai-lab`)**: LangGraph multi-agent orchestration (Router, Historian, Future Analyst, Tourism Concierge, Electoral Analyst, 4-Agent Policy Council) with voice input (`en-IN` / `te-IN`), Swarna Andhra 2047 shareable simulator, Sector Readiness Radar, and AP Quiz.
+- **AI Agents Studio (`/ai-agents`), AI Impact Lab (`/ai-lab`) & Research Notebook (`/notebook`)**: Real-time FastAPI/Next.js SSE streaming LangGraph multi-agent orchestration (Router, Historian, Future Analyst, Tourism Concierge, Electoral Analyst, 4-Agent Policy Council) with voice input (`en-IN` / `te-IN`), Swarna Andhra 2047 simulator, Sector Readiness Radar, AP Quiz, and a printable Watchlist + Notes Dossier compiler (`/notebook`).
 - **Data Sources & Provenance (`/sources`)**: Full audit of allowlisted govt portals (`source_registry.py`), live APIs, pipeline architecture flow, trust badges (`SourceBadge`), and one-click CSV/JSON/GeoJSON Open Data downloads.
-- **Real Satellite District Map (`/ap-map` & `/districts`)**: Web Mercator **Esri World Imagery** satellite tiles aligned to all **28 district polygons** (including Markapuram and Polavaram) with auto-zoom, layer overlays (Satellite, 2024 Electoral Mandate, Proposed Investment, Infrastructure, Schemes, Jobs), and clickable GPS pins for Airports, Seaports, Future Mega Hubs, and Tourism landmarks.
+- **Real Satellite District Map (`/ap-map` & `/districts`)**: Web Mercator **Esri World Imagery** satellite tiles aligned to all **28 district polygons** (including Markapuram and Polavaram) with auto-zoom, rail corridor GIS tracks, layer overlays (Satellite, 2024 Electoral Mandate, Proposed Investment, Infrastructure, Schemes, Jobs), and clickable GPS pins for Airports, Seaports, Future Mega Hubs, and Tourism landmarks.
 - **AP Encyclopedia (`/encyclopedia`)**: Interactive historical timeline scrubber (`230 BCE → 2047`), Satavahana-to-modern history, present economic pillars, Swarna Andhra 2047 roadmap, Cultural & GI Tag dictionary, and all 28 district dossiers with PDF/Markdown export and live Open-Meteo district weather.
-- **Constituencies & Electoral Intelligence (`/constituencies`)**: All **25 Lok Sabha** and **175 Assembly** constituencies mapped across districts with reservation categories (`GEN` / `SC` / `ST`) and 2024 election outcomes.
+- **Constituencies, 2029 Swing & 225 Delimitation Predictor (`/constituencies`)**: All **25 Lok Sabha** and **175 Assembly** constituencies with reservation categories (`GEN` / `SC` / `ST`), 2024 election outcomes, interactive regional **2029 Swing Simulator**, and **2011 Census → 2026 Population + `175 → 225` Delimitation Predictor**.
 - **AP Tourism & Festival Explorer (`/tourism`)**: Integrated with **APTDC (`https://tourism.ap.gov.in/home`)** destinations, Haritha stays, signature circuits, Wikimedia Commons photography, annual festival calendar, and a 3-day AI Trip Concierge.
-- **Economy, Future AP & Citizen Schemes (`/economy`, `/future-ap`, `/schemes`, `/compare`)**: GSDP sectoral composition, VCIC/CBIC/HBIC industrial corridors, 7 airports & 7 seaports, 48.8 GW clean-energy targets, Polavaram/Veligonda irrigation grids, citizen schemes eligibility wizard, and side-by-side 28-district comparison.
+- **Economy, Fiscal Budget, Transit Calculator & Citizen Schemes (`/economy`, `/future-ap`, `/schemes`, `/compare`)**: GSDP sectoral composition, FY Budget category explorer, VCIC/CBIC/HBIC industrial corridors, inter-district road/rail/port/airport Transit Calculator, 48.8 GW clean-energy targets, Polavaram/Veligonda irrigation grids, and citizen schemes eligibility wizard.
 - **Multi-Agent AI Studio (`/ai-agents` & `/ask-ap`)**: LangGraph multi-agent orchestration (Router, Historian, Future Analyst, Tourism Concierge, Electoral Analyst, Verification Sentinel) with voice input (`en-IN` / `te-IN`) and streaming synthesis.
 
 ## Run locally
@@ -50,14 +50,15 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
 | [AP Portal & Atlas](http://127.0.0.1:3000/) | Unified showcase, satellite map, live pulse, and district-filtered modules |
 | [Analytics Hub](http://127.0.0.1:3000/analytics) | 7 interactive SVG charts (Donut, Scatter, Area, Bars, Heatmap) with synced filters |
 | [AP Encyclopedia](http://127.0.0.1:3000/encyclopedia) | Timeline scrubber (`230 BCE–2047`), History, Present, Future & GI tags |
-| [Constituencies](http://127.0.0.1:3000/constituencies) | 175 Assembly & 25 Lok Sabha seats with 2024 mandate breakdown |
+| [Constituencies](http://127.0.0.1:3000/constituencies) | 175 Assembly & 25 Lok Sabha seats, 2029 Swing & 225 Delimitation Predictor |
 | [AP Tourism (APTDC)](http://127.0.0.1:3000/tourism) | Destinations, circuits, festivals, weather & `tourism.ap.gov.in` links |
-| [Economy & Corridors](http://127.0.0.1:3000/economy) | GSDP mix, ports, airports, industrial corridors & irrigation grid |
+| [Economy & Corridors](http://127.0.0.1:3000/economy) | GSDP mix, Fiscal Budget, Transit Calculator, ports, airports & corridors |
 | [Districts (28)](http://127.0.0.1:3000/districts) | All 28 district dossiers, live weather, and printable/Markdown export |
-| [Satellite Map](http://127.0.0.1:3000/ap-map) | Esri World Imagery satellite GIS with GPS pins & electoral/dev layers |
-| [Compare Districts](http://127.0.0.1:3000/compare) | Side-by-side comparison across any two AP districts |
-| [AI Agents Studio](http://127.0.0.1:3000/ai-agents) | Voice & streaming multi-agent workbench |
+| [Satellite Map](http://127.0.0.1:3000/ap-map) | Esri World Imagery satellite GIS with Rail GIS, GPS pins & electoral/dev layers |
+| [Compare Districts](http://127.0.0.1:3000/compare) | Side-by-side census, 225 delimitation & logistics comparison |
+| [AI Agents Studio](http://127.0.0.1:3000/ai-agents) | Voice & real-time SSE streaming multi-agent workbench |
 | [AI Impact Lab & Quiz](http://127.0.0.1:3000/ai-lab) | Swarna Andhra 2047 GSDP What-If Simulator, 4-Agent AI Council Debate, Sector Radar & AP Quiz |
+| [Research Notebook](http://127.0.0.1:3000/notebook) | Watchlist + personal notes & printable PDF/Markdown dossier builder |
 | [Weather & Climate Radar](http://127.0.0.1:3000/weather) | Live 28-district temperature, AQI, coastal wind advisories & 5-day forecast |
 | [3D Horizon Skyline](http://127.0.0.1:3000/horizon-3d) | Interactive 3D isometric extruded map across all 28 AP districts |
 | [Reservoirs & Water Grid](http://127.0.0.1:3000/water-grid) | Polavaram, Dowleswaram, Prakasam Barrage, Srisailam & Veligonda command simulator |

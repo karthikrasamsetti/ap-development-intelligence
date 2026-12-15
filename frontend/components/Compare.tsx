@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useDistrictFilter } from './DistrictContext';
+import TransitCalculator from './TransitCalculator';
+import { allocateDelimitationSeats } from '../lib/apDemographics';
 import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
 import { DISTRICT_DOSSIERS, FUTURE_AP_PROJECTS } from '../lib/apKnowledge';
 import { TOURISM_DESTINATIONS } from '../lib/apTourism';
@@ -22,7 +24,8 @@ export default function Compare() {
     const tourism = TOURISM_DESTINATIONS.filter((t) => t.district === name);
     const nda = seats.filter((s) => s.alliance === 'NDA').length;
     const ysrcp = seats.length - nda;
-    return { seats, ls, future, tourism, nda, ysrcp };
+    const delim = allocateDelimitationSeats('reorg-225', 225).find((d) => d.district === name);
+    return { seats, ls, future, tourism, nda, ysrcp, delim };
   };
 
   const sa = useMemo(() => statsFor(a.name), [a.name]);
@@ -39,6 +42,8 @@ export default function Compare() {
     ['GI Tags & Signature Icons', a.signatureTags.join(', '), b.signatureTags.join(', ')],
     ['Top Tourism Spots', a.topTourism.join(', '), b.topTourism.join(', ')],
     ['Lok Sabha Seats', sa.ls.map((x) => `${x.name} (${x.party})`).join(', ') || 'Mapped regionally', sb.ls.map((x) => `${x.name} (${x.party})`).join(', ') || 'Mapped regionally'],
+    ['Population (2011 → 2026)', sa.delim ? `${sa.delim.pop2011Lakh}L → ${sa.delim.popNowLakh}L (${sa.delim.urbanPct}% urban)` : '—', sb.delim ? `${sb.delim.pop2011Lakh}L → ${sb.delim.popNowLakh}L (${sb.delim.urbanPct}% urban)` : '—'],
+    ['225 Delimitation Est.', sa.delim ? `${sa.seats.length} → ${sa.delim.projectedSeats} MLAs (+${sa.delim.delta})` : '—', sb.delim ? `${sb.seats.length} → ${sb.delim.projectedSeats} MLAs (+${sb.delim.delta})` : '—'],
     ['2024 Assembly Seats', `${sa.seats.length} Seats (NDA ${sa.nda} · YSRCP ${sa.ysrcp})`, `${sb.seats.length} Seats (NDA ${sb.nda} · YSRCP ${sb.ysrcp})`],
     ['Future Flagship Programs', sa.future.map((p) => p.title).join(' · ') || 'Statewide corridor linkage', sb.future.map((p) => p.title).join(' · ') || 'Statewide corridor linkage'],
     ['APTDC Featured Destinations', sa.tourism.map((t) => t.name).join(' · ') || 'Regional circuits', sb.tourism.map((t) => t.name).join(' · ') || 'Regional circuits'],
@@ -108,7 +113,7 @@ export default function Compare() {
         </table>
       </div>
 
-      <div style={{ marginTop: 18, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+      <div style={{ marginTop: 18, marginBottom: 24, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <Link href={`/ai-agents?q=${encodeURIComponent(`Compare ${a.name} and ${b.name} districts in Andhra Pradesh`)}`} className="ap-btn ap-btn-teal">
           ✦ Ask AI to Compare {a.name} vs {b.name}
         </Link>
@@ -116,6 +121,8 @@ export default function Compare() {
           View on Real Satellite Map ↗
         </Link>
       </div>
+
+      <TransitCalculator />
     </main>
   );
 }

@@ -75,3 +75,15 @@ test('Water Grid backend water_api.py includes APWRIMS, CWC & PPA official links
   assert.ok(waterPy.includes('https://cwc.gov.in/'));
   assert.ok(waterPy.includes('https://ppa.gov.in/'));
 });
+
+test('Demographics 28 districts sum to 175 current MLAs and 495.77L 2011 Census population', () => {
+  const src = fs.readFileSync(path.join(root, 'lib/apDemographics.ts'), 'utf8');
+  const mlaMatches = [...src.matchAll(/currentMlaSeats:\s*(\d+)/g)].map((m) => Number(m[1]));
+  assert.equal(mlaMatches.length, 28);
+  assert.equal(mlaMatches.reduce((s, x) => s + x, 0), 175);
+
+  const popMatches = [...src.matchAll(/pop2011Lakh:\s*([\d.]+)/g)].map((m) => Number(m[1]));
+  assert.equal(popMatches.length, 28);
+  const sumPop = popMatches.reduce((s, x) => s + x, 0);
+  assert.ok(sumPop > 495 && sumPop < 497, `Expected ~495.77L got ${sumPop}`);
+});
