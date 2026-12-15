@@ -29,6 +29,7 @@ export default function LivePhotoGallery({
   const [loading, setLoading] = useState(true);
   const [queryUsed, setQueryUsed] = useState('');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [infoId, setInfoId] = useState<string | null>(null);
   const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -144,37 +145,64 @@ export default function LivePhotoGallery({
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
                   <span
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Photo info for ${photo.title}`}
+                    title={isAi ? 'AI Visual — click for info' : `${photo.source} · ${photo.license}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setInfoId(infoId === photo.id ? null : photo.id);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setInfoId(infoId === photo.id ? null : photo.id);
+                      }
+                    }}
                     style={{
                       position: 'absolute',
                       top: 8,
-                      left: 8,
-                      padding: '3px 8px',
-                      borderRadius: 999,
-                      background: isAi ? 'rgba(124, 58, 237, 0.88)' : 'rgba(4, 17, 29, 0.78)',
-                      color: isAi ? '#f5f3ff' : '#5eead4',
-                      fontSize: 10,
-                      fontWeight: 700,
-                      border: isAi ? '1px solid rgba(196,181,253,0.45)' : '1px solid rgba(94,234,212,0.35)',
-                    }}
-                  >
-                    {isAi ? '✦ AI Visual' : `REAL · ${photo.source}`}
-                  </span>
-                  <span
-                    style={{
-                      position: 'absolute',
-                      bottom: 8,
                       right: 8,
-                      padding: '2px 7px',
-                      borderRadius: 6,
-                      background: 'rgba(4, 17, 29, 0.78)',
+                      zIndex: 4,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 3,
+                      height: 24,
+                      minWidth: 24,
+                      padding: isAi ? '0 7px' : 0,
+                      borderRadius: 999,
+                      background: isAi ? 'rgba(91, 33, 182, 0.85)' : 'rgba(4, 17, 29, 0.65)',
                       color: '#fff',
-                      fontSize: 10,
-                      fontWeight: 600,
+                      fontSize: 11,
+                      fontWeight: 800,
+                      border: isAi ? '1px solid rgba(196,181,253,0.65)' : '1px solid rgba(255,255,255,0.45)',
+                      backdropFilter: 'blur(6px)',
+                      cursor: 'pointer',
                     }}
                   >
-                    {photo.license}
+                    <em style={{ fontFamily: 'Georgia, serif' }}>i</em>
+                    {isAi && <span style={{ fontSize: 9.5 }}>AI</span>}
                   </span>
                 </button>
+                {infoId === photo.id && (
+                  <div
+                    style={{
+                      padding: '8px 12px',
+                      background: 'rgba(5, 13, 21, 0.94)',
+                      color: '#e2edf5',
+                      fontSize: 11.5,
+                      borderBottom: '1px solid var(--ap-line)',
+                    }}
+                  >
+                    <strong style={{ color: isAi ? '#c4b5fd' : '#5eead4' }}>
+                      {isAi ? '✦ AI Visual' : `📷 ${photo.source}`} · {photo.license}
+                    </strong>
+                    <div>Artist: {photo.artist}</div>
+                  </div>
+                )}
                 <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
                   <div style={{ fontWeight: 700, fontSize: 13, lineHeight: 1.35 }}>{photo.title}</div>
                   <div style={{ fontSize: 11, color: 'var(--ap-muted)' }}>Photo: {photo.artist}</div>

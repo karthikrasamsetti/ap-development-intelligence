@@ -173,31 +173,20 @@ export default function BriefingHistory() {
           style={{
             position: 'relative',
             zIndex: 1,
-            height: 220,
             borderRadius: 16,
             overflow: 'hidden',
             border: '1px solid rgba(94,234,212,0.3)',
+            background: '#07141f',
           }}
         >
-          <APSmartImage src={heroPhoto} alt={selectedDistrict || 'Andhra Pradesh Edition Cover'} district={selectedDistrict} />
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'linear-gradient(to top, rgba(4,14,23,0.85), transparent 55%)',
-              display: 'flex',
-              alignItems: 'flex-end',
-              padding: 16,
-            }}
-          >
-            <div>
-              <span style={{ fontSize: 10, fontWeight: 800, color: '#5eead4', letterSpacing: '0.1em' }}>
-                COVER SPOTLIGHT
-              </span>
-              <div style={{ color: '#fff', fontWeight: 800, fontSize: 15 }}>
-                {selectedDistrict ? `${selectedDistrict} Dispatch` : 'Amaravati · Visakhapatnam · Rayalaseema'}
-              </div>
-            </div>
+          <div style={{ position: 'relative', height: 205 }}>
+            <APSmartImage src={heroPhoto} alt={selectedDistrict || 'Andhra Pradesh Edition Cover'} district={selectedDistrict} />
+          </div>
+          <div style={{ padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 10, fontWeight: 800, color: '#5eead4', letterSpacing: '0.1em' }}>COVER SPOTLIGHT</span>
+            <span style={{ color: '#fff', fontWeight: 700, fontSize: 13 }}>
+              {selectedDistrict ? `${selectedDistrict} Dispatch` : 'Amaravati · Visakhapatnam · Rayalaseema'}
+            </span>
           </div>
         </div>
       </section>

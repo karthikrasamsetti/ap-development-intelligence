@@ -110,5 +110,13 @@ test('50% expansion delimitation constants & APSmartImage AI badge helper exist'
   const mediaSrc = fs.readFileSync(path.join(root, 'lib/apMedia.ts'), 'utf8');
   assert.ok(mediaSrc.includes('isAiGeneratedMedia'));
   const smartImgSrc = fs.readFileSync(path.join(root, 'components/APSmartImage.tsx'), 'utf8');
-  assert.ok(smartImgSrc.includes('✦ AI Visual'));
+  assert.ok(smartImgSrc.includes('✦ AI-Generated Visual'));
+  assert.ok(smartImgSrc.includes('Image details:'));
+});
+
+test('Sports/Innovation directory & PNG infographic card exporter exist', () => {
+  const dirSrc = fs.readFileSync(path.join(root, 'lib/apDirectory.ts'), 'utf8');
+  assert.ok(dirSrc.includes('AP_SPORTS_AND_INNOVATION'));
+  const expSrc = fs.readFileSync(path.join(root, 'lib/apExportCard.ts'), 'utf8');
+  assert.ok(expSrc.includes('downloadInfographicPng'));
 });

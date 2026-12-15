@@ -129,7 +129,18 @@ export default function WeatherRadarPage() {
     const windiest = [...grid]
       .filter((x) => x.windKmh != null)
       .sort((a, b) => (b.windKmh || 0) - (a.windKmh || 0))[0];
-    return { avgTemp, hottest, cleanest, windiest };
+    const alerts = grid
+      .map((row) => {
+        const reasons: string[] = [];
+        if (row.temperatureC != null && row.temperatureC >= 39) reasons.push(`Heat ${row.temperatureC}°C`);
+        if (row.windKmh != null && row.windKmh >= 35) reasons.push(`Wind ${row.windKmh} km/h`);
+        if (row.rainProbPct != null && row.rainProbPct >= 70) reasons.push(`Rain ${row.rainProbPct}%`);
+        if (row.usAqi != null && row.usAqi >= 100) reasons.push(`AQI ${row.usAqi}`);
+        if (reasons.length === 0 && row.advisory?.level === 'Alert') reasons.push(row.advisory.tag);
+        return reasons.length ? { district: row.district, coastal: row.coastal, reasons } : null;
+      })
+      .filter((x): x is { district: string; coastal: boolean; reasons: string[] } => Boolean(x));
+    return { avgTemp, hottest, cleanest, windiest, alerts };
   }, [grid]);
 
   const visibleRows = useMemo(() => {
@@ -215,6 +226,35 @@ export default function WeatherRadarPage() {
           <div className="ap-kpi-label">Focused District</div>
           <div className="ap-kpi-value" style={{ fontSize: 20 }}>{focusDistrict}</div>
           <div className="ap-kpi-sub">{detail ? `${detail.condition} · ${detail.advisory.tag}` : 'Select dot or row'}</div>
+        </div>
+      </section>
+
+      {/* Live Heatwave / Coastal Wind / Heavy Rain Early-Warning Strip */}
+      <section className="ap-card" style={{ padding: '14px 18px', marginBottom: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <div>
+            <span className="ap-card-meta">REAL-TIME SEVERITY ENGINE (HEATWAVE ≥39°C · GALE ≥35 KM/H · RAIN ≥70% · AQI ≥100)</span>
+            <strong style={{ display: 'block', fontSize: 14, marginTop: 2 }}>
+              {stats.alerts.length > 0
+                ? `${stats.alerts.length} Active Weather / Air Quality Advisories Across AP`
+                : '✓ Normal Conditions Across All 28 AP Districts Right Now'}
+            </strong>
+          </div>
+          {stats.alerts.length > 0 && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {stats.alerts.slice(0, 8).map((al) => (
+                <button
+                  key={al.district}
+                  type="button"
+                  className={`ap-chip-btn ${focusDistrict === al.district ? 'primary' : ''}`}
+                  style={{ fontSize: 11.5 }}
+                  onClick={() => setSelectedDistrict(al.district)}
+                >
+                  ⚠ {al.district}: {al.reasons.join(' · ')}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

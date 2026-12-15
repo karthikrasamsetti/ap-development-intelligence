@@ -703,7 +703,14 @@ export default function APAtlas() {
         </div>
 
         <div className="ap-hero-visual">
-          <APSmartImage src={activeSlide.src} alt={activeSlide.title} district={selectedDistrict} />
+          <div className="ap-hero-photo-frame">
+            <APSmartImage
+              src={activeSlide.src}
+              alt={activeSlide.title}
+              caption={`${activeSlide.badge} · ${activeSlide.title}`}
+              district={selectedDistrict}
+            />
+          </div>
           <div className="ap-hero-visual-overlay">
             <div className="ap-visual-top">
               <span className="ap-glass-pill">{activeSlide.badge}</span>

@@ -48,7 +48,9 @@ export default function FutureAPPage() {
         </div>
 
         <div className="ap-hero-visual">
-          <APSmartImage src="/media/ap-amaravati-future.webp" alt="Amaravati Future Blue-Green Capital" district={selectedDistrict} presetKey="amaravatiFuture" />
+          <div className="ap-hero-photo-frame">
+            <APSmartImage src="/media/ap-amaravati-future.webp" alt="Amaravati Future Blue-Green Capital" caption="3 Mega Growth Hubs · 2025–2047" district={selectedDistrict} presetKey="amaravatiFuture" />
+          </div>
           <div className="ap-hero-visual-overlay">
             <div className="ap-visual-top">
               <span className="ap-glass-pill">3 MEGA GROWTH HUBS</span>

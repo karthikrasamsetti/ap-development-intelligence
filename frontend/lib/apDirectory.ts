@@ -101,3 +101,22 @@ export const AP_DISTRICT_TOWN_ATLAS: DistrictTownAtlas[] = [
   { district: 'Anantapur', hq: 'Anantapur', pinPrefix: '515', revenueDivisions: ['Anantapur', 'Guntakal', 'Kalyandurg'], majorTownsAndMandals: ['Anantapur', 'Tadipatri', 'Guntakal', 'Gooty', 'Rayadurgam', 'Kalyandurg', 'Uravakonda', 'Singanamala'], nearestRail: 'Guntakal Jn (GTL) / Anantapur', highways: ['NH-44', 'NH-67'] },
   { district: 'Sri Sathya Sai', hq: 'Puttaparthi', pinPrefix: '515', revenueDivisions: ['Puttaparthi', 'Dharmavaram', 'Kadiri', 'Penukonda'], majorTownsAndMandals: ['Puttaparthi', 'Dharmavaram', 'Hindupur', 'Kadiri', 'Penukonda (Kia)', 'Lepakshi', 'Madakasira', 'Bukkapatnam'], nearestRail: 'Dharmavaram Jn (DMM) / Sri Sathya Sai Prasanthi Nilayam', highways: ['NH-44', 'NH-716G'] },
 ];
+
+export interface SportsInnovationItem {
+  name: string;
+  domain: 'Sports Legend' | 'Telugu Cinema Hub' | 'Startups & Deep-Tech';
+  district: string;
+  milestone: string;
+  detail: string;
+}
+
+export const AP_SPORTS_AND_INNOVATION: SportsInnovationItem[] = [
+  { name: 'Karnam Malleswari', domain: 'Sports Legend', district: 'Srikakulam', milestone: 'First Indian Woman Olympic Medalist (Sydney 2000)', detail: 'Weightlifting pioneer born in Voosavanipeta, Amadalavalasa mandal (Srikakulam).' },
+  { name: 'Satwiksairaj Rankireddy', domain: 'Sports Legend', district: 'Dr. B.R. Ambedkar Konaseema', milestone: 'Asian Games Gold & World #1 Men’s Doubles', detail: 'Badminton star from Amalapuram representing India’s fastest badminton smash record.' },
+  { name: 'Kidambi Srikanth & P.V. Sindhu (AP Roots)', domain: 'Sports Legend', district: 'Guntur', milestone: 'World Championship Gold / Olympic Medalist Lineage', detail: 'Guntur & Vijayawada badminton-athletics tradition powering India’s shuttlers.' },
+  { name: 'Nitish Kumar Reddy & K.S. Bharat', domain: 'Sports Legend', district: 'Visakhapatnam', milestone: 'Indian Test & International Cricket Stars', detail: 'Rising Visakhapatnam ACA-VDCA cricketing talents starring for India internationally.' },
+  { name: 'Visakhapatnam Film City & Ramanaidu Studios', domain: 'Telugu Cinema Hub', district: 'Visakhapatnam', milestone: 'Coastal Tollywood Production Cluster', detail: 'Rushikonda hill studios & Araku–Konaseema scenic shoots anchoring AP’s coastal cinema sector.' },
+  { name: 'Vizag Fintech Valley, Millennium Towers & AI Startups', domain: 'Startups & Deep-Tech', district: 'Visakhapatnam', milestone: 'Ratan Tata Innovation Hub & IT Exports', detail: 'Software, fintech, quantum-ready startups & 5 lakh+ sqm IT plug-and-play ecosystem.' },
+  { name: 'Tirupati EMCs & Drone/EV Startups', domain: 'Startups & Deep-Tech', district: 'Tirupati', milestone: 'Mobile, Electronics & Orvakal–Sri City Links', detail: 'Hardware assembly, semiconductors, and IIT Tirupati deep-tech incubation startups.' },
+  { name: 'Orvakal Drone City & Kurnool Clean-Tech', domain: 'Startups & Deep-Tech', district: 'Kurnool', milestone: 'India’s Dedicated 300-Acre Drone Testing Zone', detail: 'UAV testing corridors, solar R&D, and agro-tech startups near Kurnool Airport.' },
+];

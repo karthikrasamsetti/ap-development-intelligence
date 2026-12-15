@@ -754,9 +754,19 @@ body {
   position: relative;
   border-radius: var(--ap-radius-lg);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   min-height: 410px;
   background: #07141f;
   box-shadow: var(--ap-shadow-lg);
+}
+
+.ap-hero-photo-frame {
+  position: relative;
+  height: 270px;
+  width: 100%;
+  overflow: hidden;
+  background: #07141f;
 }
 
 .ap-hero-visual img {
@@ -767,13 +777,14 @@ body {
 }
 
 .ap-hero-visual-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(7, 20, 31, 0.25) 0%, rgba(7, 20, 31, 0.15) 40%, rgba(7, 20, 31, 0.9) 100%);
+  position: relative;
+  flex: 1;
+  background: linear-gradient(180deg, #0b1826 0%, #07141f 100%);
+  border-top: 1px solid rgba(94, 234, 212, 0.22);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 22px;
+  padding: 16px 20px;
   color: #fff;
 }
 
@@ -1021,11 +1032,15 @@ body {
   transform: scale(1.04);
 }
 
+.ap-card-media .ap-card-badge,
+.ap-card-media-sm .ap-card-badge {
+  display: none;
+}
+
 .ap-card-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 5px 10px;
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;

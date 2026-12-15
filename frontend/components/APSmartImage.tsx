@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import { useEffect, useState } from 'react';
 import { getPresetKeyForMedia, isAiGeneratedMedia } from '../lib/apMedia';
+import { safeExternal } from '../lib/liveFeed';
 
 type PresetRecord = {
   url: string;
@@ -55,6 +56,7 @@ type Props = {
   alt: string;
   district?: string;
   presetKey?: string;
+  caption?: string;
   aiConcept?: boolean;
   hideBadge?: boolean;
   style?: CSSProperties;
@@ -62,15 +64,17 @@ type Props = {
 };
 
 /**
- * Real-First Smart Image Renderer:
- * 1) Automatically upgrades district or preset banners to live Wikimedia Commons / Wikipedia CC photos.
- * 2) Explicitly labels any generated /media/*.webp fallback or conceptual visual with an "AI Visual" pill.
+ * Unobstructed Real-First Smart Image Renderer:
+ * 1) Keeps photographs 100% crisp and clear with zero heavy overlays.
+ * 2) Places a single compact (i) button (or i·AI pill if AI-generated fallback/concept)
+ *    in the top-right corner so users can inspect attribution, license & source on click.
  */
 export default function APSmartImage({
   src,
   alt,
   district,
   presetKey,
+  caption,
   aiConcept = false,
   hideBadge = false,
   style,
@@ -78,6 +82,7 @@ export default function APSmartImage({
 }: Props) {
   const [realPhoto, setRealPhoto] = useState<PresetRecord | null>(null);
   const [failedUrl, setFailedUrl] = useState('');
+  const [infoOpen, setInfoOpen] = useState(false);
 
   const resolvedPreset = presetKey || getPresetKeyForMedia(src);
 
@@ -111,6 +116,7 @@ export default function APSmartImage({
   const errored = Boolean(realPhoto?.url && failedUrl === realPhoto.url);
   const effectiveSrc = !aiConcept && !errored && realPhoto?.url ? realPhoto.url : src;
   const showingAi = aiConcept || isAiGeneratedMedia(effectiveSrc);
+  const sourceLink = safeExternal(realPhoto?.page || null);
 
   return (
     <>
@@ -131,32 +137,96 @@ export default function APSmartImage({
           ...style,
         }}
       />
+
       {!hideBadge && (
-        <span
-          title={
-            showingAi
-              ? 'Illustrative AI-generated concept/fallback artwork'
-              : `Real CC photograph · ${realPhoto?.source || 'Wikimedia Commons'} · ${realPhoto?.artist || ''}`
-          }
-          style={{
-            position: 'absolute',
-            bottom: 8,
-            left: 8,
-            zIndex: 3,
-            padding: '3px 8px',
-            borderRadius: 999,
-            fontSize: 10,
-            fontWeight: 800,
-            letterSpacing: '0.03em',
-            background: showingAi ? 'rgba(109, 40, 217, 0.88)' : 'rgba(4, 17, 29, 0.78)',
-            color: showingAi ? '#f5f3ff' : '#5eead4',
-            border: showingAi ? '1px solid rgba(196, 181, 253, 0.45)' : '1px solid rgba(94, 234, 212, 0.35)',
-            backdropFilter: 'blur(6px)',
-            pointerEvents: 'none',
+        <div
+          style={{ position: 'absolute', top: 8, right: 8, zIndex: 5 }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
           }}
         >
-          {showingAi ? '✦ AI Visual' : `📷 Real · ${realPhoto?.source || 'Commons'}`}
-        </span>
+          <button
+            type="button"
+            aria-label={`Image details: ${alt}`}
+            aria-expanded={infoOpen}
+            title={showingAi ? 'AI Visual — click for info' : 'Real Photograph — click for source & license'}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setInfoOpen((v) => !v);
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 4,
+              height: 24,
+              minWidth: 24,
+              padding: showingAi ? '0 7px' : 0,
+              borderRadius: 999,
+              border: showingAi ? '1px solid rgba(196, 181, 253, 0.7)' : '1px solid rgba(255, 255, 255, 0.45)',
+              background: showingAi ? 'rgba(91, 33, 182, 0.85)' : 'rgba(4, 17, 29, 0.65)',
+              color: '#fff',
+              fontSize: 11,
+              fontWeight: 800,
+              cursor: 'pointer',
+              backdropFilter: 'blur(6px)',
+            }}
+          >
+            <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic' }}>i</span>
+            {showingAi && <span style={{ fontSize: 9.5, letterSpacing: '0.04em' }}>AI</span>}
+          </button>
+
+          {infoOpen && (
+            <div
+              role="dialog"
+              aria-label="Image source metadata"
+              style={{
+                position: 'absolute',
+                top: 30,
+                right: 0,
+                width: 235,
+                padding: '10px 12px',
+                borderRadius: 12,
+                background: 'rgba(5, 13, 21, 0.94)',
+                border: '1px solid rgba(94, 234, 212, 0.35)',
+                color: '#f8fafc',
+                fontSize: 11.5,
+                lineHeight: 1.45,
+                boxShadow: '0 12px 28px rgba(0,0,0,0.45)',
+                zIndex: 20,
+              }}
+            >
+              <div style={{ fontWeight: 800, color: showingAi ? '#c4b5fd' : '#5eead4', marginBottom: 4 }}>
+                {showingAi ? '✦ AI-Generated Visual' : `📷 Real Photo · ${realPhoto?.source || 'Commons'}`}
+              </div>
+              <div style={{ fontWeight: 600, marginBottom: 4 }}>{caption || alt}</div>
+              {!showingAi && realPhoto && (
+                <>
+                  <div style={{ color: '#cbd5e1', fontSize: 11 }}>
+                    Credit: {realPhoto.artist} ({realPhoto.license})
+                  </div>
+                  {sourceLink && (
+                    <a
+                      href={sourceLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: 'inline-block', marginTop: 6, color: '#5eead4', fontWeight: 700 }}
+                    >
+                      Open Source Page ↗
+                    </a>
+                  )}
+                </>
+              )}
+              {showingAi && (
+                <div style={{ color: '#cbd5e1', fontSize: 11 }}>
+                  Conceptual APDI illustration / offline visual fallback.
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       )}
     </>
   );

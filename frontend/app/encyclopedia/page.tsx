@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import APSmartImage from '../../components/APSmartImage';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
@@ -34,6 +34,15 @@ export default function EncyclopediaPage() {
   const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState('');
   const [milestoneIdx, setMilestoneIdx] = useState(0);
+  const [storyPlaying, setStoryPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!storyPlaying) return;
+    const timer = setInterval(() => {
+      setMilestoneIdx((prev) => (prev + 1) % TIMELINE_MILESTONES.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [storyPlaying]);
 
   const q = query.trim().toLowerCase();
 
@@ -160,9 +169,23 @@ export default function EncyclopediaPage() {
             <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
               INTERACTIVE TIMELINE SCRUBBER · 230 BCE → 2047
             </span>
-            <span style={{ fontFamily: 'var(--ap-font-mono)', fontSize: 12, color: '#7dd3fc' }}>
-              {activeMilestone.year} · {activeMilestone.era.toUpperCase()}
-            </span>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="ap-chip-btn"
+                onClick={() => setStoryPlaying((p) => !p)}
+                style={{
+                  background: storyPlaying ? 'rgba(20, 184, 166, 0.25)' : 'rgba(255,255,255,0.12)',
+                  color: '#fff',
+                  borderColor: 'rgba(94,234,212,0.45)',
+                }}
+              >
+                {storyPlaying ? '⏸ Pause AP Story' : '▶ Play AP Story'}
+              </button>
+              <span style={{ fontFamily: 'var(--ap-font-mono)', fontSize: 12, color: '#7dd3fc' }}>
+                {activeMilestone.year} · {activeMilestone.era.toUpperCase()}
+              </span>
+            </div>
           </div>
 
           <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBlock: 14 }}>
@@ -191,10 +214,18 @@ export default function EncyclopediaPage() {
           </div>
 
           {milestoneEntry && (
-            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: 16, border: '1px solid rgba(255,255,255,0.12)' }}>
-              <strong style={{ fontSize: 17, display: 'block', marginBottom: 4 }}>{milestoneEntry.title}</strong>
-              <p style={{ margin: '0 0 8px', fontSize: 13.5, color: '#cbd5e1', lineHeight: 1.55 }}>{milestoneEntry.summary}</p>
-              <small style={{ color: '#7dd3fc' }}>Key Districts: {milestoneEntry.districts.join(', ')}</small>
+            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: 16, border: '1px solid rgba(255,255,255,0.12)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, alignItems: 'center' }}>
+              <div style={{ position: 'relative', height: 170, borderRadius: 12, overflow: 'hidden' }}>
+                <APSmartImage src={milestoneEntry.image} alt={milestoneEntry.title} district={milestoneEntry.districts[0]} />
+              </div>
+              <div>
+                <strong style={{ fontSize: 18, display: 'block', marginBottom: 6 }}>{milestoneEntry.title}</strong>
+                <p style={{ margin: '0 0 10px', fontSize: 13.5, color: '#cbd5e1', lineHeight: 1.55 }}>{milestoneEntry.summary}</p>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <small style={{ color: '#7dd3fc' }}>Key Districts: {milestoneEntry.districts.join(', ')}</small>
+                  <AudioBriefButton label="Narrate Era" text={`${activeMilestone.year}: ${milestoneEntry.title}. ${milestoneEntry.summary}`} />
+                </div>
+              </div>
             </div>
           )}
         </div>

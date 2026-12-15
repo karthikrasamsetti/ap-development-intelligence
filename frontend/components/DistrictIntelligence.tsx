@@ -8,7 +8,9 @@ import AudioBriefButton from './AudioBriefButton';
 import { useDistrictFilter } from './DistrictContext';
 import LivePhotoGallery from './LivePhotoGallery';
 import { DISTRICT_AGRICULTURE } from '../lib/apAgriculture';
+import { allocateDelimitationPackage } from '../lib/apDemographics';
 import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
+import { downloadInfographicPng } from '../lib/apExportCard';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 import { getDistrictMedia } from '../lib/apMedia';
 
@@ -264,6 +266,30 @@ function DistrictIntelligenceInner() {
                   label="Listen Dossier"
                   text={`${selectedDossier.name} district, headquarters ${selectedDossier.hq}. ${selectedDossier.tagline}. History: ${selectedDossier.history} Present: ${selectedDossier.present} Future: ${selectedDossier.future}`}
                 />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const dem = allocateDelimitationPackage('expansion-50', 263, 38).rows.find((d) => d.district === selectedDossier.name);
+                    downloadInfographicPng({
+                      filename: `${selectedDossier.name.toLowerCase().replace(/\s+/g, '-')}-apdi-card.png`,
+                      eyebrow: `${selectedDossier.region} · HQ ${selectedDossier.hq}`,
+                      title: `${selectedDossier.name} District`,
+                      subtitle: selectedDossier.tagline,
+                      metrics: [
+                        { label: '2011 -> 2026 Pop', value: dem ? `${dem.pop2011Lakh}L → ${dem.popNowLakh}L` : '—' },
+                        { label: '2024 MLA Seats', value: `${selectedSeats.length} Seats` },
+                        { label: '50% Delimitation Est.', value: dem ? `${dem.projectedMlaSeats} MLAs (+${dem.mlaDelta})` : '—' },
+                        { label: 'Urban / Literacy', value: dem ? `${dem.urbanPct}% / ${dem.literacyPct}%` : '—' },
+                        { label: 'Live Temp / AQI', value: weather?.temperatureC != null ? `${weather.temperatureC}°C · AQI ${weather.usAqi ?? '—'}` : 'Live Ready' },
+                        { label: 'Key Sectors', value: selectedDossier.keySectors.slice(0, 2).join(', ') },
+                      ],
+                      footer: 'Andhra Pradesh Development Intelligence (APDI) · Swarna Andhra @ 2047',
+                    });
+                  }}
+                  className="ap-btn no-print"
+                >
+                  ⬇ PNG Card
+                </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
