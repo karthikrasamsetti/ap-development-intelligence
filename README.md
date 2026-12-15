@@ -4,7 +4,7 @@ APDI is a unified **Andhra Pradesh Encyclopedia, Satellite GIS Atlas, Electoral 
 
 ## Key Features
 
-- **Unified Flagship Portal (`/`)**: Collapsible icon-rail sidebar, custom APDI SVG emblem, live telemetry ticker & alert bell, hero showcase carousel, strict global district filter, **Light / Obsidian Dark / ✦ Holo-FX** themes, English / Telugu (`తెలుగు`) toggle, `⌘K` Command Palette, and voice-enabled Multi-Agent AI Copilot.
+- **Unified Flagship Portal (`/`) & Showcase Hub (`/showcase`)**: Collapsible icon-rail sidebar, custom APDI SVG emblem, 60-second Guided Tour (`? Tour`), Spotlight PNG & URL Deep-Link (`?district=`) sharing, OpenGraph/Twitter social previews, `sitemap.xml`, live telemetry ticker & alert bell, Quick-Start omni-search, strict global district filter, **Light / Obsidian Dark / ✦ Holo-FX** themes, English / Telugu (`తెలుగు`) toggle, `⌘K` Command Palette, PWA Install, and voice-enabled AI Copilot.
 - **Analytics Hub (`/analytics`) & 3D Skyline (`/horizon-3d`)**: 7 synchronized SVG visualizations (2024 Mandate Donut, 28-District Leaderboard Bars, Live Temp vs AQI Scatter, GSDP 2047 Sector Curves, Reservoir Storage Bars, Capability Heatmap) plus an interactive rotatable 3D isometric district column view and CSV export.
 - **Weather Radar (`/weather`) & Reservoirs Grid (`/water-grid`)**: Live 28-district Open-Meteo temperature, US AQI, coastal wind advisories, 24h trend sparklines, plus APWRIMS/CWC/PPA statutory dam capacities paired with live Open-Meteo catchment rainfall.
 - **AI Agents Studio (`/ai-agents`), AI Impact Lab (`/ai-lab`) & Research Notebook (`/notebook`)**: Real-time FastAPI/Next.js SSE streaming LangGraph multi-agent orchestration (Router, Historian, Future Analyst, Tourism Concierge, Electoral Analyst, 4-Agent Policy Council) with voice input (`en-IN` / `te-IN`), Swarna Andhra 2047 simulator, Sector Readiness Radar, AP Quiz, and a printable Watchlist + Notes Dossier compiler (`/notebook`).
@@ -51,6 +51,7 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
 | Page | What it shows |
 | --- | --- |
 | [AP Portal & Atlas](http://127.0.0.1:3000/) | Unified showcase, satellite map, live pulse, and district-filtered modules |
+| [APDI Highlights & Tour](http://127.0.0.1:3000/showcase) | 6-pillar platform showcase, PNG card exporter & share links |
 | [Analytics Hub](http://127.0.0.1:3000/analytics) | 7 interactive SVG charts (Donut, Scatter, Area, Bars, Heatmap) with synced filters |
 | [AP Encyclopedia](http://127.0.0.1:3000/encyclopedia) | Timeline scrubber (`230 BCE–2047`), History, Present, Future & GI tags |
 | [Constituencies](http://127.0.0.1:3000/constituencies) | 175 Assembly & 25 Lok Sabha seats, 2029 Swing & 50% Delimitation (`263 MLA / 38 MP`) |

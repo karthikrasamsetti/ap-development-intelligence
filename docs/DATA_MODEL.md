@@ -29,6 +29,7 @@ A draft may be published after independent evidence supports its specific identi
 | `frontend/lib/apExtended.ts` & `frontend/lib/apPhase2.ts` | Citizen welfare/MSME schemes, GSDP mix, industrial corridors, AP Fiscal Budget, rail corridors, irrigation grids, festivals, and Telugu labels |
 | `frontend/lib/apAgriculture.ts`, `frontend/lib/apDirectory.ts` & `frontend/lib/apMedia.ts` | 28-district agro-climatic soil/crop profiles, 77 divisions/towns/highways/symbols/sports-innovation directory, AI-vs-real image helper (`isAiGeneratedMedia` + corner `ⓘ` popover), and multi-source `/api/ap-photos` resolver |
 | `frontend/lib/apExportCard.ts` | Client-side Canvas PNG infographic generator for 28-district and `263 MLA / 38 MP` Delimitation summary share cards |
+| `frontend/app/opengraph-image.tsx`, `frontend/app/sitemap.ts` & `frontend/app/showcase/page.tsx` | Dynamic OpenGraph/Twitter social link preview image, public route sitemap, and executive platform showcase |
 | `frontend/lib/apGeoPins.ts` | District HQ coordinates and GPS pins for airports, seaports, mega hubs, and tourism landmarks |
 | `frontend/lib/apQuiz.ts` & `frontend/lib/apDataSources.ts` | Interactive AP quiz dataset and typed provenance catalog (`apDataSources.ts`) |
 | `backend/app/ap_agents_api.py` & `frontend/app/api/ai-agents/route.ts` | LangGraph multi-agent orchestration (`/run`, live SSE `/stream`, and 4-agent `/council` debate) separating verified DB records, curated knowledge, APTDC data, and live RSS |

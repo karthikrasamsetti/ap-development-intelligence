@@ -31,6 +31,7 @@ type DistrictContextValue = {
   setSidebarCollapsed: (v: boolean) => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  copyShareUrl: (route?: string) => void;
 };
 
 const STORAGE_DISTRICT = 'apdi:selectedDistrict';
@@ -86,6 +87,7 @@ const DistrictContext = createContext<DistrictContextValue>({
   setSidebarCollapsed: () => {},
   toastMessage: null,
   showToast: () => {},
+  copyShareUrl: () => {},
 });
 
 export function DistrictProvider({ children }: { children: ReactNode }) {
@@ -160,6 +162,24 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
 
   function setSelectedDistrict(district: string) {
     writeStorage(STORAGE_DISTRICT, district || null);
+    try {
+      const url = new URL(window.location.href);
+      if (district) url.searchParams.set('district', district);
+      else url.searchParams.delete('district');
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
+  }
+
+  function copyShareUrl(route?: string) {
+    try {
+      const url = new URL(window.location.href);
+      if (route) url.pathname = route;
+      if (selectedDistrict) url.searchParams.set('district', selectedDistrict);
+      else url.searchParams.delete('district');
+      const finalHref = url.toString();
+      navigator.clipboard?.writeText(finalHref).catch(() => {});
+      showToast(`🔗 Copied share link${selectedDistrict ? ` (${selectedDistrict})` : ''}`);
+    } catch {}
   }
 
   function setLanguage(lang: AppLanguage) {
@@ -216,6 +236,7 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
         setSidebarCollapsed,
         toastMessage,
         showToast,
+        copyShareUrl,
       }}
     >
       {children}
