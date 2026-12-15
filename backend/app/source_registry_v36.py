@@ -1,12 +1,9 @@
 """Candidate source additions. Validate URLs and permissions before activating."""
 from urllib.parse import urlparse
 from .source_registry import SOURCES
-# Only existing validated sources are active by default. Extra portals are opt-in.
+# Only validated 200 OK portals belong in source_registry.py; extra/TLS-mismatched portals remain opt-in here.
 CANDIDATES = [
  {"key":"ap-industries","name":"AP Industries Department","url":"https://industries.ap.gov.in/","kind":"government","scope":"industrial policy","district":None},
- {"key":"pib-home","name":"Press Information Bureau","url":"https://pib.gov.in/","kind":"government","scope":"government releases","district":None},
- {"key":"ap-gov","name":"Andhra Pradesh Government","url":"https://ap.gov.in/","kind":"government","scope":"state announcements","district":None},
- {"key":"ap-tourism","name":"Andhra Pradesh Tourism Development Corporation (APTDC)","url":"https://tourism.ap.gov.in/home","kind":"government","scope":"tourism circuits and heritage","district":None},
 ]
 def proposed_sources():
     existing={s["key"] for s in SOURCES}

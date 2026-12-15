@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 from .db import get_db
 from .models import SourceMonitorState, SourceMonitorRun
 from .source_monitor import registry, run_monitor
+from .daily_intelligence import run_daily
+from .seed_ap_demo import seed as seed_starter_records
 from .review_api import admin_auth
 
 router=APIRouter(prefix='/api/v1/admin/monitor',tags=['source-monitor'],dependencies=[Depends(admin_auth)])
@@ -13,6 +15,12 @@ router=APIRouter(prefix='/api/v1/admin/monitor',tags=['source-monitor'],dependen
 class RunRequest(BaseModel):
     source_keys: list[str] | None = None
     force: bool = False
+
+
+class CollectDailyRequest(BaseModel):
+    source_keys: list[str] | None = None
+    force: bool = False
+    scan_links: bool = True
 
 @router.get('/status')
 def status(db:Session=Depends(get_db)):
@@ -38,3 +46,21 @@ def run(body:RunRequest,db:Session=Depends(get_db)):
     if body.source_keys is not None and len(body.source_keys)>30: raise HTTPException(422,'Too many source keys')
     try: return run_monitor(db,keys=body.source_keys,force=body.force)
     except ValueError as exc: raise HTTPException(422,str(exc)) from exc
+
+
+@router.post('/collect-daily')
+def collect_daily(body: CollectDailyRequest, db: Session = Depends(get_db)):
+    """Run source snapshot monitoring plus same-host link discovery across active sources."""
+    if body.source_keys is not None and len(body.source_keys) > 30:
+        raise HTTPException(422, 'Too many source keys')
+    try:
+        return run_daily(db, keys=body.source_keys, force=body.force, scan_links=body.scan_links)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.post('/seed-starter')
+def seed_starter(db: Session = Depends(get_db)):
+    """Idempotently seed curated source-linked starter AP development records."""
+    inserted = seed_starter_records(db)
+    return {'status': 'ok', 'inserted': inserted}
