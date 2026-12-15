@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import APSmartImage from '../../components/APSmartImage';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import LivePhotoGallery from '../../components/LivePhotoGallery';
+import { aiRequestHeaders } from '../../lib/aiClientAuth';
 import { AP_FESTIVALS } from '../../lib/apExtended';
 import { APTDC_PORTAL, type TourismCategory, type TourismCircuit, type TourismDestination } from '../../lib/apTourism';
 import { safeExternal } from '../../lib/liveFeed';
@@ -89,7 +90,7 @@ export default function TourismPage() {
     try {
       const res = await fetch('/api/ai-agents', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: aiRequestHeaders(),
         body: JSON.stringify({
           query: `Plan a detailed 3-day trip itinerary for ${topic} in Andhra Pradesh with Haritha stays, transport hubs, and season tips`,
           agentMode: 'tourism',
@@ -98,12 +99,14 @@ export default function TourismPage() {
       const out = await res.json();
       setTripPlan({
         title: topic,
-        days: [
-          `Day 1 — Arrival & Core Landmarks: Arrive via nearest airport/rail hub, check into APTDC Haritha Resort, sunset sightseeing.`,
-          `Day 2 — Regional Heritage & Nature Trail: Guided morning excursion, local GI-tagged cuisine & crafts, evening cultural walk.`,
-          `Day 3 — Sunrise Viewpoint & Departure: Morning nature/temple visit before onward transit via APTDC coach or rail.`,
-        ],
-        summary: out.synthesis || 'Unable to generate itinerary right now.',
+        days: res.ok
+          ? [
+              `Day 1 — Arrival & Core Landmarks: Arrive via nearest airport/rail hub, check into APTDC Haritha Resort, sunset sightseeing.`,
+              `Day 2 — Regional Heritage & Nature Trail: Guided morning excursion, local GI-tagged cuisine & crafts, evening cultural walk.`,
+              `Day 3 — Sunrise Viewpoint & Departure: Morning nature/temple visit before onward transit via APTDC coach or rail.`,
+            ]
+          : [],
+        summary: out.synthesis || out.error || 'Unable to generate itinerary right now.',
       });
     } catch {
       setTripPlan({ title: topic, days: [], summary: 'AI Tourism Concierge is temporarily unavailable.' });

@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
+import AiAccessGateBanner from './AiAccessGateBanner';
 import AudioBriefButton from './AudioBriefButton';
 import { useDistrictFilter } from './DistrictContext';
+import { aiRequestHeaders } from '../lib/aiClientAuth';
 import { safeExternal } from '../lib/liveFeed';
 
 type SpeechWin = Window & {
@@ -99,7 +101,7 @@ export default function APAgentCopilot() {
           : trimmed;
       const res = await fetch('/api/ai-agents', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: aiRequestHeaders(),
         body: JSON.stringify({ query: qFinal, agentMode: selectedMode, lang: language }),
       });
       const data = await res.json();
@@ -252,9 +254,12 @@ export default function APAgentCopilot() {
             )}
 
             {error && (
-              <p role="alert" style={{ color: '#b91c1c', fontSize: 12, margin: 0 }}>
-                {error}
-              </p>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <p role="alert" style={{ color: '#b91c1c', fontSize: 12, margin: 0 }}>
+                  {error}
+                </p>
+                <AiAccessGateBanner errorMessage={error} onUnlocked={() => { setError(''); if (query.trim().length >= 3) runQuery(query); }} />
+              </div>
             )}
 
             {result && (

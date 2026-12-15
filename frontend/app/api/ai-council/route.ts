@@ -1,22 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { guardAiRequest, recordAiInvocation, sanitizePromptInput } from '@/lib/aiGate';
+import { buildCacheKey, getCachedJson, setCachedJson } from '@/lib/cacheStore';
 import { DISTRICT_DOSSIERS, FUTURE_AP_PROJECTS } from '@/lib/apKnowledge';
 import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '@/lib/apElectoral';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  const gate = await guardAiRequest(req, 'ai-council');
+  if (!gate.ok) return gate.response;
+
   let topic = '';
   let district = '';
   try {
     const body = await req.json();
-    topic = String(body.topic || '').trim().slice(0, 400);
-    district = String(body.district || '').trim();
+    topic = sanitizePromptInput(body.topic || '', 400);
+    district = sanitizePromptInput(body.district || '', 80);
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON request.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON request.' }, { status: 400, headers: gate.headers });
   }
 
   if (topic.length < 5) {
-    return NextResponse.json({ error: 'Please enter a topic of at least 5 characters.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Please enter a topic of at least 5 characters.' },
+      { status: 400, headers: gate.headers }
+    );
+  }
+
+  const cacheKey = buildCacheKey('ai-council', {
+    topic: topic.toLowerCase(),
+    district: district.toLowerCase(),
+    engine: gate.allowOpenAi ? 'auto' : 'grounded',
+  });
+  const cached = await getCachedJson<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    await recordAiInvocation({
+      route: 'ai-council',
+      detail: topic,
+      engine: `${String(cached.engine || 'council')} (cached)`,
+      status: 200,
+      cached: true,
+    });
+    return NextResponse.json({ ...cached, cached: true }, { headers: { ...gate.headers, 'X-Cache': 'HIT' } });
   }
 
   const backendBase = (process.env.APDI_API_URL || process.env.BACKEND_URL || '').replace(/\/+$/, '');
@@ -47,7 +72,7 @@ export async function POST(req: NextRequest) {
     (p) => !district || p.districts.some((d) => d.toLowerCase() === district.toLowerCase())
   ).slice(0, 2);
 
-  const openaiKey = process.env.OPENAI_API_KEY;
+  const openaiKey = gate.allowOpenAi ? process.env.OPENAI_API_KEY : undefined;
   if (openaiKey) {
     try {
       const llmRes = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -73,13 +98,23 @@ export async function POST(req: NextRequest) {
         const out = await llmRes.json();
         const parsed = JSON.parse(out?.choices?.[0]?.message?.content || '{}');
         if (Array.isArray(parsed.perspectives) && parsed.verdict) {
-          return NextResponse.json({
+          const openaiPayload = {
             topic,
             district: district || 'Statewide',
             engine: 'nextjs-openai-council',
             perspectives: parsed.perspectives,
             verdict: parsed.verdict,
+          };
+          await setCachedJson(cacheKey, openaiPayload, 6 * 3600);
+          await recordAiInvocation({
+            route: 'ai-council',
+            detail: topic,
+            engine: openaiPayload.engine,
+            status: 200,
+            cached: false,
+            usedOpenAi: true,
           });
+          return NextResponse.json(openaiPayload, { headers: { ...gate.headers, 'X-Cache': 'MISS' } });
         }
       }
     } catch {
@@ -122,11 +157,20 @@ export async function POST(req: NextRequest) {
     `2. Enforce renewable power sourcing and basin-level water efficiency.\n` +
     `3. Track projected vs. realized jobs per district on the APDI verification ledger.`;
 
-  return NextResponse.json({
+  const groundedPayload = {
     topic,
     district: district || 'Statewide',
     engine: 'grounded-council-synthesizer',
     perspectives,
     verdict,
+  };
+  await setCachedJson(cacheKey, groundedPayload, 6 * 3600);
+  await recordAiInvocation({
+    route: 'ai-council',
+    detail: topic,
+    engine: groundedPayload.engine,
+    status: 200,
+    cached: false,
   });
+  return NextResponse.json(groundedPayload, { headers: { ...gate.headers, 'X-Cache': 'MISS' } });
 }

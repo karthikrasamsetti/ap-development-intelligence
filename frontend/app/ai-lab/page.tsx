@@ -2,8 +2,10 @@
 
 import { useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useEffect, useMemo, useState } from 'react';
+import AiAccessGateBanner from '../../components/AiAccessGateBanner';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import { aiRequestHeaders } from '../../lib/aiClientAuth';
 import { AP_QUIZ_QUESTIONS } from '../../lib/apQuiz';
 
 type SavedScenario = {
@@ -102,7 +104,7 @@ function AILabInner() {
     try {
       const r = await fetch('/api/ai-council', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: aiRequestHeaders(),
         body: JSON.stringify({ topic: text.trim(), district: selectedDistrict || undefined }),
       });
       const data = await r.json();
@@ -411,7 +413,12 @@ function AILabInner() {
             ))}
           </div>
 
-          {councilErr && <p role="alert" style={{ color: '#fca5a5', marginTop: 14 }}>{councilErr}</p>}
+          {councilErr && (
+            <div style={{ marginTop: 14, display: 'grid', gap: 10 }}>
+              <p role="alert" style={{ color: '#fca5a5', margin: 0 }}>{councilErr}</p>
+              <AiAccessGateBanner errorMessage={councilErr} onUnlocked={() => { setCouncilErr(''); runCouncil(topic); }} />
+            </div>
+          )}
 
           {councilRes && (
             <div style={{ marginTop: 20, display: 'grid', gap: 16 }}>

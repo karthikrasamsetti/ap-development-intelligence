@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { guardAiRequest, recordAiInvocation } from '@/lib/aiGate';
+import { buildCacheKey, getCachedJson, setCachedJson } from '@/lib/cacheStore';
 import { DISTRICT_DOSSIERS } from '@/lib/apKnowledge';
 
 export const dynamic = 'force-dynamic';
@@ -63,21 +65,40 @@ function extractDeterministic(text: string) {
 }
 
 export async function POST(req: NextRequest) {
+  const gate = await guardAiRequest(req, 'ai-document');
+  if (!gate.ok) return gate.response;
+
   let text = '';
   try {
     const body = await req.json();
     text = String(body.text || '').trim().slice(0, 12000);
   } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400, headers: gate.headers });
   }
 
   if (text.length < 40) {
-    return NextResponse.json({ error: 'Paste at least 40 characters of GO, tender, or press release text.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Paste at least 40 characters of GO, tender, or press release text.' },
+      { status: 400, headers: gate.headers }
+    );
+  }
+
+  const cacheKey = buildCacheKey('ai-document', { text, engine: gate.allowOpenAi ? 'auto' : 'grounded' });
+  const cached = await getCachedJson<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    await recordAiInvocation({
+      route: 'ai-document',
+      detail: text.slice(0, 70),
+      engine: `${String(cached.engine || 'extractor')} (cached)`,
+      status: 200,
+      cached: true,
+    });
+    return NextResponse.json({ ...cached, cached: true }, { headers: { ...gate.headers, 'X-Cache': 'HIT' } });
   }
 
   const base = extractDeterministic(text);
 
-  const openaiKey = process.env.OPENAI_API_KEY;
+  const openaiKey = gate.allowOpenAi ? process.env.OPENAI_API_KEY : undefined;
   if (openaiKey) {
     try {
       const llmRes = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -105,7 +126,17 @@ export async function POST(req: NextRequest) {
         const out = await llmRes.json();
         const summary = out?.choices?.[0]?.message?.content?.trim();
         if (summary) {
-          return NextResponse.json({ ...base, engine: 'openai-grounded-extractor', summary });
+          const outPayload = { ...base, engine: 'openai-grounded-extractor', summary };
+          await setCachedJson(cacheKey, outPayload, 6 * 3600);
+          await recordAiInvocation({
+            route: 'ai-document',
+            detail: text.slice(0, 70),
+            engine: 'openai-grounded-extractor',
+            status: 200,
+            cached: false,
+            usedOpenAi: true,
+          });
+          return NextResponse.json(outPayload, { headers: { ...gate.headers, 'X-Cache': 'MISS' } });
         }
       }
     } catch {
@@ -113,8 +144,17 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({
+  const fallbackPayload = {
     ...base,
     summary: base.quotes.primary,
+  };
+  await setCachedJson(cacheKey, fallbackPayload, 6 * 3600);
+  await recordAiInvocation({
+    route: 'ai-document',
+    detail: text.slice(0, 70),
+    engine: base.engine,
+    status: 200,
+    cached: false,
   });
+  return NextResponse.json(fallbackPayload, { headers: { ...gate.headers, 'X-Cache': 'MISS' } });
 }

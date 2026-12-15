@@ -47,6 +47,7 @@ export const ALL_APDI_MODULES: ToolModule[] = [
   { href: '/reports', title: 'Source Library', summary: 'Verified official PDFs, press notes & reports', tag: 'DOCS', group: 'AI & Sources' },
   { href: '/events', title: 'Events & Summits', summary: 'Global investor summits, APTDC & civic calendar', tag: 'CAL', group: 'AI & Sources' },
   { href: '/briefing-history', title: 'Daily AP Briefing', summary: 'Published daily editions & historical timeline', tag: 'DAILY', group: 'AI & Sources' },
+  { href: '/admin', title: 'Admin Command Center', summary: 'AI access modes, passkeys, OpenAI caps & cache control', tag: 'ADMIN', group: 'AI & Sources' },
 ];
 
 const GROUPS: ToolModule['group'][] = [
@@ -91,7 +92,7 @@ export default function AllToolsModal({ compactLabel = false }: { compactLabel?:
         className={compactLabel ? 'ap-launcher-btn' : 'ap-chip-btn'}
         title="Open All 29 APDI Modules in one calm grid"
       >
-        <span>⊞ {compactLabel ? 'All 29 APDI Tools' : 'All Tools'}</span>
+        <span>⊞ {compactLabel ? 'All 30 APDI Tools' : 'All Tools'}</span>
         {compactLabel && <span className="ap-nav-pill">GRID</span>}
       </button>
 

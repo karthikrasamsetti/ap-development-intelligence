@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { buildCacheKey, getCachedJson, setCachedJson } from '@/lib/cacheStore';
+import { checkRateLimit, getClientIp, hashClientIp, rateLimitHeaders } from '@/lib/rateLimit';
 import { getDistrictMedia, resolvePhotoQuery, type LivePhotoItem } from '../../../lib/apMedia';
 
 export const dynamic = 'force-dynamic';
@@ -176,10 +178,40 @@ async function fetchOpenversePhotos(query: string, limit = 4, district?: string)
 }
 
 export async function GET(req: NextRequest) {
+  const rl = await checkRateLimit({
+    scope: 'public-photos',
+    identifier: hashClientIp(getClientIp(req)),
+    limit: 60,
+    windowSec: 60,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Rate limit exceeded. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429, headers: rateLimitHeaders(rl) }
+    );
+  }
+
   const sp = req.nextUrl.searchParams;
   const district = (sp.get('district') || '').trim();
   const topic = (sp.get('topic') || sp.get('q') || '').trim();
   const limit = Math.min(12, Math.max(2, Number(sp.get('limit') || '6') || 6));
+
+  const cacheKey = buildCacheKey('photos', {
+    mode: district || topic || sp.has('limit') ? 'query' : 'presets',
+    district,
+    topic,
+    limit,
+  });
+  const cached = await getCachedJson<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    return NextResponse.json(cached, {
+      headers: {
+        ...rateLimitHeaders(rl),
+        'X-Cache': 'HIT',
+        'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600',
+      },
+    });
+  }
 
   // Dynamic query mode (?district=... or ?topic=... or ?q=...)
   if (district || topic || sp.has('limit')) {
@@ -220,16 +252,22 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    return NextResponse.json(
-      {
-        photos: combined.slice(0, limit),
-        queryUsed: resolved.query,
-        wikiTitle: resolved.wikiTitle,
-        sources: Array.from(new Set(combined.map((c) => c.source))),
-        note: 'Multi-source CC-licensed photography fetched from Wikimedia Commons, Wikipedia REST & Openverse with attribution metadata.',
+    const payload = {
+      photos: combined.slice(0, limit),
+      queryUsed: resolved.query,
+      wikiTitle: resolved.wikiTitle,
+      sources: Array.from(new Set(combined.map((c) => c.source))),
+      note: 'Multi-source CC-licensed photography fetched from Wikimedia Commons, Wikipedia REST & Openverse with attribution metadata.',
+    };
+    await setCachedJson(cacheKey, payload, 1800);
+
+    return NextResponse.json(payload, {
+      headers: {
+        ...rateLimitHeaders(rl),
+        'X-Cache': 'MISS',
+        'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600',
       },
-      { headers: { 'Cache-Control': 'public, s-maxage=86400' } }
-    );
+    });
   }
 
   // Batch preset / backward-compatible preset category map (used by <APSmartImage /> & /tourism)
@@ -255,11 +293,17 @@ export async function GET(req: NextRequest) {
     })
   );
 
-  return NextResponse.json(
-    {
-      images: results,
-      note: 'Real Andhra Pradesh photography from Wikipedia REST & Wikimedia Commons with license attribution.',
+  const batchPayload = {
+    images: results,
+    note: 'Real Andhra Pradesh photography from Wikipedia REST & Wikimedia Commons with license attribution.',
+  };
+  await setCachedJson(cacheKey, batchPayload, 3600);
+
+  return NextResponse.json(batchPayload, {
+    headers: {
+      ...rateLimitHeaders(rl),
+      'X-Cache': 'MISS',
+      'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600',
     },
-    { headers: { 'Cache-Control': 'public, s-maxage=86400' } }
-  );
+  });
 }

@@ -590,6 +590,13 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
                   >
                     ◉ Data Sources &amp; Flow
                   </Link>
+                  <Link
+                    href="/admin"
+                    onClick={() => setToolsOpen(false)}
+                    style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, color: 'inherit', textDecoration: 'none' }}
+                  >
+                    🛡 Admin Control &amp; AI Keys
+                  </Link>
                   {installPromptEvt && (
                     <button
                       type="button"
