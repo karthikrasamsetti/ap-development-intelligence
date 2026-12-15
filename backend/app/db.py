@@ -6,9 +6,11 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 def _normalize_db_url(raw: str) -> str:
     url = raw.strip()
     if url.startswith('postgres://'):
-        return url.replace('postgres://', 'postgresql+psycopg://', 1)
-    if url.startswith('postgresql://'):
-        return url.replace('postgresql://', 'postgresql+psycopg://', 1)
+        url = url.replace('postgres://', 'postgresql+psycopg://', 1)
+    elif url.startswith('postgresql://'):
+        url = url.replace('postgresql://', 'postgresql+psycopg://', 1)
+    if ('supabase.co' in url or 'supabase.com' in url) and 'sslmode=' not in url:
+        url += ('&' if '?' in url else '?') + 'sslmode=require'
     return url
 
 
