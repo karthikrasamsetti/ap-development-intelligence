@@ -17,6 +17,7 @@ __pycache__/
 
 # Local source exports, review outputs, and runtime logs
 .apdi-*/
+.apdi-runtime-state.json
 logs/
 *.dump
 *.sql

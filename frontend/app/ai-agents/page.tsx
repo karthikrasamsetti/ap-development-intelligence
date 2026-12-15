@@ -2,8 +2,10 @@
 
 import { useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useEffect, useRef, useState } from 'react';
+import AiAccessGateBanner from '../../components/AiAccessGateBanner';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import { aiRequestHeaders } from '../../lib/aiClientAuth';
 import { AP_ECONOMY_METRICS } from '../../lib/apExtended';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
 import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
@@ -135,7 +137,7 @@ function StudioInner() {
     try {
       const res = await fetch('/api/ai-agents?stream=1', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: aiRequestHeaders(),
         body: JSON.stringify({ query: finalQuery, agentMode: selectedMode, lang: language }),
       });
       if (!res.ok) {
@@ -211,7 +213,7 @@ function StudioInner() {
     const controller = new AbortController();
     fetch('/api/ai-agents', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: aiRequestHeaders(),
       body: JSON.stringify({ query: q, agentMode: 'auto', lang: language }),
       signal: controller.signal,
     })
@@ -257,7 +259,7 @@ function StudioInner() {
     try {
       const r = await fetch('/api/ai-document', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: aiRequestHeaders(),
         body: JSON.stringify({ text: docText }),
       });
       const d = await r.json();
@@ -377,9 +379,12 @@ function StudioInner() {
             </div>
 
             {error && (
-              <p role="alert" style={{ color: '#fca5a5', marginTop: 16 }}>
-                {error}
-              </p>
+              <div style={{ marginTop: 16, display: 'grid', gap: 10 }}>
+                <p role="alert" style={{ color: '#fca5a5', margin: 0 }}>
+                  {error}
+                </p>
+                <AiAccessGateBanner errorMessage={error} onUnlocked={() => { setError(''); execute(query, mode); }} />
+              </div>
             )}
 
             {result && (

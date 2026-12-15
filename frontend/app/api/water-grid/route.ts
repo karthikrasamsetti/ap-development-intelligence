@@ -1,4 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { getCachedJson, setCachedJson } from '@/lib/cacheStore';
+import { checkRateLimit, getClientIp, hashClientIp, rateLimitHeaders } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -183,7 +185,29 @@ const RESERVOIRS: ReservoirSpec[] = [
   },
 ];
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const rl = await checkRateLimit({
+    scope: 'public-water',
+    identifier: hashClientIp(getClientIp(req)),
+    limit: 60,
+    windowSec: 60,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Rate limit exceeded. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429, headers: rateLimitHeaders(rl) }
+    );
+  }
+
+  const cacheKey = 'apdi:water-grid:v1';
+  const cached = await getCachedJson<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    return NextResponse.json(
+      { ...cached, cached: true },
+      { headers: { ...rateLimitHeaders(rl), 'X-Cache': 'HIT', 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }
+    );
+  }
+
   const backendUrl = process.env.APDI_API_URL || process.env.BACKEND_URL || '';
   if (backendUrl) {
     try {
@@ -247,12 +271,22 @@ export async function GET() {
     };
   });
 
-  return NextResponse.json({
+  const payload = {
     count: items.length,
     liveCatchment,
     dataNotice:
       'Gross TMC capacity, ayacut & hydro MW reflect statutory CWC / APWRIMS / PPA specs; catchment rainfall is live from Open-Meteo; real-time dam gate readings require APWRIMS / CWC portals.',
     items,
     updatedAt: new Date().toISOString(),
+  };
+
+  await setCachedJson(cacheKey, payload, 600);
+
+  return NextResponse.json(payload, {
+    headers: {
+      ...rateLimitHeaders(rl),
+      'X-Cache': 'MISS',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+    },
   });
 }

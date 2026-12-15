@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { guardAiRequest, recordAiInvocation, sanitizePromptInput } from '@/lib/aiGate';
+import { buildCacheKey, getCachedJson, setCachedJson } from '@/lib/cacheStore';
 import {
   AP_ELECTORAL_SUMMARY,
   ASSEMBLY_CONSTITUENCIES,
@@ -61,21 +63,80 @@ function scoreMatch(haystack: string, terms: string[]): number {
 
 export async function POST(req: NextRequest) {
   const startedAt = Date.now();
+  const gate = await guardAiRequest(req, 'ai-agents');
+  if (!gate.ok) return gate.response;
+
   const streamMode = req.nextUrl.searchParams.get('stream') === '1';
   let query = '';
   let agentMode: AgentMode = 'auto';
   try {
     const body = await req.json();
-    query = String(body.query || body.question || '').trim().slice(0, 500);
+    query = sanitizePromptInput(body.query || body.question || '', 500);
     if (['auto', 'historian', 'future', 'tourism', 'district', 'verifier'].includes(body.agentMode)) {
       agentMode = body.agentMode;
     }
   } catch {
-    return NextResponse.json({ error: 'Invalid request JSON.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid request JSON.' }, { status: 400, headers: gate.headers });
   }
 
   if (query.length < 3) {
-    return NextResponse.json({ error: 'Please enter at least 3 characters for the AI agents.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Please enter at least 3 characters for the AI agents.' },
+      { status: 400, headers: gate.headers }
+    );
+  }
+
+  const cacheKey = buildCacheKey('ai-agents', {
+    q: query.toLowerCase(),
+    agentMode,
+    engine: gate.allowOpenAi ? 'auto' : 'grounded',
+  });
+  const cachedPayload = await getCachedJson<{
+    query: string;
+    agentMode: AgentMode;
+    engine: string;
+    synthesis: string;
+    cards: AgentCard[];
+    trace: AgentStep[];
+    tourismPortal: string;
+    notice: string;
+  }>(cacheKey);
+
+  if (cachedPayload) {
+    await recordAiInvocation({
+      route: 'ai-agents',
+      detail: query,
+      engine: `${cachedPayload.engine} (cached)`,
+      status: 200,
+      cached: true,
+    });
+    if (streamMode) {
+      const encoder = new TextEncoder();
+      const sse = new ReadableStream({
+        async start(controller) {
+          const send = (event: string, data: unknown) => {
+            controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+          };
+          for (const step of cachedPayload.trace || []) send('trace', step);
+          send('token', { text: cachedPayload.synthesis || '' });
+          send('done', { ...cachedPayload, cached: true });
+          controller.close();
+        },
+      });
+      return new Response(sse, {
+        headers: {
+          ...gate.headers,
+          'X-Cache': 'HIT',
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          Connection: 'keep-alive',
+        },
+      });
+    }
+    return NextResponse.json(
+      { ...cachedPayload, cached: true },
+      { headers: { ...gate.headers, 'X-Cache': 'HIT', 'Cache-Control': 'no-store' } }
+    );
   }
 
   // Optional pass-through to FastAPI LangGraph Multi-Agent backend if running
@@ -438,10 +499,11 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // 6. Optional OpenAI grounded synthesis if OPENAI_API_KEY is configured
+  // 6. Optional OpenAI grounded synthesis if allowed by Admin gate & OPENAI_API_KEY
   let synthesis = '';
   let engineMode = 'multi-agent-grounded-knowledge';
-  const openaiKey = process.env.OPENAI_API_KEY;
+  let usedOpenAi = false;
+  const openaiKey = gate.allowOpenAi ? process.env.OPENAI_API_KEY : undefined;
   if (openaiKey && cards.length > 0) {
     try {
       const llmRes = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -478,6 +540,7 @@ export async function POST(req: NextRequest) {
         if (content) {
           synthesis = content;
           engineMode = 'multi-agent-openai-langgraph';
+          usedOpenAi = true;
         }
       }
     } catch {
@@ -522,6 +585,16 @@ export async function POST(req: NextRequest) {
       'Multi-Agent APDI Orchestrator separates curated AP historical/official knowledge, APTDC tourism circuits, and live media headlines.',
   };
 
+  await setCachedJson(cacheKey, payload, 6 * 3600);
+  await recordAiInvocation({
+    route: 'ai-agents',
+    detail: query,
+    engine: engineMode,
+    status: 200,
+    cached: false,
+    usedOpenAi,
+  });
+
   if (streamMode) {
     const encoder = new TextEncoder();
     const sse = new ReadableStream({
@@ -544,6 +617,8 @@ export async function POST(req: NextRequest) {
     });
     return new Response(sse, {
       headers: {
+        ...gate.headers,
+        'X-Cache': 'MISS',
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache, no-transform',
         Connection: 'keep-alive',
@@ -551,5 +626,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  return NextResponse.json(payload, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json(payload, {
+    headers: { ...gate.headers, 'X-Cache': 'MISS', 'Cache-Control': 'no-store' },
+  });
 }

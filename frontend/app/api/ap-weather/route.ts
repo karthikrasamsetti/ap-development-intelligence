@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp, hashClientIp, rateLimitHeaders } from '@/lib/rateLimit';
 import { DISTRICT_COORDS } from '@/lib/apGeoPins';
 import { DISTRICT_DOSSIERS } from '@/lib/apKnowledge';
 
@@ -104,6 +105,19 @@ function backendBase(): string | null {
 }
 
 export async function GET(req: NextRequest) {
+  const rl = await checkRateLimit({
+    scope: 'public-weather',
+    identifier: hashClientIp(getClientIp(req)),
+    limit: 60,
+    windowSec: 60,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Rate limit exceeded. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429, headers: rateLimitHeaders(rl) }
+    );
+  }
+
   const mode = req.nextUrl.searchParams.get('mode') || 'single';
   const cache = globalCache.__apWeatherCache!;
 

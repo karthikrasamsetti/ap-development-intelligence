@@ -1,6 +1,7 @@
 from .daily_news_api import router as daily_news_router
 from .unified_feed_api import router as unified_feed_router
 from .publication_moderation_api import router as publication_moderation_router
+import os
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Literal
@@ -13,7 +14,9 @@ from .db import get_db
 from .models import Development as DevelopmentRow
 
 app = FastAPI(title='AP Development Intelligence API', version='0.2.0')
-app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:3000', 'http://127.0.0.1:3000'], allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
+_raw_origins = os.getenv('APDI_CORS_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000')
+_cors_origins = [o.strip() for o in _raw_origins.split(',') if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=_cors_origins, allow_credentials=True, allow_methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], allow_headers=['*'])
 
 class Source(BaseModel):
     title: str
@@ -122,7 +125,9 @@ from .verified_qa_v33_api import router as verified_qa_v33_router
 app.include_router(verified_qa_v33_router)
 
 from .security_v34 import install_security
+from .rate_limit import install_rate_limit
 install_security(app)
+install_rate_limit(app)
 
 app.include_router(unified_feed_router)
 app.include_router(publication_moderation_router)

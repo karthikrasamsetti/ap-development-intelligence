@@ -143,3 +143,26 @@ test('Focus UI launcher, Governance milestone tracker & UAE 7-Emirates Twin exis
   const sitemapSrc = fs.readFileSync(path.join(root, 'app/sitemap.ts'), 'utf8');
   assert.ok(sitemapSrc.includes("'/uae'"));
 });
+
+test('Rate limit, caching, security headers, Admin Console & deployment docs exist', () => {
+  for (const rel of [
+    'lib/runtimeStore.ts',
+    'lib/rateLimit.ts',
+    'lib/cacheStore.ts',
+    'lib/adminAuth.ts',
+    'lib/aiGate.ts',
+    'lib/aiClientAuth.ts',
+    'components/AiAccessGateBanner.tsx',
+    'app/api/ai-access/route.ts',
+    'app/api/admin/session/route.ts',
+    'app/api/admin/control/route.ts',
+    'app/admin/page.tsx',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `Missing security/admin file: ${rel}`);
+  }
+  const nextCfg = fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8');
+  assert.ok(nextCfg.includes('Content-Security-Policy'));
+  assert.ok(nextCfg.includes('X-Frame-Options'));
+  assert.ok(fs.existsSync(path.join(root, '../backend/app/rate_limit.py')));
+  assert.ok(fs.existsSync(path.join(root, '../docs/DEPLOYMENT.md')));
+});

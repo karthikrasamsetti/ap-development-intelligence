@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { buildCacheKey, getCachedJson, setCachedJson } from '@/lib/cacheStore';
+import { checkRateLimit, getClientIp, hashClientIp, rateLimitHeaders } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +14,28 @@ type NewsItem = {
 };
 
 export async function GET(req: NextRequest) {
+  const rl = await checkRateLimit({
+    scope: 'public-digest',
+    identifier: hashClientIp(getClientIp(req)),
+    limit: 60,
+    windowSec: 60,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Rate limit exceeded. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429, headers: rateLimitHeaders(rl) }
+    );
+  }
+
   const district = (req.nextUrl.searchParams.get('district') || '').trim().toLowerCase();
+  const cacheKey = buildCacheKey('news-digest', { district });
+  const cached = await getCachedJson<Record<string, unknown>>(cacheKey);
+  if (cached) {
+    return NextResponse.json(cached, {
+      headers: { ...rateLimitHeaders(rl), 'X-Cache': 'HIT', 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
+    });
+  }
+
   try {
     const origin = new URL(req.url).origin;
     const res = await fetch(`${origin}/api/ap-pulse`, {
@@ -43,13 +66,18 @@ export async function GET(req: NextRequest) {
       buckets.summits.length ? `${buckets.summits.length} summit/conference headlines (${buckets.summits[0].title})` : null,
     ].filter(Boolean);
 
-    return NextResponse.json({
+    const digestPayload = {
       total: items.length,
       district: district || 'Statewide',
       takeaways,
       counts: Object.fromEntries(Object.entries(buckets).map(([k, v]) => [k, v.length])),
       topStories: items.slice(0, 6),
       generatedAt: new Date().toISOString(),
+    };
+    await setCachedJson(cacheKey, digestPayload, 600);
+
+    return NextResponse.json(digestPayload, {
+      headers: { ...rateLimitHeaders(rl), 'X-Cache': 'MISS', 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
     });
   } catch {
     return NextResponse.json({
