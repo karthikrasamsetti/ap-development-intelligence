@@ -165,8 +165,22 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
       e.preventDefault();
       setInstallPromptEvt(e as unknown as { prompt: () => Promise<void> });
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setToolsOpen(false);
+        setWatchOpen(false);
+        setTourOpen(false);
+      }
+    };
+    const onDocClick = () => setToolsOpen(false);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('click', onDocClick);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('click', onDocClick);
+    };
   }, []);
   const open = openedAt === path;
   const {
@@ -431,7 +445,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
               {theme === 'light' ? '☾ Dark' : theme === 'dark' ? '✦ Holo' : '☀ Light'}
             </button>
 
-            <div style={{ position: 'relative' }}>
+            <div style={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
                 onClick={() => setToolsOpen((v) => !v)}

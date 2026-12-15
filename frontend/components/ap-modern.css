@@ -28,12 +28,13 @@
   --ap-radius-lg: 24px;
 }
 
-/* Unified Font & Pattern Enforcement across all routes */
+/* Unified Font, Accessibility & Tabular Stability across all routes */
 html,
 body {
-  font-family: var(--ap-font-sans);
+  font-family: var(--ap-font-sans), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: var(--ap-bg);
   color: var(--ap-ink);
+  -webkit-font-smoothing: antialiased;
 }
 
 .ap-shell,
@@ -41,12 +42,34 @@ body {
 .ap-shell input,
 .ap-shell select,
 .ap-shell textarea {
-  font-family: var(--ap-font-sans);
+  font-family: var(--ap-font-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.ap-shell button,
+.ap-shell a,
+.ap-shell select {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.ap-shell button:focus-visible,
+.ap-shell a:focus-visible,
+.ap-shell input:focus-visible,
+.ap-shell select:focus-visible,
+.ap-shell textarea:focus-visible {
+  outline: 2px solid #14b8a6;
+  outline-offset: 2px;
+}
+
+.ap-portal td,
+.ap-portal th {
+  font-variant-numeric: tabular-nums;
 }
 
 .ap-shell h1,
 .ap-shell h2 {
-  font-family: var(--ap-font-display);
+  font-family: var(--ap-font-display), 'Georgia', serif;
+  letter-spacing: -0.02em;
 }
 
 .ap-select,
@@ -222,11 +245,11 @@ body {
 .ap-shell {
   display: grid;
   grid-template-columns: 274px minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--ap-bg);
   color: var(--ap-ink);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  transition: grid-template-columns 0.22s ease;
+  font-family: var(--ap-font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: grid-template-columns 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ap-shell.collapsed {
@@ -1215,7 +1238,7 @@ body {
 .ap-copilot-fab {
   position: fixed;
   right: 22px;
-  bottom: 22px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
   z-index: 50;
   display: inline-flex;
   align-items: center;
@@ -1234,9 +1257,9 @@ body {
 .ap-copilot-drawer {
   position: fixed;
   right: 22px;
-  bottom: 78px;
+  bottom: calc(74px + env(safe-area-inset-bottom));
   width: min(440px, calc(100vw - 28px));
-  max-height: 76vh;
+  max-height: 76dvh;
   z-index: 50;
   background: #ffffff;
   border: 1px solid var(--ap-line-strong);
@@ -1313,7 +1336,21 @@ body {
     border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
   .ap-topbar {
-    display: none;
+    position: static;
+    padding: 8px 14px;
+    gap: 8px;
+  }
+  .ap-topbar-status {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ap-topbar-status select {
+    max-width: none !important;
+    flex: 1;
+  }
+  .ap-topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 }
 
@@ -1326,6 +1363,13 @@ body {
   }
   .ap-hero-visual {
     min-height: 300px;
+  }
+  .ap-input,
+  .ap-select,
+  .ap-portal input,
+  .ap-portal select,
+  .ap-portal textarea {
+    font-size: 16px;
   }
 }
 
@@ -1393,26 +1437,28 @@ body {
 
 .ap-card,
 .ap-kpi-card {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
 }
 
-.ap-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--ap-shadow-md);
-}
-
-.ap-kpi-card:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .ap-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ap-shadow-md);
+  }
+  .ap-kpi-card:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .ap-btn,
 .ap-chip-btn,
 .ap-tab-btn {
-  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .ap-btn:active,
-.ap-chip-btn:active {
+.ap-chip-btn:active,
+.ap-tab-btn:active {
   transform: scale(0.97);
 }
 
@@ -1559,6 +1605,26 @@ html[data-theme='holo'] .ap-section-head h2 {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+html[data-theme='holo'] .ap-portal h1 em,
+html[data-theme='holo'] .ap-portal h2 em {
+  -webkit-text-fill-color: #5eead4;
+}
+
+html[data-theme='dark'] .ap-portal table th,
+html[data-theme='dark'] .ap-portal table td,
+html[data-theme='holo'] .ap-portal table th,
+html[data-theme='holo'] .ap-portal table td {
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+html[data-theme='dark'] .ap-portal code,
+html[data-theme='holo'] .ap-portal code {
+  background: rgba(94, 234, 212, 0.14);
+  color: #99f6e4;
+  padding: 1px 5px;
+  border-radius: 5px;
 }
 
 html[data-theme='holo'] .ap-sat-banner h1,
@@ -1732,7 +1798,7 @@ html[data-theme='holo'] .ap-ticker-bar {
 .ap-toast {
   position: fixed;
   left: 24px;
-  bottom: 24px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
   z-index: 80;
   display: inline-flex;
   align-items: center;
@@ -1749,6 +1815,7 @@ html[data-theme='holo'] .ap-ticker-bar {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ap-main-col,
   .ap-skeleton,
   .ap-ticker-track,
   .ap-toast {
