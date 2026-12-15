@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getConfiguredAdminToken, isAdminRequest } from '@/lib/adminAuth';
 import { flushAllCaches, getMemoryCacheStats } from '@/lib/cacheStore';
+import { getServerEnv } from '@/lib/rootEnv';
 import {
   generateAiPasskey,
   getControlState,
@@ -16,10 +17,10 @@ const noStore = { 'Cache-Control': 'no-store' };
 function envReadiness() {
   return {
     adminTokenConfigured: Boolean(getConfiguredAdminToken()),
-    openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
+    openaiConfigured: Boolean(getServerEnv('OPENAI_API_KEY')),
     upstashRedisConfigured: hasUpstashRedis(),
-    backendConfigured: Boolean(process.env.APDI_API_URL || process.env.BACKEND_URL),
-    siteUrlConfigured: Boolean(process.env.NEXT_PUBLIC_SITE_URL),
+    backendConfigured: Boolean(getServerEnv('APDI_API_URL') || getServerEnv('BACKEND_URL')),
+    siteUrlConfigured: Boolean(getServerEnv('NEXT_PUBLIC_SITE_URL')),
   };
 }
 
