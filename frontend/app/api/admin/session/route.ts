@@ -22,6 +22,13 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!getConfiguredAdminToken()) {
+    return NextResponse.json(
+      { error: 'APDI_ADMIN_TOKEN is not configured (must be >= 12 chars, non-default).' },
+      { status: 503, headers: noStore }
+    );
+  }
+
   const ipHash = hashClientIp(getClientIp(req));
   const rl = await checkRateLimit({
     scope: 'admin-login',
@@ -33,13 +40,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: `Too many failed/repeated login attempts. Retry in ${rl.retryAfterSec}s.` },
       { status: 429, headers: { ...noStore, ...rateLimitHeaders(rl) } }
-    );
-  }
-
-  if (!getConfiguredAdminToken()) {
-    return NextResponse.json(
-      { error: 'APDI_ADMIN_TOKEN is not configured (must be >= 12 chars, non-default).' },
-      { status: 503, headers: noStore }
     );
   }
 
@@ -59,12 +59,13 @@ export async function POST(req: NextRequest) {
   }
 
   const cookieVal = createAdminSessionCookie();
+  const isHttps = req.headers.get('x-forwarded-proto') === 'https' || req.nextUrl.protocol === 'https:';
   const res = NextResponse.json({ ok: true, authenticated: true }, { headers: noStore });
   if (cookieVal) {
     res.cookies.set(ADMIN_SESSION_COOKIE, cookieVal, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: isHttps,
       path: '/',
       maxAge: 12 * 60 * 60,
     });
@@ -72,12 +73,13 @@ export async function POST(req: NextRequest) {
   return res;
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  const isHttps = req.headers.get('x-forwarded-proto') === 'https' || req.nextUrl.protocol === 'https:';
   const res = NextResponse.json({ ok: true, authenticated: false }, { headers: noStore });
   res.cookies.set(ADMIN_SESSION_COOKIE, '', {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isHttps,
     path: '/',
     maxAge: 0,
   });

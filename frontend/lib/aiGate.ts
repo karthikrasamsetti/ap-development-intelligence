@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from './adminAuth';
 import { checkRateLimit, getClientIp, hashClientIp, rateLimitHeaders } from './rateLimit';
+import { getServerEnv } from './rootEnv';
 import { getControlState, mutateControlState, type AiAccessMode } from './runtimeStore';
 
 export type AiGateSuccess = {
@@ -143,7 +144,7 @@ export async function guardAiRequest(
   // 4. Budget & Engine Check
   const allowOpenAi =
     state.aiEngineMode === 'auto' &&
-    Boolean(process.env.OPENAI_API_KEY) &&
+    Boolean(getServerEnv('OPENAI_API_KEY')) &&
     state.telemetry.openAiCallsToday < state.aiDailyOpenAiCap;
 
   await mutateControlState((s) => {

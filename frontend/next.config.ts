@@ -1,4 +1,29 @@
+import fs from 'fs';
+import path from 'path';
 import type { NextConfig } from 'next';
+
+// Hydrate server env from repository root ../.env when running from frontend/
+try {
+  const rootEnv = path.resolve(process.cwd(), '../.env');
+  if (fs.existsSync(rootEnv)) {
+    for (const line of fs.readFileSync(rootEnv, 'utf8').split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq <= 0) continue;
+      const k = t.slice(0, eq).trim();
+      let v = t.slice(eq + 1).trim();
+      if (v.length >= 2 && ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'")))) {
+        v = v.slice(1, -1);
+      }
+      if (k && !process.env[k] && v) {
+        process.env[k] = v;
+      }
+    }
+  }
+} catch {
+  // ignore when root .env is absent (e.g., cloud deploys)
+}
 
 const isDev = process.env.NODE_ENV !== 'production';
 

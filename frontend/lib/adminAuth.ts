@@ -1,11 +1,12 @@
 import crypto from 'crypto';
 import type { NextRequest } from 'next/server';
+import { getServerEnv } from './rootEnv';
 
 export const ADMIN_SESSION_COOKIE = 'apdi_admin_session';
 const PLACEHOLDER_TOKENS = new Set(['', 'replace-with-your-generated-token', 'changeme', 'admin']);
 
 export function getConfiguredAdminToken(): string | null {
-  const token = (process.env.APDI_ADMIN_TOKEN || '').trim();
+  const token = (getServerEnv('APDI_ADMIN_TOKEN') || '').trim();
   if (!token || token.length < 12 || PLACEHOLDER_TOKENS.has(token.toLowerCase())) {
     return null;
   }
