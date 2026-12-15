@@ -1,0 +1,69 @@
+name: APDI Daily Free Data Collector
+
+on:
+  schedule:
+    # 08:00 AM IST (02:30 UTC) every day — runs free on GitHub Actions
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force re-check even if source interval has not elapsed'
+        type: boolean
+        default: true
+      seed_starter:
+        description: 'Idempotently seed starter verified AP records into Postgres'
+        type: boolean
+        default: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API_URL: ${{ vars.APDI_API_URL || 'https://apdi-api.onrender.com' }}
+      ADMIN_TOKEN: ${{ secrets.APDI_ADMIN_TOKEN }}
+
+    steps:
+      - name: Verify APDI_ADMIN_TOKEN secret is configured
+        run: |
+          if [ -z "$ADMIN_TOKEN" ]; then
+            echo "::error::Missing repository secret APDI_ADMIN_TOKEN. Add it in GitHub Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Wake Render free-tier API
+        run: |
+          for i in $(seq 1 18); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$API_URL/health" || true)
+            echo "Attempt $i -> HTTP $code"
+            if [ "$code" = "200" ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Render API did not respond with 200 OK on /health"
+          exit 1
+
+      - name: Seed starter AP records (optional)
+        if: ${{ inputs.seed_starter == true }}
+        run: |
+          curl -fsS --max-time 30 -X POST "$API_URL/api/v1/admin/monitor/seed-starter" \
+            -H "X-Admin-Token: $ADMIN_TOKEN" \
+            -H "Content-Type: application/json"
+          echo ""
+
+      - name: Run daily portal monitor and same-host discovery scan
+        run: |
+          FORCE_FLAG="${{ inputs.force != false && 'true' || 'false' }}"
+          curl -fsS --max-time 180 -X POST "$API_URL/api/v1/admin/monitor/collect-daily" \
+            -H "X-Admin-Token: $ADMIN_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"force\": $FORCE_FLAG, \"scan_links\": true}" | tee collect_result.json
+          echo ""
+
+      - name: Summarize public news and dashboard status
+        run: |
+          echo "### Daily News Counts"
+          curl -fsS --max-time 20 "$API_URL/api/v1/public/daily-news?limit=5" | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps(d.get('counts', {}), indent=2))"
+          echo "### Dashboard Mode & Metrics"
+          curl -fsS --max-time 20 "$API_URL/api/v1/dashboard" | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps({'data_mode': d.get('data_mode'), 'metrics': d.get('metrics')}, indent=2))"
