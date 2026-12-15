@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: apdi-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APDI_ADMIN_TOKEN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: APDI_AUTO_MIGRATE
+        value: "1"
+      - key: APDI_CORS_ORIGINS
+        value: https://ap-development-intelligence.vercel.app,http://localhost:3000,http://127.0.0.1:3000
+      - key: APDI_PUBLIC_RPM
+        value: "90"
+      - key: APDI_AI_RPM
+        value: "15"
