@@ -18,6 +18,7 @@ import {
   type PartyCode,
   type ReservationType,
 } from '../../lib/apElectoral';
+import { downloadInfographicPng } from '../../lib/apExportCard';
 import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
 
 const PARTY_COLORS: Record<PartyCode, { bg: string; fg: string; border: string }> = {
@@ -573,9 +574,34 @@ export default function ConstituenciesPage() {
               <SourceBadge tier="Statutory Dataset" label="2011 Census Residuary AP (4.958 Cr) · Current 175 MLA / 25 MP" href="/sources" />
               <SourceBadge tier="Illustrative Sim" label="50% National Delimitation Model (263 MLA / 38 MP) & Sec. 26 (225)" href="/sources" />
             </div>
-            <button type="button" className="ap-chip-btn primary" onClick={exportDelimitationCsv}>
-              Download Delimitation CSV ↓
-            </button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="ap-chip-btn"
+                onClick={() =>
+                  downloadInfographicPng({
+                    filename: `ap-delimitation-${targetMlas}mla-${targetMps}mp-card.png`,
+                    eyebrow: `AP DELIMITATION SIMULATOR · ${delimModel.toUpperCase()}`,
+                    title: `175 → ${targetMlas} MLAs · 25 → ${targetMps} MPs`,
+                    subtitle: `${selectedDistrict || 'All 28 Districts'} · Majority ${delimPackage.summary.majorityMlas} · National LS ~${delimPackage.summary.nationalLsSharePct}%`,
+                    metrics: [
+                      { label: 'Assembly MLAs', value: `175 → ${targetMlas} (+${delimPackage.summary.netMlaAdded})` },
+                      { label: 'Lok Sabha MPs', value: `25 → ${targetMps} (+${delimPackage.summary.netMpAdded})` },
+                      { label: 'Women 33% Est.', value: `${delimPackage.summary.womenMlas33} MLA / ${delimPackage.summary.womenMps33} MP` },
+                      { label: 'SC / ST Est.', value: `SC ~${delimPackage.summary.scEstimatedMlas} · ST ~${delimPackage.summary.stEstimatedMlas}` },
+                      { label: 'People / MLA (2011)', value: `${delimPackage.summary.peoplePerMla2011Lakh} Lakh` },
+                      { label: 'People / MP (2011)', value: `${delimPackage.summary.peoplePerMp2011Lakh} Lakh` },
+                    ],
+                    footer: 'Illustrative Delimitation Model · Andhra Pradesh Development Intelligence (APDI)',
+                  })
+                }
+              >
+                ⬇ Export PNG Card
+              </button>
+              <button type="button" className="ap-chip-btn primary" onClick={exportDelimitationCsv}>
+                Download Delimitation CSV ↓
+              </button>
+            </div>
           </div>
 
           <div className="ap-kpi-strip" style={{ marginBottom: 0 }}>

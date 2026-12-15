@@ -152,16 +152,16 @@ export default function ResearchNotebookPage() {
           </div>
         </div>
 
-        <div style={{ position: 'relative', zIndex: 1, height: 215, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)' }}>
-          <APSmartImage
-            src={selectedDistrict ? getDistrictMedia(selectedDistrict, activeDossier.region) : AP_MEDIA.lepakshiHeritage}
-            district={selectedDistrict || 'Visakhapatnam'}
-            alt="Research Dossier Cover"
-          />
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(4,14,23,0.84), transparent 55%)', display: 'flex', alignItems: 'flex-end', padding: 16 }}>
-            <div style={{ color: '#fff', fontWeight: 700, fontSize: 14 }}>
-              Focus Dossier: {activeDossier.name} ({activeDossier.region})
-            </div>
+        <div style={{ position: 'relative', zIndex: 1, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)', background: '#07141f' }}>
+          <div style={{ position: 'relative', height: 200 }}>
+            <APSmartImage
+              src={selectedDistrict ? getDistrictMedia(selectedDistrict, activeDossier.region) : AP_MEDIA.lepakshiHeritage}
+              district={selectedDistrict || 'Visakhapatnam'}
+              alt="Research Dossier Cover"
+            />
+          </div>
+          <div style={{ padding: '10px 14px', color: '#cbd5e1', fontWeight: 700, fontSize: 13 }}>
+            Focus Dossier: {activeDossier.name} ({activeDossier.region})
           </div>
         </div>
       </section>

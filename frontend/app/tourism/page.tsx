@@ -174,7 +174,9 @@ export default function TourismPage() {
         </div>
 
         <div className="ap-hero-visual">
-          <APSmartImage src="/media/ap-gandikota-canyon.webp" alt="Gandikota Gorge in Andhra Pradesh" district={selectedDistrict} presetKey="gandikotaCanyon" />
+          <div className="ap-hero-photo-frame">
+            <APSmartImage src="/media/ap-gandikota-canyon.webp" alt="Gandikota Gorge in Andhra Pradesh" caption="APTDC · Gandikota, Araku, Tirupati, Konaseema & Vizag" district={selectedDistrict} presetKey="gandikotaCanyon" />
+          </div>
           <div className="ap-hero-visual-overlay">
             <div className="ap-visual-top">
               <span className="ap-glass-pill">

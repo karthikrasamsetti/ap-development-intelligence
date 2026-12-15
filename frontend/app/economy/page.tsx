@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import APSmartImage from '../../components/APSmartImage';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import TransitCalculator from '../../components/TransitCalculator';
@@ -13,6 +14,30 @@ import { AP_FISCAL_BUDGET, AP_UNIVERSITIES } from '../../lib/apPhase2';
 
 export default function EconomyPage() {
   const { selectedDistrict, setSelectedDistrict, districtLabel } = useDistrictFilter();
+  const [portWeather, setPortWeather] = useState<Record<string, { tempC: number | null; windKmh: number | null; rainProbPct: number | null; condition: string }>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/ap-weather?mode=grid')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (cancelled || !Array.isArray(d?.items)) return;
+        const map: Record<string, { tempC: number | null; windKmh: number | null; rainProbPct: number | null; condition: string }> = {};
+        for (const row of d.items) {
+          map[row.district] = {
+            tempC: row.temperatureC ?? null,
+            windKmh: row.windKmh ?? null,
+            rainProbPct: row.rainProbPct ?? null,
+            condition: row.condition || '',
+          };
+        }
+        setPortWeather(map);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const airports = SATELLITE_PINS.filter(
     (p) => p.category === 'airport' && (!selectedDistrict || p.district.toLowerCase() === selectedDistrict.toLowerCase())
@@ -140,17 +165,38 @@ export default function EconomyPage() {
             <h3 style={{ margin: '6px 0 12px' }}>Major &amp; Greenfield Seaports</h3>
             {ports.length ? (
               <div style={{ display: 'grid', gap: 10 }}>
-                {ports.map((p) => (
-                  <div key={p.id} style={{ paddingBottom: 10, borderBottom: '1px solid var(--ap-line)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                      <strong>{p.name}</strong>
-                      <span style={{ color: 'var(--ap-teal-dark)', fontWeight: 700, fontSize: 11 }}>{p.badge}</span>
+                {ports.map((p) => {
+                  const pw = portWeather[p.district];
+                  const highWind = pw?.windKmh != null && pw.windKmh >= 35;
+                  return (
+                    <div key={p.id} style={{ paddingBottom: 10, borderBottom: '1px solid var(--ap-line)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, gap: 8, flexWrap: 'wrap' }}>
+                        <strong>{p.name}</strong>
+                        <span style={{ color: 'var(--ap-teal-dark)', fontWeight: 700, fontSize: 11 }}>{p.badge}</span>
+                      </div>
+                      <small style={{ color: 'var(--ap-muted)', display: 'block', marginBottom: 4 }}>
+                        {p.district} · {p.summary}
+                      </small>
+                      {pw && (
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 11, fontWeight: 700 }}>
+                          <span className="ap-chip-pill">
+                            🌊 {pw.windKmh ?? '—'} km/h wind · {pw.tempC ?? '—'}°C · {pw.condition || 'Live'}
+                          </span>
+                          <span
+                            style={{
+                              padding: '2px 8px',
+                              borderRadius: 999,
+                              background: highWind ? 'rgba(239,68,68,0.16)' : 'rgba(13,148,136,0.14)',
+                              color: highWind ? '#ef4444' : 'var(--ap-teal-dark)',
+                            }}
+                          >
+                            {highWind ? '⚠ High Coastal Wind Watch' : '✓ Normal Marine Berth Window'}
+                          </span>
+                        </div>
+                      )}
                     </div>
-                    <small style={{ color: '#64748b' }}>
-                      {p.district} · {p.summary}
-                    </small>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <p style={{ fontSize: 13, color: '#64748b' }}>No coastal port located directly inside {selectedDistrict}.</p>

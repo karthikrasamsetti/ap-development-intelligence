@@ -110,12 +110,12 @@ export default function PublicImpactPage() {
           </div>
         </div>
 
-        <div style={{ position: 'relative', zIndex: 1, height: 220, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)' }}>
-          <APSmartImage src={coverImg} alt="Andhra Pradesh Citizen Impact & Livelihoods" district={selectedDistrict} />
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(4,14,23,0.84), transparent 55%)', display: 'flex', alignItems: 'flex-end', padding: 16 }}>
-            <div style={{ color: '#fff', fontWeight: 700, fontSize: 14 }}>
-              {selectedDistrict ? `${selectedDistrict} Community Outcomes` : 'Education · Water · Clean Energy · Artisan Livelihoods'}
-            </div>
+        <div style={{ position: 'relative', zIndex: 1, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)', background: '#07141f' }}>
+          <div style={{ position: 'relative', height: 210 }}>
+            <APSmartImage src={coverImg} alt="Andhra Pradesh Citizen Impact & Livelihoods" district={selectedDistrict} />
+          </div>
+          <div style={{ padding: '10px 14px', color: '#cbd5e1', fontWeight: 700, fontSize: 13 }}>
+            {selectedDistrict ? `${selectedDistrict} Community Outcomes` : 'Education · Water · Clean Energy · Artisan Livelihoods'}
           </div>
         </div>
       </section>

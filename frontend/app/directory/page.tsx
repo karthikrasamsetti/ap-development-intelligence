@@ -8,11 +8,12 @@ import SourceBadge from '../../components/SourceBadge';
 import {
   AP_DISTRICT_TOWN_ATLAS,
   AP_SPIRITUAL_CIRCUITS,
+  AP_SPORTS_AND_INNOVATION,
   AP_STATE_SYMBOLS,
   AP_TRANSPORT_CORRIDORS,
 } from '../../lib/apDirectory';
 
-type DirTab = 'towns' | 'symbols' | 'transport' | 'spiritual';
+type DirTab = 'towns' | 'symbols' | 'transport' | 'spiritual' | 'innovation';
 
 export default function APDirectoryPage() {
   const { selectedDistrict, setSelectedDistrict, districtLabel } = useDistrictFilter();
@@ -64,6 +65,14 @@ export default function APDirectoryPage() {
       [s.category, s.name, s.teluguName, s.scientificOrOrigin, s.significance].join(' ').toLowerCase().includes(query)
     );
   }, [query]);
+
+  const sportsInnovation = useMemo(() => {
+    return AP_SPORTS_AND_INNOVATION.filter((item) => {
+      if (selectedDistrict && item.district.toLowerCase() !== selectedDistrict.toLowerCase()) return false;
+      if (!query) return true;
+      return [item.name, item.domain, item.district, item.milestone, item.detail].join(' ').toLowerCase().includes(query);
+    });
+  }, [selectedDistrict, query]);
 
   return (
     <main className="ap-portal">
@@ -121,6 +130,9 @@ export default function APDirectoryPage() {
           </button>
           <button type="button" className={`ap-tab-btn ${tab === 'symbols' ? 'active' : ''}`} onClick={() => setTab('symbols')}>
             Official State Symbols ({symbols.length})
+          </button>
+          <button type="button" className={`ap-tab-btn ${tab === 'innovation' ? 'active' : ''}`} onClick={() => setTab('innovation')}>
+            Sports, Cinema &amp; Startups ({sportsInnovation.length})
           </button>
         </div>
       </section>
@@ -224,6 +236,32 @@ export default function APDirectoryPage() {
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ap-teal-dark)' }}>{sym.teluguName}</div>
               <small style={{ color: 'var(--ap-muted)' }}>{sym.scientificOrOrigin}</small>
               <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>{sym.significance}</p>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {tab === 'innovation' && (
+        <section className="ap-grid-2">
+          {sportsInnovation.map((item) => (
+            <article key={item.name} className="ap-card" style={{ padding: 20, display: 'grid', gap: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="ap-card-meta">{item.domain}</span>
+                <span className="ap-chip-pill">{item.district}</span>
+              </div>
+              <h3 style={{ margin: 0 }}>{item.name}</h3>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ap-teal-dark)' }}>{item.milestone}</div>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>{item.detail}</p>
+              <div className="ap-card-foot">
+                <button
+                  type="button"
+                  className="ap-chip-btn"
+                  style={{ padding: '3px 9px', fontSize: 11 }}
+                  onClick={() => setSelectedDistrict(item.district)}
+                >
+                  Scope {item.district}
+                </button>
+              </div>
             </article>
           ))}
         </section>
