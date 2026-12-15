@@ -3,21 +3,26 @@ import { getDistrictMedia, resolvePhotoQuery, type LivePhotoItem } from '../../.
 
 export const dynamic = 'force-dynamic';
 
-const PRESET_QUERIES: Record<string, string> = {
-  general: 'Andhra Pradesh landscape Eastern Ghats',
-  investments: 'Visakhapatnam port industrial Andhra Pradesh',
-  projects: 'Amaravati Andhra Pradesh',
-  summits: 'Visakhapatnam beach skyline',
-  schemes: 'Andhra Pradesh rural village paddy',
-  impact: 'Andhra Pradesh handloom textile craft',
-  districts: 'Godavari river Konaseema Andhra Pradesh',
-  future: 'Amaravati Vijayawada Krishna river',
-  opportunities: 'Visakhapatnam industrial corridor',
-  tourism_tirupati: 'Tirumala Venkateswara Temple Andhra Pradesh',
-  tourism_araku: 'Araku Valley Borra Caves Andhra Pradesh',
-  tourism_gandikota: 'Gandikota fort gorge Andhra Pradesh',
-  tourism_lepakshi: 'Lepakshi temple Nandi Andhra Pradesh',
-  tourism_srisailam: 'Srisailam dam temple Andhra Pradesh',
+const PRESET_QUERIES: Record<string, { query: string; wikiTitle: string }> = {
+  vizagCoast: { query: 'RK Beach Visakhapatnam coastline port', wikiTitle: 'Visakhapatnam' },
+  amaravatiFuture: { query: 'Amaravati Vijayawada Krishna river Andhra Pradesh', wikiTitle: 'Amaravati' },
+  arakuValley: { query: 'Araku Valley Eastern Ghats coffee plantations', wikiTitle: 'Araku_Valley' },
+  quantumHydrogen: { query: 'Visakhapatnam port solar wind power Andhra Pradesh', wikiTitle: 'Visakhapatnam_Port' },
+  gandikotaCanyon: { query: 'Gandikota fort gorge Penna river', wikiTitle: 'Gandikota' },
+  tirumalaSunrise: { query: 'Tirumala Venkateswara Temple hills', wikiTitle: 'Venkateswara_Temple,_Tirumala' },
+  konaseemaDelta: { query: 'Konaseema coconut Godavari backwaters', wikiTitle: 'Konaseema' },
+  lepakshiHeritage: { query: 'Lepakshi Veerabhadra temple Nandi monolith', wikiTitle: 'Lepakshi' },
+  polavaram: { query: 'Polavaram dam Godavari Andhra Pradesh', wikiTitle: 'Polavaram_Project' },
+  srisailam: { query: 'Srisailam Dam Krishna river Andhra Pradesh', wikiTitle: 'Srisailam_Dam' },
+  'nagarjuna-sagar': { query: 'Nagarjuna Sagar Dam Krishna river', wikiTitle: 'Nagarjuna_Sagar_Dam' },
+  prakasam: { query: 'Prakasam Barrage Vijayawada Krishna river', wikiTitle: 'Prakasam_Barrage' },
+  dowleswaram: { query: 'Dowleswaram Barrage Godavari Rajahmundry', wikiTitle: 'Dowleswaram_Barrage' },
+  somasila: { query: 'Somasila Dam Nellore Penna river', wikiTitle: 'Somasila_Dam' },
+  tourism_tirupati: { query: 'Tirumala Venkateswara Temple Andhra Pradesh', wikiTitle: 'Venkateswara_Temple,_Tirumala' },
+  tourism_araku: { query: 'Araku Valley Borra Caves Andhra Pradesh', wikiTitle: 'Borra_Caves' },
+  tourism_gandikota: { query: 'Gandikota fort gorge Andhra Pradesh', wikiTitle: 'Gandikota' },
+  tourism_lepakshi: { query: 'Lepakshi temple Nandi Andhra Pradesh', wikiTitle: 'Lepakshi' },
+  tourism_srisailam: { query: 'Srisailam dam temple Andhra Pradesh', wikiTitle: 'Srisailam' },
 };
 
 const USER_AGENT = 'APDI-research-atlas/2.0 (educational multi-source open media attribution)';
@@ -227,14 +232,25 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // Backward-compatible preset category map (used by /tourism highlights)
-  const results: Record<string, { url: string; page: string; license: string; artist: string } | null> = {};
+  // Batch preset / backward-compatible preset category map (used by <APSmartImage /> & /tourism)
+  const results: Record<string, { url: string; page: string; license: string; artist: string; source: string } | null> = {};
   await Promise.all(
-    Object.entries(PRESET_QUERIES).map(async ([cat, q]) => {
-      const list = await fetchWikimediaCommons(q, 1);
+    Object.entries(PRESET_QUERIES).map(async ([cat, cfg]) => {
+      const wikiLead = await fetchWikipediaLead(cfg.wikiTitle);
+      if (wikiLead) {
+        results[cat] = {
+          url: wikiLead.url,
+          page: wikiLead.pageUrl,
+          license: wikiLead.license,
+          artist: wikiLead.artist,
+          source: wikiLead.source,
+        };
+        return;
+      }
+      const list = await fetchWikimediaCommons(cfg.query, 1);
       const first = list[0];
       results[cat] = first
-        ? { url: first.url, page: first.pageUrl, license: first.license, artist: first.artist }
+        ? { url: first.url, page: first.pageUrl, license: first.license, artist: first.artist, source: first.source }
         : null;
     })
   );
@@ -242,7 +258,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json(
     {
       images: results,
-      note: 'Illustrative Andhra Pradesh photography from Wikimedia Commons with license attribution, paired with bespoke local APDI visual media.',
+      note: 'Real Andhra Pradesh photography from Wikipedia REST & Wikimedia Commons with license attribution.',
     },
     { headers: { 'Cache-Control': 'public, s-maxage=86400' } }
   );

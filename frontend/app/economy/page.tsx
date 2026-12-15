@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
+import APSmartImage from '../../components/APSmartImage';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import TransitCalculator from '../../components/TransitCalculator';
 import { DISTRICT_AGRICULTURE } from '../../lib/apAgriculture';
@@ -109,7 +109,7 @@ export default function EconomyPage() {
               return (
                 <article key={c.name} className="ap-card">
                   <div className="ap-card-media-sm">
-                    <Image src={corridorImgs[idx % corridorImgs.length]} alt={c.name} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                    <APSmartImage src={corridorImgs[idx % corridorImgs.length]} alt={c.name} district={c.nodes[0]} />
                     <span className="ap-card-badge">CORRIDOR</span>
                   </div>
                   <div style={{ padding: 18 }}>

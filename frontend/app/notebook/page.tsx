@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { FormEvent, useMemo, useState, useSyncExternalStore } from 'react';
+import APSmartImage from '../../components/APSmartImage';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import SourceBadge from '../../components/SourceBadge';
@@ -76,7 +76,7 @@ export default function ResearchNotebookPage() {
     showToast(`✓ Saved research note "${item.title}"`);
   }
 
-  const delimStats = useMemo(() => allocateDelimitationSeats('reorg-225', 225), []);
+  const delimStats = useMemo(() => allocateDelimitationSeats('expansion-50', 263), []);
   const watchedDistricts = watchlist.filter((w) => w.kind === 'District');
   const activeDossier = DISTRICT_DOSSIERS.find((d) => d.name === (selectedDistrict || 'Visakhapatnam')) || DISTRICT_DOSSIERS[0];
   const activeDelim = delimStats.find((d) => d.district === activeDossier.name);
@@ -93,7 +93,7 @@ export default function ResearchNotebookPage() {
       `## District Census & Delimitation Snapshot (${activeDossier.name})`,
       `- Region: ${activeDossier.region} | HQ: ${activeDossier.hq}`,
       `- Population (2011 -> 2026 est): ${activeDelim?.pop2011Lakh}L -> ${activeDelim?.popNowLakh}L`,
-      `- Assembly Seats (2024 -> 225 est): ${activeDelim?.currentMlaSeats} -> ${activeDelim?.projectedSeats}`,
+      `- Assembly Seats (2024 -> 263 50% Exp est): ${activeDelim?.currentMlaSeats} -> ${activeDelim?.projectedSeats}`,
       `- Future Vision: ${activeDossier.future}`,
       ``,
       `## Personal Research Notes (${notes.length})`,
@@ -153,12 +153,10 @@ export default function ResearchNotebookPage() {
         </div>
 
         <div style={{ position: 'relative', zIndex: 1, height: 215, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)' }}>
-          <Image
+          <APSmartImage
             src={selectedDistrict ? getDistrictMedia(selectedDistrict, activeDossier.region) : AP_MEDIA.lepakshiHeritage}
+            district={selectedDistrict || 'Visakhapatnam'}
             alt="Research Dossier Cover"
-            fill
-            sizes="(max-width: 768px) 100vw, 480px"
-            style={{ objectFit: 'cover' }}
           />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(4,14,23,0.84), transparent 55%)', display: 'flex', alignItems: 'flex-end', padding: 16 }}>
             <div style={{ color: '#fff', fontWeight: 700, fontSize: 14 }}>
@@ -296,7 +294,7 @@ export default function ResearchNotebookPage() {
                   <strong>{activeDelim.pop2011Lakh}L → {activeDelim.popNowLakh}L</strong>
                 </div>
                 <div style={{ padding: 10, borderRadius: 10, border: '1px solid var(--ap-line)' }}>
-                  <div style={{ color: 'var(--ap-muted)', fontSize: 10.5, fontWeight: 700 }}>DELIMITATION (175 → 225)</div>
+                  <div style={{ color: 'var(--ap-muted)', fontSize: 10.5, fontWeight: 700 }}>50% DELIMITATION (175 → 263)</div>
                   <strong>{activeDelim.currentMlaSeats} → {activeDelim.projectedSeats} MLAs</strong>
                 </div>
               </div>

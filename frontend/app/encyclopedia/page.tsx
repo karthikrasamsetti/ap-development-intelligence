@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import APSmartImage from '../../components/APSmartImage';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import LivePhotoGallery from '../../components/LivePhotoGallery';
@@ -250,7 +250,7 @@ export default function EncyclopediaPage() {
             {entries.map((entry) => (
               <article className="ap-card" key={entry.id}>
                 <div className="ap-card-media">
-                  <Image src={entry.image} alt={entry.title} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <APSmartImage src={entry.image} alt={entry.title} district={entry.districts[0]} />
                   <span className="ap-card-badge">
                     {entry.era.toUpperCase()} · {entry.period}
                   </span>
@@ -338,7 +338,7 @@ export default function EncyclopediaPage() {
             {cultural.map((c) => (
               <article className="ap-card" key={c.id}>
                 <div className="ap-card-media">
-                  <Image src={c.image} alt={c.name} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <APSmartImage src={c.image} alt={c.name} district={c.districts[0]} />
                   <span className="ap-card-badge">{c.kind}</span>
                 </div>
                 <div className="ap-card-body">

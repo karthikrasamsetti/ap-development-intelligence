@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import APSmartImage from './APSmartImage';
 import { useDistrictFilter } from './DistrictContext';
 import { useIntelligence } from './LiveIntelligenceDesk';
 import { AP_ELECTORAL_SUMMARY, ASSEMBLY_CONSTITUENCIES } from '../lib/apElectoral';
@@ -209,7 +209,7 @@ export default function APDaily({ section, embedded = false }: { section: Sectio
             return (
               <article className="ap-card" key={item.id}>
                 <div className="ap-card-media-sm">
-                  <Image src={img} alt={item.title} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                  <APSmartImage src={img} alt={item.title} district={selectedDistrict} />
                   <span className="ap-card-badge">{item.category.toUpperCase()}</span>
                 </div>
                 <div className="ap-card-body">

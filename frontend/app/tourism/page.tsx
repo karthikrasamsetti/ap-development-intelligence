@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import APSmartImage from '../../components/APSmartImage';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import LivePhotoGallery from '../../components/LivePhotoGallery';
 import { AP_FESTIVALS } from '../../lib/apExtended';
@@ -174,7 +174,7 @@ export default function TourismPage() {
         </div>
 
         <div className="ap-hero-visual">
-          <Image src="/media/ap-gandikota-canyon.webp" alt="Gandikota Gorge in Andhra Pradesh" fill sizes="(max-width: 980px) 100vw, 50vw" style={{ objectFit: 'cover' }} />
+          <APSmartImage src="/media/ap-gandikota-canyon.webp" alt="Gandikota Gorge in Andhra Pradesh" district={selectedDistrict} presetKey="gandikotaCanyon" />
           <div className="ap-hero-visual-overlay">
             <div className="ap-visual-top">
               <span className="ap-glass-pill">
@@ -284,7 +284,7 @@ export default function TourismPage() {
           {(data?.destinations || []).map((dest) => (
             <article className="ap-card" key={dest.id}>
               <div className="ap-card-media">
-                <Image src={dest.image} alt={dest.name} fill sizes="(max-width: 768px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
+                <APSmartImage src={dest.image} alt={dest.name} district={dest.district} />
                 <span className="ap-card-badge">{dest.category.toUpperCase()}</span>
               </div>
               <div className="ap-card-body">
@@ -339,7 +339,7 @@ export default function TourismPage() {
           {(data?.circuits || []).map((c) => (
             <article className="ap-card" key={c.id}>
               <div className="ap-card-media">
-                <Image src={c.image} alt={c.title} fill sizes="(max-width: 768px) 100vw, 50vw" style={{ objectFit: 'cover' }} />
+                <APSmartImage src={c.image} alt={c.title} district={c.route[0]} />
                 <span className="ap-card-badge">{c.duration}</span>
               </div>
               <div className="ap-card-body">
@@ -413,7 +413,7 @@ export default function TourismPage() {
             {wikiHighlights.map(([key, img]) => (
               <article className="ap-card" key={key}>
                 <div className="ap-card-media">
-                  <Image src={img.url} alt={key.replace('tourism_', 'Andhra Pradesh ')} fill unoptimized sizes="(max-width: 768px) 100vw, 25vw" style={{ objectFit: 'cover' }} />
+                  <APSmartImage src={img.url} alt={key.replace('tourism_', 'Andhra Pradesh ')} presetKey={key} />
                   <span className="ap-card-badge">{img.license}</span>
                 </div>
                 <div className="ap-card-body">

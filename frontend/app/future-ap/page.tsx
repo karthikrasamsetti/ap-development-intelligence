@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import APSmartImage from '../../components/APSmartImage';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { DevelopmentArea } from '../../components/LiveIntelligenceDesk';
 import LivePhotoGallery from '../../components/LivePhotoGallery';
@@ -48,7 +48,7 @@ export default function FutureAPPage() {
         </div>
 
         <div className="ap-hero-visual">
-          <Image src="/media/ap-amaravati-future.webp" alt="Amaravati Future Blue-Green Capital" fill sizes="(max-width: 980px) 100vw, 50vw" style={{ objectFit: 'cover' }} />
+          <APSmartImage src="/media/ap-amaravati-future.webp" alt="Amaravati Future Blue-Green Capital" district={selectedDistrict} presetKey="amaravatiFuture" />
           <div className="ap-hero-visual-overlay">
             <div className="ap-visual-top">
               <span className="ap-glass-pill">3 MEGA GROWTH HUBS</span>
@@ -80,7 +80,7 @@ export default function FutureAPPage() {
           {projects.map((proj) => (
             <article className="ap-card" key={proj.id}>
               <div className="ap-card-media">
-                <Image src={proj.image} alt={proj.title} fill sizes="(max-width: 768px) 100vw, 50vw" style={{ objectFit: 'cover' }} />
+                <APSmartImage src={proj.image} alt={proj.title} district={proj.districts[0]} />
                 <span className="ap-card-badge">
                   {proj.hub} · {proj.stage}
                 </span>

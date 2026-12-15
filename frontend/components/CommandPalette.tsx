@@ -19,8 +19,9 @@ type SearchHit = {
 const PAGES: SearchHit[] = [
   { id: 'p-home', kind: 'Page', title: 'AP Portal & Satellite Atlas', subtitle: 'Overview, satellite map, live pulse & dictionary', href: '/' },
   { id: 'p-analytics', kind: 'Page', title: 'AP Multi-Chart Analytics Hub', subtitle: '7 interactive SVG charts with synced District & Region filters', href: '/analytics' },
-  { id: 'p-const', kind: 'Page', title: 'Constituencies, Swing & Delimitation', subtitle: '175 Assembly + 25 Lok Sabha seats, 2029 Swing & 225 Delimitation Predictor', href: '/constituencies' },
+  { id: 'p-const', kind: 'Page', title: 'Constituencies, Swing & 50% Delimitation', subtitle: '175->263 MLA & 25->38 MP Delimitation Predictor + 2029 Swing', href: '/constituencies' },
   { id: 'p-dist', kind: 'Page', title: '28 Districts Satellite Dossiers', subtitle: 'History, Present, Future & MLA seats per district', href: '/districts' },
+  { id: 'p-dir', kind: 'Page', title: 'AP Towns, Highways & Symbols Directory', subtitle: '77 Revenue Divisions, Towns/Mandals, NH/Rail corridors & State Symbols', href: '/directory' },
   { id: 'p-map', kind: 'Page', title: 'Real Satellite District Map', subtitle: 'Esri World Imagery + Rail, Electoral & Development layers', href: '/ap-map' },
   { id: 'p-tour', kind: 'Page', title: 'AP Tourism (APTDC)', subtitle: 'Destinations, circuits & tourism.ap.gov.in integration', href: '/tourism' },
   { id: 'p-gal', kind: 'Page', title: 'AP Live Photo Atlas', subtitle: 'Wikimedia Commons, Wikipedia & Openverse CC photography across 28 districts', href: '/gallery' },

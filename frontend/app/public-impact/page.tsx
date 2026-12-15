@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import AnimatedNumber from '../../components/AnimatedNumber';
+import APSmartImage from '../../components/APSmartImage';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import { DevelopmentRecords } from '../../components/LiveIntelligenceDesk';
@@ -111,7 +111,7 @@ export default function PublicImpactPage() {
         </div>
 
         <div style={{ position: 'relative', zIndex: 1, height: 220, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)' }}>
-          <Image src={coverImg} alt="Andhra Pradesh Citizen Impact & Livelihoods" fill sizes="(max-width: 768px) 100vw, 480px" style={{ objectFit: 'cover' }} />
+          <APSmartImage src={coverImg} alt="Andhra Pradesh Citizen Impact & Livelihoods" district={selectedDistrict} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(4,14,23,0.84), transparent 55%)', display: 'flex', alignItems: 'flex-end', padding: 16 }}>
             <div style={{ color: '#fff', fontWeight: 700, fontSize: 14 }}>
               {selectedDistrict ? `${selectedDistrict} Community Outcomes` : 'Education · Water · Clean Energy · Artisan Livelihoods'}
@@ -160,7 +160,7 @@ export default function PublicImpactPage() {
           {IMPACT_PILLARS.map((pil) => (
             <Link key={pil.id} href={pil.href} className="ap-card">
               <div className="ap-card-media-sm">
-                <Image src={pil.image} alt={pil.title} fill sizes="(max-width: 768px) 100vw, 25vw" style={{ objectFit: 'cover' }} />
+                <APSmartImage src={pil.image} alt={pil.title} district={selectedDistrict} />
                 <span className="ap-card-badge">{pil.metric}</span>
               </div>
               <div className="ap-card-body">

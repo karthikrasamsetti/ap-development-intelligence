@@ -7,7 +7,8 @@ import { useDistrictFilter } from '../../components/DistrictContext';
 import SourceBadge from '../../components/SourceBadge';
 import {
   AP_POPULATION_SUMMARY,
-  allocateDelimitationSeats,
+  DELIMITATION_PRESETS,
+  allocateDelimitationPackage,
   type DelimitationModel,
 } from '../../lib/apDemographics';
 import {
@@ -44,9 +45,10 @@ export default function ConstituenciesPage() {
     Rayalaseema: 0,
   });
 
-  // Delimitation Predictor State
-  const [delimModel, setDelimModel] = useState<DelimitationModel>('reorg-225');
-  const [targetMlas, setTargetMlas] = useState(225);
+  // Delimitation Predictor State (50% Expansion Default: 263 MLA / 38 MP)
+  const [delimModel, setDelimModel] = useState<DelimitationModel>('expansion-50');
+  const [targetMlas, setTargetMlas] = useState(263);
+  const [targetMps, setTargetMps] = useState(38);
 
   const q = query.trim().toLowerCase();
 
@@ -122,18 +124,59 @@ export default function ConstituenciesPage() {
     return { ndaSeats, ysrcpSeats, projectedMp, regionBreakdown };
   }, [swings, districtRegionMap]);
 
-  const delimitationRows = useMemo(() => {
-    const rows = allocateDelimitationSeats(delimModel, targetMlas);
-    if (!selectedDistrict) return rows;
-    return rows.filter((r) => r.district.toLowerCase() === selectedDistrict.toLowerCase());
-  }, [delimModel, targetMlas, selectedDistrict]);
+  const delimPackage = useMemo(
+    () => allocateDelimitationPackage(delimModel, targetMlas, targetMps),
+    [delimModel, targetMlas, targetMps]
+  );
 
-  const delimTotals = useMemo(() => {
-    const all = allocateDelimitationSeats(delimModel, targetMlas);
-    const gainers = all.filter((r) => r.delta > 0).length;
-    const netAdded = all.reduce((s, r) => s + r.delta, 0);
-    return { gainers, netAdded };
-  }, [delimModel, targetMlas]);
+  const delimitationRows = useMemo(() => {
+    if (!selectedDistrict) return delimPackage.rows;
+    return delimPackage.rows.filter((r) => r.district.toLowerCase() === selectedDistrict.toLowerCase());
+  }, [delimPackage, selectedDistrict]);
+
+  const regionalDelimTotals = useMemo(() => {
+    const map: Record<RegKey, { currentMla: number; projectedMla: number; projectedMp: number }> = {
+      Uttarandhra: { currentMla: 0, projectedMla: 0, projectedMp: 0 },
+      'Godavari Delta': { currentMla: 0, projectedMla: 0, projectedMp: 0 },
+      'Coastal Andhra': { currentMla: 0, projectedMla: 0, projectedMp: 0 },
+      Rayalaseema: { currentMla: 0, projectedMla: 0, projectedMp: 0 },
+    };
+    for (const r of delimPackage.rows) {
+      map[r.region].currentMla += r.currentMlaSeats;
+      map[r.region].projectedMla += r.projectedMlaSeats;
+      map[r.region].projectedMp += r.projectedMpShare;
+    }
+    return map;
+  }, [delimPackage]);
+
+  function exportDelimitationCsv() {
+    const headers = ['District', 'Region', 'Pop_2011_Lakh', 'Pop_2026_Lakh', 'Current_MLA', 'Projected_MLA', 'MLA_Delta', 'Current_MP_Est', 'Projected_MP_Est', 'Women_33_MLA', 'People_Per_MLA_2011L'];
+    const lines = [
+      headers.join(','),
+      ...delimPackage.rows.map((r) =>
+        [
+          `"${r.district}"`,
+          `"${r.region}"`,
+          r.pop2011Lakh.toFixed(2),
+          r.popNowLakh.toFixed(2),
+          r.currentMlaSeats,
+          r.projectedMlaSeats,
+          r.mlaDelta,
+          r.currentMpShare,
+          r.projectedMpShare,
+          r.womenReserved33Mla,
+          r.peoplePerMla2011Lakh,
+        ].join(',')
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ap-delimitation-${targetMlas}mla-${targetMps}mp.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <main className="ap-portal">
@@ -275,7 +318,7 @@ export default function ConstituenciesPage() {
               className={`ap-tab-btn ${view === 'delimitation' ? 'active' : ''}`}
               onClick={() => setView('delimitation')}
             >
-              2011–2026 Census &amp; 225 Delimitation
+              50% Delimitation (263 MLA / 38 MP)
             </button>
           </div>
         </div>
@@ -525,71 +568,165 @@ export default function ConstituenciesPage() {
 
       {view === 'delimitation' && (
         <section style={{ display: 'grid', gap: 20 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <SourceBadge tier="Statutory Dataset" label="2011 Census Residuary AP (~4.958 Cr)" href="/sources" />
-            <SourceBadge tier="Illustrative Sim" label="2026 Estimate & Sec. 26 (175 → 225) Delimitation Predictor" href="/sources" />
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <SourceBadge tier="Statutory Dataset" label="2011 Census Residuary AP (4.958 Cr) · Current 175 MLA / 25 MP" href="/sources" />
+              <SourceBadge tier="Illustrative Sim" label="50% National Delimitation Model (263 MLA / 38 MP) & Sec. 26 (225)" href="/sources" />
+            </div>
+            <button type="button" className="ap-chip-btn primary" onClick={exportDelimitationCsv}>
+              Download Delimitation CSV ↓
+            </button>
           </div>
 
           <div className="ap-kpi-strip" style={{ marginBottom: 0 }}>
             <div className="ap-kpi-card highlight">
-              <div className="ap-kpi-label">AP 2011 Census Population</div>
-              <div className="ap-kpi-value">{AP_POPULATION_SUMMARY.census2011TotalCrore} Cr</div>
-              <div className="ap-kpi-sub">4,95,77,103 residents (Residuary AP, 2011)</div>
-            </div>
-            <div className="ap-kpi-card">
-              <div className="ap-kpi-label">Present Est. Population (2026)</div>
-              <div className="ap-kpi-value">{AP_POPULATION_SUMMARY.projected2026Crore} Cr</div>
-              <div className="ap-kpi-sub">+{AP_POPULATION_SUMMARY.growthSince2011Pct}% growth since 2011 Census</div>
-            </div>
-            <div className="ap-kpi-card">
-              <div className="ap-kpi-label">Delimitation Target (Sec. 26)</div>
+              <div className="ap-kpi-label">Assembly Projection (50% Expansion)</div>
               <div className="ap-kpi-value">
                 175 → <AnimatedNumber value={targetMlas} /> MLAs
               </div>
-              <div className="ap-kpi-sub">+{delimTotals.netAdded} net seats across {delimTotals.gainers} gaining districts</div>
+              <div className="ap-kpi-sub">
+                +{delimPackage.summary.netMlaAdded} seats · Majority: {delimPackage.summary.majorityMlas} · ~{delimPackage.summary.peoplePerMla2011Lakh}L / MLA
+              </div>
             </div>
             <div className="ap-kpi-card">
-              <div className="ap-kpi-label">Lok Sabha Scenarios</div>
-              <div className="ap-kpi-value" style={{ fontSize: 18 }}>25 → 28 to 34 MPs</div>
-              <div className="ap-kpi-sub">25 Fixed vs Pro-Rata Protected National Reapportionment</div>
+              <div className="ap-kpi-label">Lok Sabha Expansion (AP Only)</div>
+              <div className="ap-kpi-value">
+                25 → <AnimatedNumber value={targetMps} /> MPs
+              </div>
+              <div className="ap-kpi-sub">
+                +{delimPackage.summary.netMpAdded} MPs · ~{delimPackage.summary.nationalLsSharePct}% LS share · ~{delimPackage.summary.peoplePerMp2011Lakh}L / MP
+              </div>
+            </div>
+            <div className="ap-kpi-card">
+              <div className="ap-kpi-label">33% Women + SC/ST Quota Est.</div>
+              <div className="ap-kpi-value" style={{ fontSize: 18 }}>
+                {delimPackage.summary.womenMlas33} Women MLA · {delimPackage.summary.womenMps33} MP
+              </div>
+              <div className="ap-kpi-sub">
+                SC Est: ~{delimPackage.summary.scEstimatedMlas} · ST Est: ~{delimPackage.summary.stEstimatedMlas} MLAs
+              </div>
+            </div>
+            <div className="ap-kpi-card">
+              <div className="ap-kpi-label">AP Census → 2026 Baseline</div>
+              <div className="ap-kpi-value" style={{ fontSize: 18 }}>
+                {AP_POPULATION_SUMMARY.census2011TotalCrore} → {AP_POPULATION_SUMMARY.projected2026Crore} Cr
+              </div>
+              <div className="ap-kpi-sub">+{AP_POPULATION_SUMMARY.growthSince2011Pct}% growth across 28 districts</div>
             </div>
           </div>
 
+          {/* Preset Modes & Dual Sliders */}
           <div className="ap-card" style={{ padding: 20, display: 'grid', gap: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
               <div className="ap-tabs" style={{ marginBottom: 0 }}>
-                {(
-                  [
-                    ['reorg-225', '2011 Statutory Baseline'],
-                    ['population-2026', '2026 Population Growth'],
-                    ['urban-growth', 'Urban-Growth Weighted'],
-                  ] as Array<[DelimitationModel, string]>
-                ).map(([k, lbl]) => (
+                {DELIMITATION_PRESETS.map((preset) => (
                   <button
-                    key={k}
+                    key={preset.id}
                     type="button"
-                    className={`ap-tab-btn ${delimModel === k ? 'active' : ''}`}
-                    onClick={() => setDelimModel(k)}
+                    className={`ap-tab-btn ${delimModel === preset.id && targetMlas === preset.mlas && targetMps === preset.mps ? 'active' : ''}`}
+                    onClick={() => {
+                      setDelimModel(preset.id);
+                      setTargetMlas(preset.mlas);
+                      setTargetMps(preset.mps);
+                    }}
                   >
-                    {lbl}
+                    {preset.shortLabel}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  className="ap-tab-btn"
+                  onClick={() => {
+                    setDelimModel('expansion-50');
+                    setTargetMlas(175);
+                    setTargetMps(25);
+                  }}
+                >
+                  Current (175 / 25)
+                </button>
               </div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
-                <strong>Assembly Target ({targetMlas} Seats):</strong>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+              <label style={{ display: 'grid', gap: 6, fontSize: 13 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <strong>Assembly MLAs Target</strong>
+                  <span>{targetMlas} seats (+{targetMlas - 175})</span>
+                </div>
                 <input
                   type="range"
                   min={175}
-                  max={240}
-                  step={5}
+                  max={300}
+                  step={1}
                   value={targetMlas}
                   onChange={(e) => setTargetMlas(Number(e.target.value))}
                 />
               </label>
+
+              <label style={{ display: 'grid', gap: 6, fontSize: 13 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <strong>Lok Sabha MPs Target (AP)</strong>
+                  <span>{targetMps} seats (+{targetMps - 25})</span>
+                </div>
+                <input
+                  type="range"
+                  min={25}
+                  max={45}
+                  step={1}
+                  value={targetMps}
+                  onChange={(e) => setTargetMps(Number(e.target.value))}
+                />
+              </label>
             </div>
+
             <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ap-muted)' }}>
               {AP_POPULATION_SUMMARY.note}
             </p>
+          </div>
+
+          {/* Regional Expansion + Coalition Scale */}
+          <div className="ap-grid-2">
+            <div className="ap-card" style={{ padding: 20, display: 'grid', gap: 12 }}>
+              <span className="ap-card-meta">REGIONAL SEAT GAIN BREAKDOWN</span>
+              <h3 style={{ margin: 0 }}>4-Belt Expansion ({targetMlas} MLAs · {targetMps} MPs)</h3>
+              {(['Uttarandhra', 'Godavari Delta', 'Coastal Andhra', 'Rayalaseema'] as RegKey[]).map((reg) => {
+                const st = regionalDelimTotals[reg];
+                const gain = st.projectedMla - st.currentMla;
+                return (
+                  <div key={reg} style={{ display: 'grid', gap: 4 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+                      <strong>{reg}</strong>
+                      <span>
+                        {st.currentMla} → <strong>{st.projectedMla} MLAs</strong> (+{gain}) · {st.projectedMp} MPs
+                      </span>
+                    </div>
+                    <div style={{ height: 10, borderRadius: 999, background: 'var(--ap-line)', overflow: 'hidden' }}>
+                      <div
+                        style={{
+                          width: `${Math.min(100, (st.projectedMla / Math.max(1, targetMlas)) * 100 * 2.2)}%`,
+                          height: '100%',
+                          background: 'linear-gradient(90deg, #0d9488, #0284c7)',
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="ap-card" style={{ padding: 20, display: 'grid', gap: 10, alignContent: 'start' }}>
+              <span className="ap-card-meta">2024 COALITION SCALED TO {targetMlas} SEATS</span>
+              <h3 style={{ margin: 0 }}>Projected Alliance Scale &amp; Satellite Overlay</h3>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>
+                Applying the 2024 NDA (164/175) &amp; YSRCP (11/175) seat ratios proportionally across{' '}
+                <strong>{targetMlas} MLAs</strong> yields ~<strong>{Math.round((164 / 175) * targetMlas)} NDA</strong> vs{' '}
+                <strong>{targetMlas - Math.round((164 / 175) * targetMlas)} YSRCP</strong> (Majority threshold:{' '}
+                <strong>{delimPackage.summary.majorityMlas}</strong>).
+              </p>
+              <Link href="/ap-map" className="ap-btn ap-btn-teal" style={{ justifySelf: 'start', marginTop: 4 }}>
+                View 263 Delimitation +Δ on Real Satellite Map ↗
+              </Link>
+            </div>
           </div>
 
           <div className="ap-card" style={{ padding: 20, overflowX: 'auto' }}>
@@ -598,11 +735,12 @@ export default function ConstituenciesPage() {
                 <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--ap-line)', color: 'var(--ap-muted)', fontSize: 11.5 }}>
                   <th style={{ padding: '10px 8px' }}>District (Click to Scope)</th>
                   <th style={{ padding: '10px 8px' }}>Region</th>
-                  <th style={{ padding: '10px 8px' }}>2011 Census (Lakh)</th>
-                  <th style={{ padding: '10px 8px' }}>2026 Est. (Lakh)</th>
-                  <th style={{ padding: '10px 8px' }}>Urban % / Literacy</th>
+                  <th style={{ padding: '10px 8px' }}>2011 → 2026 Pop</th>
+                  <th style={{ padding: '10px 8px' }}>People / MLA</th>
                   <th style={{ padding: '10px 8px' }}>Current MLAs</th>
-                  <th style={{ padding: '10px 8px' }}>Predicted Delimitation</th>
+                  <th style={{ padding: '10px 8px' }}>Predicted MLAs ({targetMlas})</th>
+                  <th style={{ padding: '10px 8px' }}>Est. MPs ({targetMps})</th>
+                  <th style={{ padding: '10px 8px' }}>Women 33%</th>
                 </tr>
               </thead>
               <tbody>
@@ -618,16 +756,23 @@ export default function ConstituenciesPage() {
                   >
                     <td style={{ padding: '9px 8px', fontWeight: 700 }}>{row.district}</td>
                     <td style={{ padding: '9px 8px', color: 'var(--ap-muted)' }}>{row.region}</td>
-                    <td style={{ padding: '9px 8px' }}>{row.pop2011Lakh.toFixed(2)} L</td>
-                    <td style={{ padding: '9px 8px', fontWeight: 700 }}>{row.popNowLakh.toFixed(2)} L</td>
-                    <td style={{ padding: '9px 8px' }}>{row.urbanPct}% / {row.literacyPct}%</td>
+                    <td style={{ padding: '9px 8px' }}>
+                      {row.pop2011Lakh.toFixed(1)}L → <strong>{row.popNowLakh.toFixed(1)}L</strong>
+                    </td>
+                    <td style={{ padding: '9px 8px' }}>{row.peoplePerMla2011Lakh}L</td>
                     <td style={{ padding: '9px 8px' }}>{row.currentMlaSeats}</td>
                     <td style={{ padding: '9px 8px' }}>
-                      <strong style={{ marginRight: 8 }}>{row.projectedSeats}</strong>
-                      {row.delta > 0 && (
-                        <span className="ap-chip-pill">+{row.delta}</span>
+                      <strong style={{ marginRight: 6 }}>{row.projectedMlaSeats}</strong>
+                      {row.mlaDelta !== 0 && (
+                        <span className="ap-chip-pill">
+                          {row.mlaDelta > 0 ? `+${row.mlaDelta}` : row.mlaDelta}
+                        </span>
                       )}
                     </td>
+                    <td style={{ padding: '9px 8px' }}>
+                      {row.currentMpShare} → <strong>{row.projectedMpShare}</strong>
+                    </td>
+                    <td style={{ padding: '9px 8px' }}>{row.womenReserved33Mla}</td>
                   </tr>
                 ))}
               </tbody>

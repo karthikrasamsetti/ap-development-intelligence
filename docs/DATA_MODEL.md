@@ -24,10 +24,10 @@ A draft may be published after independent evidence supports its specific identi
 | --- | --- |
 | `frontend/public/data/ap-districts-28.geojson` | 28-district boundary polygons including Markapuram and Polavaram (derived from `ap-districts.geojson`) |
 | `frontend/lib/apKnowledge.ts` | History, Present, Future AP (2025–2047), Cultural/GI entries, and all 28 district dossiers |
-| `frontend/lib/apElectoral.ts` & `frontend/lib/apDemographics.ts` | 25 Lok Sabha & 175 Assembly seats plus statutory 2011 Census population, 2026 estimates, and 175 -> 225 Delimitation projections across all 28 districts |
+| `frontend/lib/apElectoral.ts` & `frontend/lib/apDemographics.ts` | 25 Lok Sabha & 175 Assembly seats plus statutory 2011 Census population, 2026 estimates, Sec. 26 (225) & 50% Expansion (`263 MLA / 38 MP`) Delimitation models with Women 33% / SC / ST estimators |
 | `frontend/lib/apTourism.ts` & `backend/app/tourism_api.py` | Curated APTDC destinations, Haritha stays, and circuits linked to `https://tourism.ap.gov.in/home` |
 | `frontend/lib/apExtended.ts` & `frontend/lib/apPhase2.ts` | Citizen welfare/MSME schemes, GSDP mix, industrial corridors, AP Fiscal Budget, rail corridors, irrigation grids, festivals, and Telugu labels |
-| `frontend/lib/apAgriculture.ts` & `frontend/lib/apMedia.ts` | 28-district agro-climatic soil/crop/aquaculture profiles and multi-source live photo query resolver for `/api/ap-photos` (Wikimedia Commons, Wikipedia REST, Openverse) |
+| `frontend/lib/apAgriculture.ts`, `frontend/lib/apDirectory.ts` & `frontend/lib/apMedia.ts` | 28-district agro-climatic soil/crop profiles, 77 divisions/towns/highways/symbols directory, AI-vs-real image helper (`isAiGeneratedMedia`), and multi-source `/api/ap-photos` resolver |
 | `frontend/lib/apGeoPins.ts` | District HQ coordinates and GPS pins for airports, seaports, mega hubs, and tourism landmarks |
 | `frontend/lib/apQuiz.ts` & `frontend/lib/apDataSources.ts` | Interactive AP quiz dataset and typed provenance catalog (`apDataSources.ts`) |
 | `backend/app/ap_agents_api.py` & `frontend/app/api/ai-agents/route.ts` | LangGraph multi-agent orchestration (`/run`, live SSE `/stream`, and 4-agent `/council` debate) separating verified DB records, curated knowledge, APTDC data, and live RSS |

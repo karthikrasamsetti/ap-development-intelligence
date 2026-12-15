@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import APDaily from '../../components/APDaily';
+import APSmartImage from '../../components/APSmartImage';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
 import LivePhotoGallery from '../../components/LivePhotoGallery';
@@ -108,7 +108,7 @@ export default function SchemesPage() {
         </div>
 
         <div style={{ position: 'relative', zIndex: 1, height: 220, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)' }}>
-          <Image src={coverImg} alt="Andhra Pradesh Citizen Welfare & Schemes" fill sizes="(max-width: 768px) 100vw, 480px" style={{ objectFit: 'cover' }} />
+          <APSmartImage src={coverImg} alt="Andhra Pradesh Citizen Welfare & Schemes" district={selectedDistrict} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(4,14,23,0.84), transparent 55%)', display: 'flex', alignItems: 'flex-end', padding: 16 }}>
             <div style={{ color: '#fff', fontWeight: 700, fontSize: 14 }}>
               Annadata Sukhibhava · Talliki Vandanam · Deepam 2.0 · MSME Policy
@@ -180,13 +180,7 @@ export default function SchemesPage() {
           return (
             <article key={s.id} className="ap-card" style={{ display: 'flex', flexDirection: 'column' }}>
               <div className="ap-card-media-sm">
-                <Image
-                  src={AUDIENCE_MEDIA[s.audience]}
-                  alt={s.name}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  style={{ objectFit: 'cover' }}
-                />
+                <APSmartImage src={AUDIENCE_MEDIA[s.audience]} alt={s.name} district={selectedDistrict} />
                 <span className="ap-card-badge">{s.audience.toUpperCase()}</span>
               </div>
               <div className="ap-card-body">
