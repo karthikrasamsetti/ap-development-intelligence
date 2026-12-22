@@ -440,15 +440,15 @@ export default function AmaravatiCapitalPage() {
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ap-line)', background: '#0b1220' }}>
+                <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ap-line)', background: 'var(--ap-bg)' }}>
                   <div style={{ position: 'relative', height: 150 }}>
                     <APSmartImage src={p.leadPhotoUrl} alt={`${p.title} site or model photo`} aiConcept={!p.leadPhotoIsReal} />
                   </div>
-                  <div style={{ padding: '6px 10px', fontSize: 11, color: '#5eead4', fontWeight: 700 }}>
+                  <div style={{ padding: '6px 10px', fontSize: 11, color: 'var(--ap-teal)', fontWeight: 700 }}>
                     {p.leadPhotoIsReal ? 'Real Site / 3D Model Photo' : 'Target 3D Concept (AI Visual)'}
                   </div>
                 </div>
-                <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ap-line)', background: '#0b1220' }}>
+                <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ap-line)', background: 'var(--ap-bg)' }}>
                   <div style={{ position: 'relative', height: 150 }}>
                     <APSmartImage
                       src={p.mediaGallery[1]?.url || p.conceptImage}
@@ -456,7 +456,7 @@ export default function AmaravatiCapitalPage() {
                       aiConcept={p.mediaGallery[1]?.aiConcept ?? true}
                     />
                   </div>
-                  <div style={{ padding: '6px 10px', fontSize: 11, color: '#cbd5e1', fontWeight: 700 }}>
+                  <div style={{ padding: '6px 10px', fontSize: 11, color: 'var(--ap-ink-soft)', fontWeight: 700 }}>
                     {p.mediaGallery[1]?.kind || 'Design Concept Render'}
                   </div>
                 </div>
@@ -543,7 +543,7 @@ export default function AmaravatiCapitalPage() {
             const col = CAT_COLORS[p.category];
             return (
               <article key={p.id} className="ap-card" style={{ padding: 0, overflow: 'hidden', display: 'grid' }}>
-                <div style={{ position: 'relative', height: 155, background: '#0b1220', cursor: 'pointer' }} onClick={() => openProjectDossier(p)}>
+                <div style={{ position: 'relative', height: 155, background: 'var(--ap-bg)', cursor: 'pointer' }} onClick={() => openProjectDossier(p)}>
                   <APSmartImage src={p.leadPhotoUrl} alt={p.title} aiConcept={!p.leadPhotoIsReal} />
                 </div>
                 <div style={{ padding: 18, display: 'grid', gap: 10 }}>

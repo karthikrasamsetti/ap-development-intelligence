@@ -202,7 +202,7 @@ export default function TourismPage() {
         <section className="ap-agent-panel" style={{ marginBottom: 28 }} aria-live="polite">
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
             <div>
-              <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+              <span className="ap-eyebrow">
                 AP TOURISM AI CONCIERGE · DAY-BY-DAY PLANNER
               </span>
               <h2 style={{ margin: '4px 0 0', fontSize: 22 }}>{tripPlan.title}</h2>
@@ -210,14 +210,7 @@ export default function TourismPage() {
             <button
               type="button"
               onClick={() => setTripPlan(null)}
-              style={{
-                background: 'transparent',
-                border: '1px solid rgba(255,255,255,0.25)',
-                color: '#fff',
-                borderRadius: 10,
-                padding: '6px 12px',
-                cursor: 'pointer',
-              }}
+              className="ap-btn"
             >
               Dismiss
             </button>

@@ -382,7 +382,7 @@ export default function APAtlas() {
           <div className="ap-hero-visual-overlay" style={{ padding: '14px 18px' }}>
             <div className="ap-visual-top">
               <span className="ap-glass-pill">{selectedDistrict ? `${selectedDossier?.region || 'AP'} · ${selectedDossier?.hq}` : activeSlide.eyebrow}</span>
-              <Link href={selectedDistrict ? '/districts' : activeSlide.href} style={{ color: '#5eead4', fontSize: 11.5, fontWeight: 700 }}>
+              <Link href={selectedDistrict ? '/districts' : activeSlide.href} style={{ color: 'var(--ap-teal)', fontSize: 11.5, fontWeight: 700 }}>
                 Inspect ↗
               </Link>
             </div>

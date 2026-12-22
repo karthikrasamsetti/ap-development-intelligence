@@ -818,8 +818,9 @@ html[data-theme='dark'] .ap-panel-soft {
   display: flex;
   flex-direction: column;
   min-height: 410px;
-  background: #07141f;
-  box-shadow: var(--ap-shadow-lg);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  box-shadow: var(--ap-shadow-md);
 }
 
 .ap-hero-photo-frame {
@@ -827,7 +828,7 @@ html[data-theme='dark'] .ap-panel-soft {
   height: 270px;
   width: 100%;
   overflow: hidden;
-  background: #07141f;
+  background: var(--ap-bg);
 }
 
 .ap-hero-visual img {
@@ -840,13 +841,13 @@ html[data-theme='dark'] .ap-panel-soft {
 .ap-hero-visual-overlay {
   position: relative;
   flex: 1;
-  background: linear-gradient(180deg, #0b1826 0%, #07141f 100%);
-  border-top: 1px solid rgba(94, 234, 212, 0.22);
+  background: var(--ap-surface);
+  border-top: 1px solid var(--ap-line);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 16px 20px;
-  color: #fff;
+  color: var(--ap-ink);
 }
 
 .ap-visual-top {
@@ -861,10 +862,9 @@ html[data-theme='dark'] .ap-panel-soft {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  background: rgba(7, 20, 31, 0.58);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #f8fafc;
+  background: var(--ap-teal-soft);
+  border: 1px solid rgba(15, 118, 110, 0.25);
+  color: var(--ap-teal);
 }
 
 .ap-carousel-nav {
@@ -891,7 +891,7 @@ html[data-theme='dark'] .ap-panel-soft {
 
 .ap-visual-caption p {
   font-size: 13px;
-  color: #dbeafe;
+  color: var(--ap-ink-soft);
   margin: 0 0 12px;
   line-height: 1.5;
 }
@@ -933,9 +933,9 @@ html[data-theme='dark'] .ap-panel-soft {
 }
 
 .ap-kpi-card.highlight {
-  background: #0b1220;
-  color: #fff;
-  border-color: #0b1220;
+  background: linear-gradient(180deg, rgba(15, 118, 110, 0.07) 0%, var(--ap-surface) 100%);
+  color: var(--ap-ink);
+  border: 1.5px solid var(--ap-teal);
 }
 
 .ap-kpi-label {
@@ -947,7 +947,7 @@ html[data-theme='dark'] .ap-panel-soft {
 }
 
 .ap-kpi-card.highlight .ap-kpi-label {
-  color: #7dd3fc;
+  color: var(--ap-teal);
 }
 
 .ap-kpi-value {
@@ -964,7 +964,7 @@ html[data-theme='dark'] .ap-panel-soft {
 }
 
 .ap-kpi-card.highlight .ap-kpi-sub {
-  color: #cbd5e1;
+  color: var(--ap-ink-soft);
 }
 
 /* Section Headers */
@@ -1166,13 +1166,15 @@ html[data-theme='dark'] .ap-panel-soft {
   font-weight: 700;
 }
 
-/* AI Agent Studio & Trace */
+/* AI Agent Studio & Trace (Theme-Adaptive Paper Light + Obsidian Dark) */
 .ap-agent-panel {
-  background: linear-gradient(145deg, #07141f 0%, #0d2538 100%);
-  color: #f1f5f9;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  border: 1px solid var(--ap-line);
+  border-top: 3px solid var(--ap-teal);
   border-radius: var(--ap-radius-lg);
   padding: clamp(22px, 3vw, 34px);
-  box-shadow: var(--ap-shadow-lg);
+  box-shadow: var(--ap-shadow-md);
 }
 
 .ap-agent-form {
@@ -1185,26 +1187,26 @@ html[data-theme='dark'] .ap-panel-soft {
 .ap-agent-form input {
   flex: 1;
   min-width: 240px;
-  padding: 13px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  padding: 12px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--ap-line-strong);
+  background: var(--ap-bg);
+  color: var(--ap-ink);
   font-size: 14px;
   outline: none;
 }
 
 .ap-agent-form input::placeholder {
-  color: #94a3b8;
+  color: var(--ap-muted);
 }
 
 .ap-agent-form button {
-  padding: 13px 20px;
-  border-radius: 12px;
+  padding: 12px 18px;
+  border-radius: 10px;
   border: 0;
-  background: linear-gradient(135deg, #14b8a6, #0ea5e9);
+  background: var(--ap-teal);
   color: #fff;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 13px;
   cursor: pointer;
 }
@@ -1216,20 +1218,21 @@ html[data-theme='dark'] .ap-panel-soft {
 }
 
 .ap-agent-chips button {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #cbd5e1;
+  border: 1px solid var(--ap-line-strong);
+  background: var(--ap-bg);
+  color: var(--ap-ink-soft);
   padding: 7px 12px;
   border-radius: 999px;
   font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .ap-agent-chips button.active,
 .ap-agent-chips button:hover {
-  background: rgba(45, 212, 191, 0.2);
-  border-color: #2dd4bf;
-  color: #fff;
+  background: var(--ap-teal-soft);
+  border-color: var(--ap-teal);
+  color: var(--ap-teal);
 }
 
 .ap-trace-strip {
@@ -1240,28 +1243,29 @@ html[data-theme='dark'] .ap-panel-soft {
 }
 
 .ap-trace-node {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--ap-bg);
+  border: 1px solid var(--ap-line);
   border-radius: 12px;
   padding: 12px;
   font-size: 12px;
+  color: var(--ap-ink);
 }
 
 .ap-trace-node strong {
   display: block;
-  color: #5eead4;
+  color: var(--ap-teal);
   margin-bottom: 4px;
 }
 
 .ap-synthesis-box {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(94, 234, 212, 0.3);
+  background: var(--ap-bg);
+  border: 1px solid rgba(15, 118, 110, 0.3);
   border-radius: 14px;
   padding: 18px;
   white-space: pre-line;
   line-height: 1.65;
   font-size: 14px;
-  color: #f8fafc;
+  color: var(--ap-ink);
   margin-bottom: 16px;
 }
 
@@ -1550,9 +1554,53 @@ html[data-theme='dark'] .ap-sat-drawer h3 {
   color: #f8fafc;
 }
 
-html[data-theme='dark'] .ap-hero-card {
+html[data-theme='dark'] .ap-hero-card,
+html[data-theme='dark'] .ap-hero-visual,
+html[data-theme='dark'] .ap-hero-visual-overlay,
+html[data-theme='dark'] .ap-agent-panel {
   background: #0f172a;
+  color: #f8fafc;
   border-color: rgba(148, 163, 184, 0.24);
+}
+
+html[data-theme='dark'] .ap-kpi-card.highlight {
+  background: linear-gradient(180deg, rgba(45, 212, 191, 0.12) 0%, #0f172a 100%);
+  color: #f8fafc;
+  border-color: rgba(45, 212, 191, 0.45);
+}
+
+html[data-theme='dark'] .ap-kpi-card.highlight .ap-kpi-label {
+  color: #5eead4;
+}
+
+html[data-theme='dark'] .ap-kpi-card.highlight .ap-kpi-sub {
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .ap-trace-node,
+html[data-theme='dark'] .ap-synthesis-box {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #f1f5f9;
+}
+
+html[data-theme='dark'] .ap-agent-chips button {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #cbd5e1;
+}
+
+html[data-theme='dark'] .ap-agent-chips button.active,
+html[data-theme='dark'] .ap-agent-chips button:hover {
+  background: rgba(45, 212, 191, 0.18);
+  border-color: #2dd4bf;
+  color: #5eead4;
+}
+
+html[data-theme='dark'] .ap-glass-pill {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: rgba(45, 212, 191, 0.3);
+  color: #5eead4;
 }
 
 html[data-theme='dark'] .ap-card,

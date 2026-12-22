@@ -254,10 +254,10 @@ export default function WeatherRadarPage() {
 
       {/* Radar Map + Selected 5-Day Forecast */}
       <section className="ap-grid-2" style={{ marginBottom: 28 }}>
-        <div className="ap-card" style={{ padding: 20, background: '#04111c', color: '#e2f5f3', borderColor: 'rgba(56,189,248,0.3)' }}>
+        <div className="ap-card" style={{ padding: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <span className="ap-eyebrow" style={{ color: '#5eead4' }}>SPATIAL WEATHER RADAR (ALL 28 HQS)</span>
-            <span style={{ fontSize: 11, color: '#94a3b8' }}>Click a district beacon to filter</span>
+            <span className="ap-eyebrow">SPATIAL WEATHER RADAR (ALL 28 HQS)</span>
+            <span style={{ fontSize: 11, color: 'var(--ap-muted)' }}>Click a district beacon to filter</span>
           </div>
           <svg viewBox="0 0 520 420" style={{ width: '100%', height: 'auto', borderRadius: 12, background: 'radial-gradient(circle at 74% 62%, rgba(13,148,136,0.22), #020b14 70%)' }}>
             {/* Lat/Lon Radar Grid */}

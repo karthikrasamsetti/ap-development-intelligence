@@ -145,7 +145,7 @@ export default function Horizon3DView() {
       </div>
 
       <section className="ap-grid-2">
-        <div className="ap-card" style={{ padding: 18, background: '#09111d', color: '#e2e8f0', borderColor: 'rgba(148,163,184,0.22)' }}>
+        <div className="ap-card" style={{ padding: 18 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {(
