@@ -374,14 +374,14 @@ export default function AmaravatiProjectDrawer({ project, onClose, onPrev, onNex
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
               {project.mediaGallery.map((m) => (
-                <div key={m.url + m.caption} style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--ap-line)', background: '#0b1220' }}>
+                <div key={m.url + m.caption} style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--ap-line)', background: 'var(--ap-bg)' }}>
                   <div style={{ position: 'relative', height: 200 }}>
                     <APSmartImage src={m.url} alt={m.caption} aiConcept={m.aiConcept} />
                   </div>
-                  <div style={{ padding: '10px 12px', display: 'grid', gap: 4, color: '#e2e8f0' }}>
-                    <span style={{ fontSize: 10.5, fontWeight: 800, color: m.aiConcept ? '#fbbf24' : '#5eead4' }}>{m.kind.toUpperCase()}</span>
-                    <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>{m.caption}</div>
-                    <a href={m.pageUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11.5, color: '#7dd3fc', fontWeight: 700 }}>
+                  <div style={{ padding: '10px 12px', display: 'grid', gap: 4, color: 'var(--ap-ink-soft)' }}>
+                    <span style={{ fontSize: 10.5, fontWeight: 800, color: m.aiConcept ? '#b45309' : 'var(--ap-teal)' }}>{m.kind.toUpperCase()}</span>
+                    <div style={{ fontSize: 12.5, lineHeight: 1.4, color: 'var(--ap-ink)' }}>{m.caption}</div>
+                    <a href={m.pageUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11.5, color: 'var(--ap-teal)', fontWeight: 700 }}>
                       Inspect Source / Attribution ↗
                     </a>
                   </div>

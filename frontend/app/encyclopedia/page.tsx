@@ -325,7 +325,7 @@ export default function EncyclopediaPage() {
                   <span className="ap-card-meta">
                     {proj.hub} · {proj.sector}
                   </span>
-                  <span className="ap-nav-pill" style={{ background: '#0f172a', color: '#5eead4' }}>
+                  <span className="ap-chip-pill">
                     {proj.stage}
                   </span>
                 </div>

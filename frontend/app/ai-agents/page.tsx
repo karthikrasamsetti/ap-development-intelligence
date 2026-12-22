@@ -294,13 +294,13 @@ function StudioInner() {
   return (
     <main className="ap-portal">
       <section className="ap-agent-panel">
-        <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+        <span className="ap-eyebrow">
           VOICE · STREAMING · GO EXTRACTOR · INVESTOR POLICY ADVISOR
         </span>
         <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 3.8vw, 3.1rem)', margin: '10px 0 8px' }}>
           Andhra Pradesh AI Agents Studio
         </h1>
-        <p style={{ color: '#cbd5e1', maxWidth: '72ch', lineHeight: 1.6, margin: '0 0 16px' }}>
+        <p style={{ color: 'var(--ap-ink-soft)', maxWidth: '72ch', lineHeight: 1.6, margin: '0 0 16px' }}>
           Multi-Agent LangGraph Squad, Government Order / Press Release Verbatim Extractor, and Investor Site-Selection
           Advisor across all 28 districts.
         </p>
@@ -358,7 +358,11 @@ function StudioInner() {
               <button
                 type="button"
                 onClick={startVoiceInput}
-                style={{ background: listening ? '#ef4444' : 'rgba(255,255,255,0.14)' }}
+                style={{
+                  background: listening ? '#dc2626' : 'var(--ap-bg)',
+                  color: listening ? '#fff' : 'var(--ap-ink)',
+                  border: '1px solid var(--ap-line-strong)',
+                }}
               >
                 {listening ? '● Listening…' : '🎙 Voice'}
               </button>
@@ -377,9 +381,9 @@ function StudioInner() {
                     execute(sample, mode);
                   }}
                   style={{
-                    border: '1px solid rgba(255,255,255,0.16)',
-                    background: 'rgba(255,255,255,0.04)',
-                    color: '#e2e8f0',
+                    border: '1px solid var(--ap-line-strong)',
+                    background: 'var(--ap-bg)',
+                    color: 'var(--ap-ink-soft)',
                     padding: '7px 12px',
                     borderRadius: 10,
                     fontSize: 12,
@@ -394,7 +398,7 @@ function StudioInner() {
 
             {error && (
               <div style={{ marginTop: 16, display: 'grid', gap: 10 }}>
-                <p role="alert" style={{ color: '#fca5a5', margin: 0 }}>
+                <p role="alert" style={{ color: '#dc2626', margin: 0 }}>
                   {error}
                 </p>
                 <AiAccessGateBanner errorMessage={error} onUnlocked={() => { setError(''); execute(query, mode); }} />
@@ -404,12 +408,12 @@ function StudioInner() {
             {result && (
               <div style={{ marginTop: 24 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10, alignItems: 'center' }}>
-                  <strong style={{ color: '#5eead4', fontSize: 12, letterSpacing: '0.08em' }}>
+                  <strong style={{ color: 'var(--ap-teal)', fontSize: 12, letterSpacing: '0.08em' }}>
                     EXECUTION TRACE ({result.engine})
                   </strong>
                   <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                     <AudioBriefButton text={result.synthesis} label="Listen Audio" />
-                    <a href={result.tourismPortal} target="_blank" rel="noopener noreferrer" style={{ color: '#7dd3fc', fontSize: 12 }}>
+                    <a href={result.tourismPortal} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ap-teal)', fontSize: 12, fontWeight: 700 }}>
                       APTDC Portal ↗
                     </a>
                   </div>
@@ -421,14 +425,14 @@ function StudioInner() {
                       <strong>
                         ✓ {step.agent} · {step.latencyMs}ms
                       </strong>
-                      <div style={{ color: '#94a3b8', fontSize: 11, marginBottom: 4 }}>{step.role}</div>
-                      <div style={{ color: '#e2e8f0' }}>{step.finding}</div>
+                      <div style={{ color: 'var(--ap-muted)', fontSize: 11, marginBottom: 4 }}>{step.role}</div>
+                      <div style={{ color: 'var(--ap-ink-soft)' }}>{step.finding}</div>
                     </div>
                   ))}
                 </div>
 
                 <div className="ap-synthesis-box">{streamedText || result.synthesis}</div>
-                <p style={{ fontSize: 12, color: '#94a3b8', margin: 0 }}>{result.notice}</p>
+                <p style={{ fontSize: 12, color: 'var(--ap-muted)', margin: 0 }}>{result.notice}</p>
               </div>
             )}
           </>
@@ -436,7 +440,7 @@ function StudioInner() {
 
         {tab === 'extractor' && (
           <div style={{ marginTop: 10 }}>
-            <p style={{ color: '#cbd5e1', fontSize: 13.5, marginTop: 0 }}>
+            <p style={{ color: 'var(--ap-ink-soft)', fontSize: 13.5, marginTop: 0 }}>
               Paste any AP Government Order (GO), tender text, or press release below to extract structured project
               claims with verbatim source evidence quotes.
             </p>
@@ -450,9 +454,9 @@ function StudioInner() {
                   width: '100%',
                   borderRadius: 12,
                   padding: 14,
-                  border: '1px solid rgba(255,255,255,0.2)',
-                  background: 'rgba(255,255,255,0.08)',
-                  color: '#fff',
+                  border: '1px solid var(--ap-line-strong)',
+                  background: 'var(--ap-bg)',
+                  color: 'var(--ap-ink)',
                   fontSize: 13.5,
                 }}
               />
@@ -462,7 +466,7 @@ function StudioInner() {
                 </button>
               </div>
             </form>
-            {docError && <p role="alert" style={{ color: '#fca5a5' }}>{docError}</p>}
+            {docError && <p role="alert" style={{ color: '#dc2626' }}>{docError}</p>}
             {docResult && (
               <div className="ap-trace-strip" style={{ marginTop: 16 }}>
                 <div className="ap-trace-node">
@@ -515,9 +519,9 @@ function StudioInner() {
               ].map(({ name, prof }) => (
                 <div key={name} className="ap-trace-node" style={{ padding: 16 }}>
                   <strong style={{ fontSize: 16 }}>{name} · Site Readiness ({sectorChoice})</strong>
-                  <p style={{ margin: '6px 0', color: '#cbd5e1' }}>{prof.dossier?.present}</p>
-                  <p style={{ margin: '6px 0', color: '#5eead4' }}>Future Pipeline: {prof.dossier?.future}</p>
-                  <div style={{ fontSize: 12, color: '#94a3b8' }}>
+                  <p style={{ margin: '6px 0', color: 'var(--ap-ink-soft)' }}>{prof.dossier?.present}</p>
+                  <p style={{ margin: '6px 0', color: 'var(--ap-teal)', fontWeight: 600 }}>Future Pipeline: {prof.dossier?.future}</p>
+                  <div style={{ fontSize: 12, color: 'var(--ap-muted)' }}>
                     Ports: {prof.ports.map((p) => p.name).join(', ') || 'Regional port connectivity'} · Airports:{' '}
                     {prof.airports.map((a) => a.name).join(', ') || 'Regional airport'} · Corridors:{' '}
                     {prof.corridors.map((c) => c.name).join(', ') || 'State highway grid'}
@@ -525,7 +529,7 @@ function StudioInner() {
                 </div>
               ))}
             </div>
-            <p style={{ margin: 0, fontSize: 12, color: '#7dd3fc' }}>
+            <p style={{ margin: 0, fontSize: 12, color: 'var(--ap-teal)', fontWeight: 600 }}>
               AP Industrial Policy 4.0 (2024–29) offers single-desk clearances, APIIC plot allotments, and stage-linked
               SGST/power incentives across both districts.
             </p>

@@ -163,17 +163,17 @@ export default function APDaily({ section, embedded = false }: { section: Sectio
 
       {section === 'news' && digest?.data && (
         <section className="ap-agent-panel" style={{ marginBottom: 24 }}>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+          <span className="ap-eyebrow">
             LIVE AI NEWS DIGEST · {selectedDistrict ? selectedDistrict.toUpperCase() : 'STATEWIDE'} ({digest.data.total} HEADLINES)
           </span>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0' }}>
             {Object.entries(digest.data.counts).map(([cat, count]) => (
-              <span key={cat} className="ap-glass-pill">
+              <span key={cat} className="ap-chip-pill">
                 {cat.toUpperCase()}: {count}
               </span>
             ))}
           </div>
-          <ul style={{ margin: 0, paddingLeft: 18, color: '#e2e8f0', fontSize: 13.5, lineHeight: 1.6 }}>
+          <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--ap-ink-soft)', fontSize: 13.5, lineHeight: 1.6 }}>
             {digest.data.takeaways.map((line) => (
               <li key={line}>{line}</li>
             ))}

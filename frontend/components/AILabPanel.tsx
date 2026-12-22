@@ -317,7 +317,7 @@ export default function AILabPanel({ initialTab = 'simulator' }: { initialTab?: 
 
       {tab === 'council' && (
         <section className="ap-agent-panel">
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+          <span className="ap-eyebrow">
             4-NODE POLICY COUNCIL (ECONOMIST · SUSTAINABILITY · CITIZEN · MODERATOR)
           </span>
           <h2 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 26, margin: '8px 0' }}>
@@ -367,7 +367,7 @@ export default function AILabPanel({ initialTab = 'simulator' }: { initialTab?: 
           {councilRes && (
             <div style={{ marginTop: 20, display: 'grid', gap: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                <strong style={{ color: '#5eead4', fontSize: 12 }}>
+                <strong style={{ color: 'var(--ap-teal)', fontSize: 12 }}>
                   COUNCIL TRANSCRIPT ({councilRes.engine}) · SCOPE: {councilRes.district}
                 </strong>
                 <AudioBriefButton
@@ -380,15 +380,15 @@ export default function AILabPanel({ initialTab = 'simulator' }: { initialTab?: 
                 {councilRes.perspectives.slice(0, revealCount).map((p) => (
                   <div className="ap-trace-node" key={p.agent} style={{ padding: 16 }}>
                     <strong style={{ fontSize: 14 }}>{p.agent}</strong>
-                    <div style={{ color: '#7dd3fc', fontSize: 11, marginBottom: 8 }}>{p.stance}</div>
-                    <div style={{ color: '#e2e8f0', lineHeight: 1.55, fontSize: 13 }}>{p.argument}</div>
+                    <div style={{ color: 'var(--ap-muted)', fontSize: 11, marginBottom: 8 }}>{p.stance}</div>
+                    <div style={{ color: 'var(--ap-ink-soft)', lineHeight: 1.55, fontSize: 13 }}>{p.argument}</div>
                   </div>
                 ))}
               </div>
 
               {revealCount > councilRes.perspectives.length && (
                 <div className="ap-synthesis-box" style={{ marginBottom: 0 }}>
-                  <strong style={{ color: '#5eead4', display: 'block', marginBottom: 6 }}>
+                  <strong style={{ color: 'var(--ap-teal)', display: 'block', marginBottom: 6 }}>
                     Moderator Consensus
                   </strong>
                   {councilRes.verdict}
@@ -469,10 +469,10 @@ export default function AILabPanel({ initialTab = 'simulator' }: { initialTab?: 
 
       {tab === 'radar' && (
         <section className="ap-grid-2">
-          <div className="ap-card" style={{ padding: 22, background: '#0b1220', color: '#f8fafc' }}>
-            <span className="ap-eyebrow" style={{ color: '#5eead4' }}>6-AXIS CAPABILITY RADAR</span>
-            <h3 style={{ margin: '6px 0 10px', color: '#fff' }}>{selectedDistrict || 'AP Corridor'} ({radarComposite}/100)</h3>
-            <svg viewBox="0 0 320 300" style={{ width: '100%', maxWidth: 360, height: 'auto', display: 'block', margin: '0 auto' }}>
+          <div className="ap-card" style={{ padding: 22 }}>
+            <span className="ap-eyebrow">6-AXIS CAPABILITY RADAR</span>
+            <h3 style={{ margin: '6px 0 10px' }}>{selectedDistrict || 'AP Corridor'} ({radarComposite}/100)</h3>
+            <svg viewBox="0 0 320 300" style={{ width: '100%', maxWidth: 360, height: 'auto', display: 'block', margin: '0 auto', background: '#0b1220', borderRadius: 12 }}>
               {[25, 50, 75, 100].map((ring) => (
                 <polygon key={ring} points={radarPolygonPoints(RADAR_AXES.map(() => ring))} fill="none" stroke="rgba(148,163,184,0.22)" strokeWidth="1" />
               ))}

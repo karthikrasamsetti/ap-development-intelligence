@@ -348,10 +348,10 @@ export default function AmaravatiMasterplanMap({
               gap: 14,
               flexWrap: 'wrap',
               padding: '10px 14px',
-              background: '#0b1220',
-              borderTop: '1px solid rgba(255,255,255,0.1)',
+              background: 'var(--ap-surface)',
+              borderTop: '1px solid var(--ap-line)',
               fontSize: 11.5,
-              color: '#cbd5e1',
+              color: 'var(--ap-ink-soft)',
             }}
           >
             {(Object.entries(CAT_COLORS) as Array<[AmaravatiCategory, string]>).map(([cat, col]) => (

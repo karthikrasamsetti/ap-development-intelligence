@@ -564,9 +564,9 @@ export default function AnalyticsDashboardPage() {
       {showClimate && (
         <section className="ap-grid-2" style={{ marginBottom: 24 }}>
           {/* Chart 4: Live Scatter Plot */}
-          <article className="ap-card" style={{ padding: 22, background: '#04111c', color: '#e2e8f0', borderColor: 'rgba(94,234,212,0.28)' }}>
-            <span className="ap-card-meta" style={{ color: '#5eead4' }}>CHART 04 · LIVE TEMP (°C) VS US AQI SCATTER</span>
-            <h2 style={{ margin: '6px 0 10px', fontSize: 21, color: '#fff' }}>Climate &amp; Air Quality Quadrants</h2>
+          <article className="ap-card" style={{ padding: 22 }}>
+            <span className="ap-card-meta">CHART 04 · LIVE TEMP (°C) VS US AQI SCATTER</span>
+            <h2 style={{ margin: '6px 0 10px', fontSize: 21 }}>Climate &amp; Air Quality Quadrants</h2>
             <svg viewBox="0 0 460 260" style={{ width: '100%', height: 'auto', borderRadius: 12, background: '#020b14' }}>
               {/* Axes & Midpoint Quadrants */}
               <line x1="48" y1="22" x2="48" y2="220" stroke="rgba(148,163,184,0.35)" />
@@ -612,7 +612,7 @@ export default function AnalyticsDashboardPage() {
                 );
               })}
             </svg>
-            <div style={{ display: 'flex', gap: 16, fontSize: 11.5, color: '#cbd5e1', marginTop: 8 }}>
+            <div style={{ display: 'flex', gap: 16, fontSize: 11.5, color: 'var(--ap-ink-soft)', marginTop: 8 }}>
               <span>● Teal: Coastal Belt</span>
               <span>● Sky: Inland / Rayalaseema</span>
               <span>● Gold: Selected ({selectedDistrict || 'None'})</span>
