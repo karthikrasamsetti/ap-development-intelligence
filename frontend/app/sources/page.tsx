@@ -350,6 +350,39 @@ export default function DataSourcesPage() {
           </a>
         </div>
       </section>
+
+      {/* Methodology & Governance (consolidated from /updates) */}
+      <section className="ap-section" style={{ marginTop: 22 }}>
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">METHODOLOGY &amp; DATA GOVERNANCE</span>
+            <h2>Claims, GIS Projection &amp; AI Grounding</h2>
+          </div>
+        </div>
+        <div className="ap-grid-3">
+          <article className="ap-card" style={{ padding: 20 }}>
+            <span className="ap-card-meta">01 · CLAIMS &amp; STAGES</span>
+            <h3>Proposals vs Realized Outcomes</h3>
+            <p style={{ fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>
+              MoUs and announced outlays are separated from verified expenditure and grounded civil execution. Draft queue records stay labeled until source-checked.
+            </p>
+          </article>
+          <article className="ap-card" style={{ padding: 20 }}>
+            <span className="ap-card-meta">02 · SATELLITE &amp; GIS</span>
+            <h3>Esri Imagery &amp; 28-District Polygons</h3>
+            <p style={{ fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>
+              Esri World Imagery satellite tiles are aligned via Web Mercator projection to all 28 district polygons, including Markapuram and Polavaram.
+            </p>
+          </article>
+          <article className="ap-card" style={{ padding: 20 }}>
+            <span className="ap-card-meta">03 · TOURISM &amp; AI AGENTS</span>
+            <h3>APTDC &amp; Grounded Provenance</h3>
+            <p style={{ fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>
+              Tourism routes link directly to tourism.ap.gov.in. Multi-agent AI responses tag every claim with verifiable source provenance.
+            </p>
+          </article>
+        </div>
+      </section>
     </main>
   );
 }

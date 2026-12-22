@@ -3,8 +3,10 @@
 import { useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useEffect, useRef, useState } from 'react';
 import AiAccessGateBanner from '../../components/AiAccessGateBanner';
+import AILabPanel from '../../components/AILabPanel';
 import AudioBriefButton from '../../components/AudioBriefButton';
 import { useDistrictFilter } from '../../components/DistrictContext';
+import ResearchNotebookPanel from '../../components/ResearchNotebookPanel';
 import { aiRequestHeaders } from '../../lib/aiClientAuth';
 import { AP_ECONOMY_METRICS } from '../../lib/apExtended';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
@@ -12,7 +14,7 @@ import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
 import { safeExternal } from '../../lib/liveFeed';
 
 type AgentMode = 'auto' | 'historian' | 'future' | 'tourism' | 'district' | 'verifier';
-type StudioTab = 'chat' | 'extractor' | 'advisor';
+type StudioTab = 'chat' | 'extractor' | 'advisor' | 'simulator' | 'notebook';
 
 type AgentStep = {
   agent: string;
@@ -100,9 +102,15 @@ const SAMPLE_GO_TEXT =
 function StudioInner() {
   const searchParams = useSearchParams();
   const initialQ = searchParams.get('q') || '';
+  const initialTabParam = searchParams.get('tab') as StudioTab | null;
   const { selectedDistrict, language } = useDistrictFilter();
 
   const [tab, setTab] = useState<StudioTab>('chat');
+  useEffect(() => {
+    if (initialTabParam && ['chat', 'extractor', 'advisor', 'simulator', 'notebook'].includes(initialTabParam)) {
+      setTab(initialTabParam);
+    }
+  }, [initialTabParam]);
   const [query, setQuery] = useState(initialQ);
   const [mode, setMode] = useState<AgentMode>('auto');
   const [busy, setBusy] = useState(false);
@@ -307,6 +315,12 @@ function StudioInner() {
           </button>
           <button type="button" className={tab === 'advisor' ? 'active' : ''} onClick={() => setTab('advisor')}>
             3. Investor Site &amp; Policy Advisor
+          </button>
+          <button type="button" className={tab === 'simulator' ? 'active' : ''} onClick={() => setTab('simulator')}>
+            4. 2047 Lab &amp; Council
+          </button>
+          <button type="button" className={tab === 'notebook' ? 'active' : ''} onClick={() => setTab('notebook')}>
+            5. Research Notebook &amp; PDF
           </button>
         </div>
 
@@ -518,6 +532,18 @@ function StudioInner() {
           </div>
         )}
       </section>
+
+      {tab === 'simulator' && (
+        <section className="ap-section" style={{ marginTop: 22 }}>
+          <AILabPanel initialTab="simulator" />
+        </section>
+      )}
+
+      {tab === 'notebook' && (
+        <section className="ap-section" style={{ marginTop: 22 }}>
+          <ResearchNotebookPanel />
+        </section>
+      )}
 
       {tab === 'chat' && result && result.cards.length > 0 && (
         <section className="ap-section">

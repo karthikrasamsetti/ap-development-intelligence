@@ -50,7 +50,7 @@ const safe = (url: string) => {
   }
 };
 
-function DistrictIntelligenceInner() {
+function DistrictIntelligenceInner({ embedded = false }: { embedded?: boolean }) {
   const searchParams = useSearchParams();
   const paramDistrict = searchParams.get('selected') || '';
   const { selectedDistrict: globalDistrict, setSelectedDistrict: setGlobalDistrict, toggleWatchlist, isWatched } =
@@ -157,8 +157,8 @@ function DistrictIntelligenceInner() {
     [feed, district, category, query]
   );
 
-  return (
-    <main className="ap-portal">
+  const content = (
+    <>
       {/* Satellite Terrain Hero */}
       <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
         <div className="ap-sat-grid-bg" aria-hidden="true" />
@@ -531,14 +531,16 @@ function DistrictIntelligenceInner() {
           title={district === 'All districts' ? 'Live District Photography Across Andhra Pradesh' : `Live Photography: ${district} District`}
         />
       </section>
-    </main>
+    </>
   );
+
+  return embedded ? <div>{content}</div> : <main className="ap-portal">{content}</main>;
 }
 
-export default function DistrictIntelligence() {
+export default function DistrictIntelligence({ embedded = false }: { embedded?: boolean }) {
   return (
-    <Suspense fallback={<main className="ap-portal">Loading 28 Districts Intelligence…</main>}>
-      <DistrictIntelligenceInner />
+    <Suspense fallback={<div style={{ padding: 24 }}>Loading 28 Districts Intelligence…</div>}>
+      <DistrictIntelligenceInner embedded={embedded} />
     </Suspense>
   );
 }

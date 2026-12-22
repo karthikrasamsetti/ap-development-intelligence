@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { useDistrictFilter } from '../../components/DistrictContext';
-import SourceBadge from '../../components/SourceBadge';
-import { ASSEMBLY_CONSTITUENCIES } from '../../lib/apElectoral';
-import { DISTRICT_COORDS } from '../../lib/apGeoPins';
-import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
+import { useDistrictFilter } from './DistrictContext';
+import SourceBadge from './SourceBadge';
+import { ASSEMBLY_CONSTITUENCIES } from '../lib/apElectoral';
+import { DISTRICT_COORDS } from '../lib/apGeoPins';
+import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 
 type MetricMode = 'capex' | 'clean' | 'seats' | 'temp';
 
@@ -46,7 +46,7 @@ const CLEAN_ENERGY_INDEX: Record<string, number> = {
   'Sri Potti Sriramulu Nellore': 82,
 };
 
-export default function Horizon3DPage() {
+export default function Horizon3DView() {
   const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
   const [metric, setMetric] = useState<MetricMode>('capex');
   const [yawDeg, setYawDeg] = useState(-18);
@@ -88,7 +88,6 @@ export default function Horizon3DPage() {
 
     const list = DISTRICT_DOSSIERS.map((d) => {
       const c = DISTRICT_COORDS[d.name] || { lat: 16.5, lon: 80.6 };
-      // Normalize lon/lat around AP center (~80.6E, 16.0N)
       const nx = (c.lon - 80.4) * 52;
       const ny = (16.0 - c.lat) * 62;
       const rx = nx * cosY - ny * sinY;
@@ -118,7 +117,6 @@ export default function Horizon3DPage() {
       return { dossier: d, sx, sy, h, value, displayVal };
     });
 
-    // Painter's algorithm sort (back to front by screen Y)
     return list.sort((a, b) => a.sy - b.sy);
   }, [yawDeg, tilt, heightScale, metric, seatCounts, tempMap]);
 
@@ -133,27 +131,21 @@ export default function Horizon3DPage() {
   }
 
   return (
-    <main className="ap-portal">
-      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            EXPERIMENTAL 3D ISOMETRIC ENGINE · 28 DISTRICT EXTRUSIONS
-          </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            AP 3D Horizon Skyline (28 Districts)
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '72ch', margin: '0 0 12px', fontSize: 14.5 }}>
-            Interactive 3D extruded isometric map of Andhra Pradesh. Rotate the azimuth angle, tilt pitch, switch data metrics, and click any luminous column to filter the entire portal.
-          </p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <SourceBadge tier={metric === 'temp' ? 'Live API' : metric === 'seats' ? 'Statutory Dataset' : 'Illustrative Sim'} label={metric === 'temp' ? 'Open-Meteo 28-District Grid' : metric === 'seats' ? 'ECI 2024 Assembly Seats' : 'APDI Regional Corridor Index'} href="/sources" />
-          </div>
+    <div style={{ display: 'grid', gap: 18 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <span className="ap-eyebrow">3D ISOMETRIC EXTRUSION · 28 DISTRICTS</span>
+          <h2 style={{ margin: '2px 0 0', fontSize: 22 }}>AP 3D Horizon Skyline</h2>
         </div>
-      </section>
+        <SourceBadge
+          tier={metric === 'temp' ? 'Live API' : metric === 'seats' ? 'Statutory Dataset' : 'Illustrative Sim'}
+          label={metric === 'temp' ? 'Open-Meteo 28-District Grid' : metric === 'seats' ? 'ECI 2024 Assembly Seats' : 'APDI Regional Corridor Index'}
+          href="/sources"
+        />
+      </div>
 
       <section className="ap-grid-2">
-        <div className="ap-card" style={{ padding: 18, background: '#030c15', color: '#e2e8f0', borderColor: 'rgba(94,234,212,0.3)' }}>
+        <div className="ap-card" style={{ padding: 18, background: '#09111d', color: '#e2e8f0', borderColor: 'rgba(148,163,184,0.22)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {(
@@ -174,15 +166,20 @@ export default function Horizon3DPage() {
                 </button>
               ))}
             </div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button type="button" className="ap-chip-btn" onClick={() => { setYawDeg(-18); setTilt(0.56); setHeightScale(1); }}>
-                Reset Camera
-              </button>
-            </div>
+            <button
+              type="button"
+              className="ap-chip-btn"
+              onClick={() => {
+                setYawDeg(-18);
+                setTilt(0.56);
+                setHeightScale(1);
+              }}
+            >
+              Reset Camera
+            </button>
           </div>
 
-          <svg viewBox="0 0 760 560" style={{ width: '100%', height: 'auto', borderRadius: 14, background: 'radial-gradient(circle at 60% 48%, rgba(13,148,136,0.22), #020810 72%)' }}>
-            {/* Horizon Ellipse Plane */}
+          <svg viewBox="0 0 760 540" style={{ width: '100%', height: 'auto', borderRadius: 12, background: '#050b14' }}>
             <ellipse cx="380" cy="310" rx="285" ry={215 * tilt + 25} fill="rgba(15, 37, 55, 0.35)" stroke="rgba(94, 234, 212, 0.18)" strokeDasharray="6 6" />
             <text x="585" y="455" fill="rgba(125,211,252,0.4)" fontSize="12" fontWeight="800" letterSpacing="2">
               BAY OF BENGAL
@@ -194,17 +191,12 @@ export default function Horizon3DPage() {
               const w = active ? 13 : 10;
               const d = active ? 7 : 5.5;
               const topY = sy - h;
-              // Isometric prism faces: front-left, front-right, top diamond
               const leftFace = `${sx},${sy} ${sx - w},${sy - d} ${sx - w},${topY - d} ${sx},${topY}`;
               const rightFace = `${sx},${sy} ${sx + w},${sy - d} ${sx + w},${topY - d} ${sx},${topY}`;
               const topFace = `${sx},${topY} ${sx - w},${topY - d} ${sx},${topY - 2 * d} ${sx + w},${topY - d}`;
 
               return (
-                <g
-                  key={dossier.name}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => setSelectedDistrict(dossier.name)}
-                >
+                <g key={dossier.name} style={{ cursor: 'pointer' }} onClick={() => setSelectedDistrict(dossier.name)}>
                   <ellipse cx={sx} cy={sy + 2} rx={w * 1.1} ry={d} fill="rgba(0,0,0,0.45)" />
                   <polygon points={leftFace} fill={col.left} opacity={active ? 1 : 0.9} />
                   <polygon points={rightFace} fill={col.right} opacity={active ? 1 : 0.92} />
@@ -242,35 +234,30 @@ export default function Horizon3DPage() {
           </div>
         </div>
 
-        {/* District Dossier Sidebar */}
         <div className="ap-card" style={{ padding: 22, display: 'grid', gap: 14, alignContent: 'start' }}>
           <span className="ap-card-meta">{activeDossier.region} · {activeDossier.hq} HQ</span>
-          <h2 style={{ margin: 0, fontSize: 26 }}>{activeDossier.name}</h2>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--ap-ink-soft)', lineHeight: 1.6 }}>
-            {activeDossier.present}
-          </p>
-          <div style={{ padding: 14, borderRadius: 12, border: '1px solid var(--ap-line)', fontSize: 13 }}>
+          <h3 style={{ margin: 0, fontSize: 24 }}>{activeDossier.name}</h3>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--ap-ink-soft)', lineHeight: 1.6 }}>{activeDossier.present}</p>
+          <div style={{ padding: 14, borderRadius: 10, border: '1px solid var(--ap-line)', fontSize: 13 }}>
             <strong>2047 Future Growth Thrust:</strong>
             <div style={{ marginTop: 4, color: 'var(--ap-ink-soft)' }}>{activeDossier.future}</div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--ap-line)' }}>
               <div style={{ fontSize: 11, color: 'var(--ap-muted)', fontWeight: 700 }}>ASSEMBLY SEATS</div>
-              <div style={{ fontSize: 22, fontWeight: 800 }}>{seatCounts[activeDossier.name] || '—'}</div>
+              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: 'var(--ap-font-mono)' }}>{seatCounts[activeDossier.name] || '—'}</div>
             </div>
             <div style={{ padding: 12, borderRadius: 10, border: '1px solid var(--ap-line)' }}>
               <div style={{ fontSize: 11, color: 'var(--ap-muted)', fontWeight: 700 }}>LIVE TEMP / AQI</div>
-              <div style={{ fontSize: 22, fontWeight: 800 }}>
-                {tempMap[activeDossier.name]?.temperatureC != null
-                  ? `${Math.round(tempMap[activeDossier.name].temperatureC!)}°C`
-                  : '—'}
+              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: 'var(--ap-font-mono)' }}>
+                {tempMap[activeDossier.name]?.temperatureC != null ? `${Math.round(tempMap[activeDossier.name].temperatureC!)}°C` : '—'}
                 {tempMap[activeDossier.name]?.usAqi != null ? ` · ${tempMap[activeDossier.name].usAqi}` : ''}
               </div>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Link href="/districts" className="ap-btn ap-btn-teal">
-              Open Full District Dossier →
+            <Link href="/constituencies" className="ap-btn ap-btn-teal">
+              Seats &amp; 263 Delimitation →
             </Link>
             <Link href="/weather" className="ap-btn">
               Check Climate Radar
@@ -278,6 +265,6 @@ export default function Horizon3DPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -121,18 +121,20 @@ test('Sports/Innovation directory & PNG infographic card exporter exist', () => 
   assert.ok(expSrc.includes('downloadInfographicPng'));
 });
 
-test('Showcase hub, GuidedTour, OpenGraph & Sitemap assets exist', () => {
-  assert.ok(fs.existsSync(path.join(root, 'app/showcase/page.tsx')));
+test('Consolidated Hub, OpenGraph, 3D & Notebook components and Sitemap assets exist', () => {
   assert.ok(fs.existsSync(path.join(root, 'app/opengraph-image.tsx')));
   assert.ok(fs.existsSync(path.join(root, 'app/twitter-image.tsx')));
   assert.ok(fs.existsSync(path.join(root, 'app/sitemap.ts')));
   assert.ok(fs.existsSync(path.join(root, 'app/robots.ts')));
-  assert.ok(fs.existsSync(path.join(root, 'components/GuidedTourModal.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'components/Horizon3DView.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'components/DirectoryAtlasView.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'components/AILabPanel.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'components/ResearchNotebookPanel.tsx')));
 });
 
-test('Focus UI launcher, Governance milestone tracker & UAE 7-Emirates Twin exist', () => {
-  assert.ok(fs.existsSync(path.join(root, 'components/AllToolsModal.tsx')));
-  assert.ok(fs.existsSync(path.join(root, 'components/HubSubNav.tsx')));
+test('Consolidated Districts Spatial Hub, Governance milestone tracker & UAE 7-Emirates Twin exist', () => {
+  assert.ok(fs.existsSync(path.join(root, 'app/districts/page.tsx')));
+  assert.ok(fs.existsSync(path.join(root, 'app/projects/page.tsx')));
   assert.ok(fs.existsSync(path.join(root, 'lib/apGovernance.ts')));
   assert.ok(fs.existsSync(path.join(root, 'lib/apUaeData.ts')));
   assert.ok(fs.existsSync(path.join(root, 'app/uae/page.tsx')));
@@ -142,6 +144,7 @@ test('Focus UI launcher, Governance milestone tracker & UAE 7-Emirates Twin exis
   }
   const sitemapSrc = fs.readFileSync(path.join(root, 'app/sitemap.ts'), 'utf8');
   assert.ok(sitemapSrc.includes("'/uae'"));
+  assert.ok(!sitemapSrc.includes("'/showcase'"));
 });
 
 test('Rate limit, caching, security headers, Admin Console & deployment docs exist', () => {

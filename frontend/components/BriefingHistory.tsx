@@ -56,7 +56,7 @@ function reportDate(value: string) {
   return dateFormat.format(new Date(`${value}T00:00:00+05:30`));
 }
 
-export default function BriefingHistory() {
+export default function BriefingHistory({ embedded = false }: { embedded?: boolean }) {
   const { selectedDistrict, setSelectedDistrict, allDistricts } = useDistrictFilter();
   const [tab, setTab] = useState<'magazine' | 'archive'>('magazine');
   const [data, setData] = useState<Payload | null>(null);
@@ -119,8 +119,8 @@ export default function BriefingHistory() {
     return `Andhra Pradesh Executive Briefing for ${selectedDistrict || 'all 28 districts'}. ${lead || 'Live briefing edition ready.'}`;
   }, [tab, active, digest, filteredLive, selectedDistrict]);
 
-  return (
-    <main className="ap-portal">
+  const inner = (
+    <>
       {/* Editorial Magazine Hero Cover */}
       <section
         className="ap-sat-banner"
@@ -372,6 +372,8 @@ export default function BriefingHistory() {
           )}
         </section>
       )}
-    </main>
+    </>
   );
+
+  return embedded ? <div>{inner}</div> : <main className="ap-portal">{inner}</main>;
 }

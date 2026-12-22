@@ -12,7 +12,7 @@ import { ASSEMBLY_CONSTITUENCIES, LOK_SABHA_SEATS } from '../lib/apElectoral';
 import { DISTRICT_DOSSIERS, FUTURE_AP_PROJECTS } from '../lib/apKnowledge';
 import { TOURISM_DESTINATIONS } from '../lib/apTourism';
 
-export default function Compare() {
+export default function Compare({ embedded = false }: { embedded?: boolean }) {
   const { selectedDistrict } = useDistrictFilter();
   const [first, setFirst] = useState(selectedDistrict || 'Visakhapatnam');
   const [second, setSecond] = useState('Guntur');
@@ -85,8 +85,8 @@ export default function Compare() {
     ['APTDC Featured Destinations', sa.tourism.map((t) => t.name).join(' · ') || 'Regional circuits', sb.tourism.map((t) => t.name).join(' · ') || 'Regional circuits'],
   ] as const;
 
-  return (
-    <main className="ap-portal">
+  const content = (
+    <>
       <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
         <div className="ap-sat-grid-bg" aria-hidden="true" />
         <div style={{ position: 'relative', zIndex: 1 }}>
@@ -205,14 +205,16 @@ export default function Compare() {
 
       <div style={{ marginTop: 18, marginBottom: 24, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <Link href={`/ai-agents?q=${encodeURIComponent(`Compare ${a.name} and ${b.name} districts in Andhra Pradesh`)}`} className="ap-btn ap-btn-teal">
-          ✦ Ask AI to Compare {a.name} vs {b.name}
+          Ask AI to Compare {a.name} vs {b.name}
         </Link>
-        <Link href="/ap-map" className="ap-btn">
+        <Link href="/districts?tab=map" className="ap-btn">
           View on Real Satellite Map ↗
         </Link>
       </div>
 
       <TransitCalculator />
-    </main>
+    </>
   );
+
+  return embedded ? <div>{content}</div> : <main className="ap-portal">{content}</main>;
 }

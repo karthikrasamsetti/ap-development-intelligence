@@ -5,7 +5,7 @@ import { DISTRICT_TELUGU, TELUGU_LABELS } from '../lib/apExtended';
 import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 
 export type AppLanguage = 'en' | 'te';
-export type AppTheme = 'light' | 'dark' | 'holo';
+export type AppTheme = 'light' | 'dark';
 export type NavMode = 'focus' | 'explorer';
 
 export interface WatchlistItem {
@@ -115,7 +115,7 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
     () => readStorage(STORAGE_THEME, 'light'),
     () => 'light'
   );
-  const theme: AppTheme = rawTheme === 'dark' ? 'dark' : rawTheme === 'holo' ? 'holo' : 'light';
+  const theme: AppTheme = rawTheme === 'dark' || rawTheme === 'holo' ? 'dark' : 'light';
 
   const rawWatch = useSyncExternalStore(
     subscribeStore,
@@ -209,7 +209,6 @@ export function DistrictProvider({ children }: { children: ReactNode }) {
 
   function setNavMode(next: NavMode) {
     writeStorage(STORAGE_NAV_MODE, next);
-    showToast(next === 'focus' ? 'Focus Mode: calm 5-workspace sidebar' : 'Explorer Mode: all 29 links visible');
   }
 
   function toggleWatchlist(item: WatchlistItem) {

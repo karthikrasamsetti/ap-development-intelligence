@@ -54,31 +54,24 @@ You'll need Docker Desktop and Node.js 20.9 or later with npm.
 
 | Page | What it shows |
 | --- | --- |
-| [AP Portal & Atlas](http://127.0.0.1:3000/) | Unified showcase, satellite map, live pulse, and district-filtered modules |
-| [APDI Highlights & Tour](http://127.0.0.1:3000/showcase) | 6-pillar platform showcase, PNG card exporter & share links |
-| [Analytics Hub](http://127.0.0.1:3000/analytics) | 7 interactive SVG charts (Donut, Scatter, Area, Bars, Heatmap) with synced filters |
-| [AP Encyclopedia](http://127.0.0.1:3000/encyclopedia) | Timeline scrubber (`230 BCE–2047`), History, Present, Future & GI tags |
-| [Constituencies](http://127.0.0.1:3000/constituencies) | 175 Assembly & 25 Lok Sabha seats, 2029 Swing & 50% Delimitation (`263 MLA / 38 MP`) |
-| [AP Tourism (APTDC)](http://127.0.0.1:3000/tourism) | Destinations, circuits, festivals, weather & `tourism.ap.gov.in` links |
-| [AP Visual Atlas](http://127.0.0.1:3000/gallery) | Live Wikimedia Commons, Wikipedia & Openverse photography across 28 districts |
-| [AP Directory](http://127.0.0.1:3000/directory) | 77 Revenue Divisions, Towns/Mandals, PINs, Highways, Rail & State Symbols |
+| [Today & Daily Brief](http://127.0.0.1:3000/) | Morning Daily Command: Auto-Pilot GOs/Tenders, live weather/pulse, master AP projects & clickable satellite map |
+| [Amaravati Capital Hub](http://127.0.0.1:3000/amaravati) | 22 capital packages (Govt/Private/Civic), 9 Theme Cities Esri satellite map, 3D Skyline, 29 LPS villages & timeline |
+| [AP Projects & 2047](http://127.0.0.1:3000/projects) | Statewide Govt/Private/PPP/Regional portfolio, 2047 Mega-Hubs & MoUs, Cabinet policies & execution pipeline |
+| [Districts & Satellite Atlas](http://127.0.0.1:3000/districts) | Unified 5-tab Spatial Hub: 28 District Dossiers, Esri Satellite GIS, Towns/77 Divisions, Compare (VS) & 3D Skyline |
+| [Politics & 263 Delimitation](http://127.0.0.1:3000/constituencies) | 175 Assembly & 25 Lok Sabha seats, 2029 Swing & 50% Delimitation (`263 MLA / 38 MP`) |
+| [Analytics Hub](http://127.0.0.1:3000/analytics) | 7 interactive SVG BI charts (Donut, Scatter, Area, Bars, Heatmap) with synced filters |
 | [Economy & Corridors](http://127.0.0.1:3000/economy) | GSDP mix, Fiscal Budget, Crop & Soil Atlas, Transit Calculator, ports & corridors |
-| [Districts (28)](http://127.0.0.1:3000/districts) | All 28 district dossiers, live weather, and printable/Markdown export |
-| [Satellite Map](http://127.0.0.1:3000/ap-map) | Esri World Imagery satellite GIS with Rail GIS, GPS pins & electoral/dev layers |
-| [Compare Districts](http://127.0.0.1:3000/compare) | Side-by-side census, 225 delimitation & logistics comparison |
-| [AP ↔ UAE Twin (Experimental)](http://127.0.0.1:3000/uae) | AP ↔ UAE strategic corridors, 7-Emirates satellite/weather sandbox & district twin comparator |
-| [Amaravati Capital Hub](http://127.0.0.1:3000/amaravati) | 22 capital packages (Govt/Private/Civic), 9 Theme Cities map, 3D Skyline, blueprints & daily tracker |
-| [Projects Space & Features](http://127.0.0.1:3000/projects) | Statewide Govt/Private/PPP/Regional portfolio, completion charts & full feature directory |
-| [AI Agents Studio](http://127.0.0.1:3000/ai-agents) | Voice & real-time SSE streaming multi-agent workbench |
-| [AI Impact Lab & Quiz](http://127.0.0.1:3000/ai-lab) | Swarna Andhra 2047 GSDP What-If Simulator, 4-Agent AI Council Debate, Sector Radar & AP Quiz |
-| [Research Notebook](http://127.0.0.1:3000/notebook) | Watchlist + personal notes & printable PDF/Markdown dossier builder |
-| [Weather & Climate Radar](http://127.0.0.1:3000/weather) | Live 28-district temperature, AQI, coastal wind advisories & 5-day forecast |
-| [3D Horizon Skyline](http://127.0.0.1:3000/horizon-3d) | Interactive 3D isometric extruded map across all 28 AP districts |
-| [Reservoirs & Water Grid](http://127.0.0.1:3000/water-grid) | Polavaram, Dowleswaram, Prakasam Barrage, Srisailam & Veligonda command simulator |
-| [Data Sources & Flow](http://127.0.0.1:3000/sources) | Upstream APIs, allowlisted govt portals, trust badges & pipeline architecture |
-| [Daily Briefing](http://127.0.0.1:3000/briefing-history) | Published editions and source links |
-| [Admin Command Center](http://127.0.0.1:3000/admin) | AI access policies, passkey approvals, rate limits, cache flush & OpenAI budget caps |
-| [Review Queue](http://127.0.0.1:3000/admin/review-workflow) | Drafts, search leads, and linked evidence (requires `APDI_ADMIN_TOKEN`) |
+| [Weather & Climate Radar](http://127.0.0.1:3000/weather) | Live 28-district Open-Meteo temperature, US AQI, coastal wind advisories & 5-day forecast |
+| [Reservoirs & Water Grid](http://127.0.0.1:3000/water-grid) | Polavaram, Dowleswaram, Prakasam Barrage, Srisailam & Veligonda catchment grid |
+| [Schemes & Public Impact](http://127.0.0.1:3000/schemes) | Citizen eligibility wizard, welfare schemes, premier universities & public livelihoods |
+| [AP Tourism (APTDC)](http://127.0.0.1:3000/tourism) | Destinations, circuits, festivals, weather & `tourism.ap.gov.in` links |
+| [AP Encyclopedia](http://127.0.0.1:3000/encyclopedia) | Timeline scrubber (`230 BCE–2047`), History, Present, Future & GI tags |
+| [AP Visual Photo Atlas](http://127.0.0.1:3000/gallery) | Live Wikimedia Commons, Wikipedia & Openverse CC photography across 28 districts |
+| [News, Summits & Briefings](http://127.0.0.1:3000/news) | Auto-Pilot GOs/Tenders, live RSS headlines, investor summits & verified daily briefings |
+| [AI Studio, 2047 Lab & Notebook](http://127.0.0.1:3000/ai-agents) | Multi-Agent Studio, GO extractor, 2047 What-If Simulator, 4-Agent Council, Quiz & Research Notebook PDF |
+| [Data Sources & Methodology](http://127.0.0.1:3000/sources) | Upstream APIs, 9 allowlisted govt portals, Open Data downloads & verification methodology |
+| [AP ↔ UAE Twin (Experimental)](http://127.0.0.1:3000/uae) | AP ↔ UAE strategic corridors, 7-Emirates satellite/weather sandbox & district twin |
+| [Admin & Auto-Pilot Console](http://127.0.0.1:3000/admin) | Zero-Touch Auto-Pilot engine, live progress overrides, AI access keys & cache control |
 | [API Docs](http://127.0.0.1:8000/docs) | Interactive FastAPI reference |
 
 ## Enable the 8 AM worker
