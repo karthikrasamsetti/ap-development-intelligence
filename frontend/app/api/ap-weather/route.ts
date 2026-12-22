@@ -122,10 +122,10 @@ export async function GET(req: NextRequest) {
   const cache = globalCache.__apWeatherCache!;
 
   if (mode === 'history') {
-    const district = req.nextUrl.searchParams.get('district') || 'Guntur';
+    const district = req.nextUrl.searchParams.get('district') || 'Kakinada';
     const resolvedName =
-      Object.keys(DISTRICT_COORDS).find((k) => k.toLowerCase() === district.toLowerCase()) || 'Guntur';
-    const coords = DISTRICT_COORDS[resolvedName] || { lat: 16.506, lon: 80.648 };
+      Object.keys(DISTRICT_COORDS).find((k) => k.toLowerCase() === district.toLowerCase()) || 'Kakinada';
+    const coords = DISTRICT_COORDS[resolvedName] || { lat: 16.989, lon: 82.247 };
 
     const cachedHist = cache.get(`hist:${resolvedName}`);
     if (cachedHist && Date.now() - cachedHist.ts < CACHE_TTL_MS) {
@@ -310,10 +310,10 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const district = req.nextUrl.searchParams.get('district') || 'Guntur';
+  const district = req.nextUrl.searchParams.get('district') || 'Kakinada';
   const resolvedName =
-    Object.keys(DISTRICT_COORDS).find((k) => k.toLowerCase() === district.toLowerCase()) || 'Guntur';
-  const coords = DISTRICT_COORDS[resolvedName] || { lat: 16.506, lon: 80.648 };
+    Object.keys(DISTRICT_COORDS).find((k) => k.toLowerCase() === district.toLowerCase()) || 'Kakinada';
+  const coords = DISTRICT_COORDS[resolvedName] || { lat: 16.989, lon: 82.247 };
   const zone = districtZone(resolvedName);
   const coastal = COASTAL_DISTRICTS.has(resolvedName);
 

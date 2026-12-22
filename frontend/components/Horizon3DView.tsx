@@ -120,7 +120,7 @@ export default function Horizon3DView() {
     return list.sort((a, b) => a.sy - b.sy);
   }, [yawDeg, tilt, heightScale, metric, seatCounts, tempMap]);
 
-  const activeName = selectedDistrict || 'Visakhapatnam';
+  const activeName = selectedDistrict || 'Kakinada';
   const activeDossier = DISTRICT_DOSSIERS.find((d) => d.name === activeName) || DISTRICT_DOSSIERS[0];
 
   function towerColor(val: number, isActive: boolean) {

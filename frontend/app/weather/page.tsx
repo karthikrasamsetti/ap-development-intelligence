@@ -65,7 +65,7 @@ function tempColor(t: number | null): string {
 
 export default function WeatherRadarPage() {
   const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
-  const focusDistrict = selectedDistrict || 'Visakhapatnam';
+  const focusDistrict = selectedDistrict || 'Kakinada';
 
   const [grid, setGrid] = useState<GridDistrictWeather[]>([]);
   const [gridSource, setGridSource] = useState<string>('loading');

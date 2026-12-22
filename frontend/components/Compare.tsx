@@ -14,7 +14,7 @@ import { TOURISM_DESTINATIONS } from '../lib/apTourism';
 
 export default function Compare({ embedded = false }: { embedded?: boolean }) {
   const { selectedDistrict } = useDistrictFilter();
-  const [first, setFirst] = useState(selectedDistrict || 'Visakhapatnam');
+  const [first, setFirst] = useState(selectedDistrict || 'Kakinada');
   const [second, setSecond] = useState('Guntur');
 
   const a = DISTRICT_DOSSIERS.find((d) => d.name === first) ?? DISTRICT_DOSSIERS[0];

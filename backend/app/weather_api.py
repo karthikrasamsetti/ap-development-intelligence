@@ -130,7 +130,7 @@ def _resolve_district(name: str) -> str:
     for key in DISTRICT_COORDS:
         if key.lower() == lowered:
             return key
-    return "Guntur"
+    return "Kakinada"
 
 
 def _record_weather_snapshot(payload: dict[str, Any]) -> None:
@@ -157,7 +157,7 @@ def _record_weather_snapshot(payload: dict[str, Any]) -> None:
 
 
 @router.get("")
-async def get_district_weather(district: str = Query("Guntur")) -> dict[str, Any]:
+async def get_district_weather(district: str = Query("Kakinada")) -> dict[str, Any]:
     resolved = _resolve_district(district)
     now = time.time()
     cache_key = f"single:{resolved}"
@@ -394,7 +394,7 @@ async def get_statewide_weather_grid() -> dict[str, Any]:
 
 
 @router.get("/history")
-async def get_weather_history(district: str = Query("Guntur")) -> dict[str, Any]:
+async def get_weather_history(district: str = Query("Kakinada")) -> dict[str, Any]:
     """Return DB weather snapshots if available, or 24h Open-Meteo hourly telemetry curve."""
     resolved = _resolve_district(district)
     meta = DISTRICT_COORDS[resolved]
