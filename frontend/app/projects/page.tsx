@@ -25,7 +25,7 @@ import {
 
 const TYPE_COLORS: Record<StatewideProjectType, string> = {
   Government: '#0d9488',
-  'Private & Corporate': '#8b5cf6',
+  'Private & Corporate': '#6d28d9',
   'PPP / Corridors': '#f59e0b',
   'Regional & Civic': '#10b981',
 };
@@ -140,33 +140,24 @@ function ProjectsPageInner() {
 
   return (
     <main className="ap-portal">
-      {/* Visual Banner */}
+      {/* Visual Editorial Header */}
       <section
-        className="ap-sat-banner"
-        style={{
-          marginBottom: 20,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: 24,
-          alignItems: 'center',
-        }}
+        className="ap-page-head ap-page-head-split"
+        style={{ marginBottom: 20 }}
       >
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+        <div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
             <SourceBadge tier="Official Portal" label="Ports, Airports, Polavaram & APCRDA" href="/sources" />
             <SourceBadge tier="Live API" label="Live RSS Infrastructure Pulse" href="/sources" />
           </div>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+          <span className="ap-eyebrow">
             GOVT · PRIVATE · PPP CORRIDORS · REGIONAL CIVIC PROJECTS ACROSS 28 DISTRICTS
           </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            Andhra Pradesh Projects &amp; Infrastructure Hub
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '66ch', margin: '0 0 16px', fontSize: 14.5 }}>
+          <h1>Andhra Pradesh Projects &amp; Infrastructure Hub</h1>
+          <p className="ap-page-head-lead">
             Unified project workspace covering Amaravati Capital Phase-1, Google $15B Vizag AI Hub, Bhogapuram Airport, Polavaram, Green Hydrogen, deepwater ports, Sri City/Kia private manufacturing, and district civic programs.
           </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div className="ap-page-head-actions">
             <AudioBriefButton
               label="Listen Project Status"
               text={`Andhra Pradesh Projects Space tracks ${STATEWIDE_PROJECT_PORTFOLIO.length} statewide government, private, and regional programs alongside ${gantt.length} flagship milestones averaging ${avgProgress} percent completion.`}
@@ -177,7 +168,7 @@ function ProjectsPageInner() {
             <Link href="/horizon-3d" className="ap-btn">
               3D Horizon Skyline ↗
             </Link>
-            <Link href="/ap-map" className="ap-btn">
+            <Link href="/districts?tab=map" className="ap-btn">
               Satellite GIS Map ↗
             </Link>
             {selectedDistrict && (
@@ -188,11 +179,11 @@ function ProjectsPageInner() {
           </div>
         </div>
 
-        <div style={{ position: 'relative', zIndex: 1, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)', background: '#07141f' }}>
+        <div className="ap-page-head-aside" style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{ position: 'relative', height: 215 }}>
             <APSmartImage src={coverImg} alt="Andhra Pradesh Mega Infrastructure Projects" district={selectedDistrict} />
           </div>
-          <div style={{ padding: '10px 14px', color: '#cbd5e1', fontWeight: 700, fontSize: 13 }}>
+          <div style={{ padding: '10px 14px', color: 'var(--ap-ink-soft)', fontWeight: 700, fontSize: 13 }}>
             {selectedDistrict ? `${selectedDistrict} Infrastructure Pipeline` : 'Amaravati · Bhogapuram · Vizag AI · Polavaram · Sri City'}
           </div>
         </div>

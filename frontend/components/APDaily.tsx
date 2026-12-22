@@ -155,7 +155,7 @@ export default function APDaily({ section, embedded = false }: { section: Sectio
               {selectedDistrict ? `${districtSeats} MLA Seats in ${selectedDistrict}` : `${AP_ELECTORAL_SUMMARY.assembly.total} Constituencies`} ↗
             </Link>
             <Link href={`/ai-agents?q=${encodeURIComponent(`${meta.title} ${selectedDistrict || 'Andhra Pradesh'}`)}`} className="ap-btn ap-btn-teal">
-              ✦ Analyze with AI
+              Analyze with AI →
             </Link>
           </div>
         </section>
@@ -164,7 +164,7 @@ export default function APDaily({ section, embedded = false }: { section: Sectio
       {section === 'news' && digest?.data && (
         <section className="ap-agent-panel" style={{ marginBottom: 24 }}>
           <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            ✦ LIVE AI NEWS DIGEST · {selectedDistrict ? selectedDistrict.toUpperCase() : 'STATEWIDE'} ({digest.data.total} HEADLINES)
+            LIVE AI NEWS DIGEST · {selectedDistrict ? selectedDistrict.toUpperCase() : 'STATEWIDE'} ({digest.data.total} HEADLINES)
           </span>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0' }}>
             {Object.entries(digest.data.counts).map(([cat, count]) => (

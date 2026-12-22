@@ -122,36 +122,27 @@ function SchemesInner() {
 
   return (
     <main className="ap-portal">
-      {/* Visual Hero Banner */}
+      {/* Visual Editorial Header */}
       <section
-        className="ap-sat-banner"
-        style={{
-          marginBottom: 24,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: 24,
-          alignItems: 'center',
-        }}
+        className="ap-page-head ap-page-head-split"
+        style={{ marginBottom: 24 }}
       >
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+        <div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
             <SourceBadge tier="Official Portal" label="AP Govt Schemes & Sachivalayam" href="/sources" />
             <SourceBadge tier="Live API" label="Live RSS Policy Releases" href="/sources" />
           </div>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+          <span className="ap-eyebrow">
             CITIZEN ELIGIBILITY WIZARD · {selectedDistrict ? selectedDistrict.toUpperCase() : 'ALL 28 DISTRICTS'}
           </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            Andhra Pradesh Government Schemes
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '64ch', margin: '0 0 16px', fontSize: 14.5 }}>
+          <h1>Andhra Pradesh Government Schemes</h1>
+          <p className="ap-page-head-lead">
             Match your household or MSME profile against major Andhra Pradesh welfare, farmer support, student scholarship, women empowerment, pension, and industrial incentive programs.
           </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div className="ap-page-head-actions">
             <AudioBriefButton label="Listen Schemes Summary" text={spokenSummary} />
             <Link href="/ai-agents?q=What+Andhra+Pradesh+welfare+and+industrial+schemes+am+I+eligible+for" className="ap-btn ap-btn-teal">
-              ✦ Ask Schemes AI Agent →
+              Ask Schemes AI Agent →
             </Link>
             {selectedDistrict && (
               <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
@@ -161,11 +152,11 @@ function SchemesInner() {
           </div>
         </div>
 
-        <div style={{ position: 'relative', zIndex: 1, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)', background: '#07141f' }}>
+        <div className="ap-page-head-aside" style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{ position: 'relative', height: 210 }}>
             <APSmartImage src={coverImg} alt="Andhra Pradesh Citizen Welfare & Schemes" caption="Annadata Sukhibhava · Talliki Vandanam · Deepam 2.0 · MSME Policy" district={selectedDistrict} />
           </div>
-          <div style={{ padding: '10px 14px', color: '#cbd5e1', fontWeight: 700, fontSize: 13 }}>
+          <div style={{ padding: '10px 14px', color: 'var(--ap-ink-soft)', fontWeight: 700, fontSize: 13 }}>
             Annadata Sukhibhava · Talliki Vandanam · Deepam 2.0 · MSME Policy
           </div>
         </div>

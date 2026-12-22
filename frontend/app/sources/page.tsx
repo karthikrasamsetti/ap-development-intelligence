@@ -94,32 +94,27 @@ export default function DataSourcesPage() {
 
   return (
     <main className="ap-portal">
-      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            DATA PROVENANCE · ALLOWLIST ARCHITECTURE · UI RENDERING MAP
-          </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            Data Sources &amp; How We Display Data
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '74ch', margin: '0 0 18px', fontSize: 14.5 }}>
-            Transparent audit of every upstream API, allowlisted Andhra Pradesh portal, GIS boundary layer, electoral dataset, and illustrative model powering APDI — plus how each record flows into the UI.
-          </p>
+      <section className="ap-page-head" style={{ marginBottom: 22 }}>
+        <span className="ap-eyebrow">
+          DATA PROVENANCE · ALLOWLIST ARCHITECTURE · UI RENDERING MAP
+        </span>
+        <h1>Data Sources &amp; How We Display Data</h1>
+        <p className="ap-page-head-lead">
+          Transparent audit of every upstream API, allowlisted Andhra Pradesh portal, GIS boundary layer, electoral dataset, and illustrative model powering APDI — plus how each record flows into the UI.
+        </p>
 
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <span className="ap-glass-pill">
-              FastAPI Backend:{' '}
-              {catalogMeta === null ? 'Checking…' : catalogMeta.backendReachable ? 'Online (8000)' : 'Standalone Fallback'}
-            </span>
-            <span className="ap-glass-pill">
-              Open-Meteo Weather: {weatherLive === null ? 'Checking…' : weatherLive ? 'Live Stream ✓' : 'Cached / Offline'}
-            </span>
-            <span className="ap-glass-pill">
-              AP News RSS: {newsLive === null ? 'Checking…' : newsLive ? 'Live Headlines ✓' : 'Archive Fallback'}
-            </span>
-            <span className="ap-glass-pill">Sources Documented: {AP_DATA_SOURCES.length}</span>
-          </div>
+        <div className="ap-page-head-actions">
+          <span className="ap-chip-pill">
+            FastAPI Backend:{' '}
+            {catalogMeta === null ? 'Checking…' : catalogMeta.backendReachable ? 'Online (8000)' : 'Standalone Fallback'}
+          </span>
+          <span className="ap-chip-pill">
+            Open-Meteo Weather: {weatherLive === null ? 'Checking…' : weatherLive ? 'Live Stream ✓' : 'Cached / Offline'}
+          </span>
+          <span className="ap-chip-pill">
+            AP News RSS: {newsLive === null ? 'Checking…' : newsLive ? 'Live Headlines ✓' : 'Archive Fallback'}
+          </span>
+          <span className="ap-chip-pill">Sources Documented: {AP_DATA_SOURCES.length}</span>
         </div>
       </section>
 

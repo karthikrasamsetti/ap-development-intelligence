@@ -94,45 +94,28 @@ export default function WaterGridPage() {
 
   return (
     <main className="ap-portal">
-      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <SourceBadge tier="Official Portal" label="APWRIMS, CWC & PPA Dam Specs" href="/sources" />
-            <SourceBadge
-              tier={liveCatchment ? 'Live API' : 'Illustrative Sim'}
-              label={liveCatchment ? 'Live Catchment Rain (Open-Meteo)' : 'Interactive Monsoon Sim'}
-              href="/sources"
-            />
-          </div>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            AP Reservoirs, Catchment Rain &amp; Irrigation Grid
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '76ch', margin: '0 0 14px', fontSize: 14.5 }}>
-            {dataNotice ||
-              'Combines statutory capacity & ayacut from CWC / APWRIMS / PPA with real-time Open-Meteo catchment rainfall at each dam site plus interactive inflow sliders.'}
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <AudioBriefButton label="Listen Water Grid Brief" text={briefText} />
-            <a
-              href="https://apwrims.ap.gov.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ap-chip-btn"
-              style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', borderColor: 'rgba(94,234,212,0.4)' }}
-            >
-              Open Live APWRIMS Portal ↗
-            </a>
-            <a
-              href="https://cwc.gov.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ap-chip-btn"
-              style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', borderColor: 'rgba(94,234,212,0.4)' }}
-            >
-              CWC Reservoir Bulletins ↗
-            </a>
-          </div>
+      <section className="ap-page-head" style={{ marginBottom: 22 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+          <SourceBadge tier="Official Portal" label="APWRIMS, CWC & PPA Dam Specs" href="/sources" />
+          <SourceBadge
+            tier={liveCatchment ? 'Live API' : 'Illustrative Sim'}
+            label={liveCatchment ? 'Live Catchment Rain (Open-Meteo)' : 'Interactive Monsoon Sim'}
+            href="/sources"
+          />
+        </div>
+        <h1>AP Reservoirs, Catchment Rain &amp; Irrigation Grid</h1>
+        <p className="ap-page-head-lead">
+          {dataNotice ||
+            'Combines statutory capacity & ayacut from CWC / APWRIMS / PPA with real-time Open-Meteo catchment rainfall at each dam site plus interactive inflow sliders.'}
+        </p>
+        <div className="ap-page-head-actions">
+          <AudioBriefButton label="Listen Water Grid Brief" text={briefText} />
+          <a href="https://apwrims.ap.gov.in/" target="_blank" rel="noopener noreferrer" className="ap-btn">
+            Open Live APWRIMS Portal ↗
+          </a>
+          <a href="https://cwc.gov.in/" target="_blank" rel="noopener noreferrer" className="ap-btn">
+            CWC Reservoir Bulletins ↗
+          </a>
         </div>
       </section>
 

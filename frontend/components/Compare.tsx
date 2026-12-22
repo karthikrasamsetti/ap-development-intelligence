@@ -87,22 +87,17 @@ export default function Compare({ embedded = false }: { embedded?: boolean }) {
 
   const content = (
     <>
-      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            28-DISTRICT SIDE-BY-SIDE MATRIX
-          </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(1.9rem, 3.8vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            Compare Andhra Pradesh Districts
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '66ch', margin: '0 0 18px', fontSize: 14 }}>
-            Compare any two of AP’s 28 districts across history, present economic engines, Future AP 2047 projects,
+      {!embedded ? (
+        <section className="ap-page-head" style={{ marginBottom: 22 }}>
+          <span className="ap-eyebrow">28-DISTRICT SIDE-BY-SIDE MATRIX</span>
+          <h1>Compare Andhra Pradesh Districts</h1>
+          <p className="ap-page-head-lead">
+            Compare any two of AP&apos;s 28 districts across history, present economic engines, Future AP 2047 projects,
             Lok Sabha &amp; Assembly seats, and APTDC tourism highlights.
           </p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-            <label style={{ display: 'grid', gap: 6, fontSize: 12, color: '#7dd3fc', fontWeight: 700 }}>
+            <label style={{ display: 'grid', gap: 6, fontSize: 12, color: 'var(--ap-teal)', fontWeight: 700 }}>
               District A
               <select className="ap-select" value={a.name} onChange={(e) => setFirst(e.target.value)}>
                 {DISTRICT_DOSSIERS.map((d) => (
@@ -112,7 +107,7 @@ export default function Compare({ embedded = false }: { embedded?: boolean }) {
                 ))}
               </select>
             </label>
-            <label style={{ display: 'grid', gap: 6, fontSize: 12, color: '#7dd3fc', fontWeight: 700 }}>
+            <label style={{ display: 'grid', gap: 6, fontSize: 12, color: 'var(--ap-teal)', fontWeight: 700 }}>
               District B
               <select className="ap-select" value={b.name} onChange={(e) => setSecond(e.target.value)}>
                 {DISTRICT_DOSSIERS.map((d) => (
@@ -123,8 +118,33 @@ export default function Compare({ embedded = false }: { embedded?: boolean }) {
               </select>
             </label>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : (
+        <section className="ap-card" style={{ padding: 18, marginBottom: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+            <label style={{ display: 'grid', gap: 6, fontSize: 12, color: 'var(--ap-teal)', fontWeight: 700 }}>
+              District A
+              <select className="ap-select" value={a.name} onChange={(e) => setFirst(e.target.value)}>
+                {DISTRICT_DOSSIERS.map((d) => (
+                  <option key={d.name} value={d.name}>
+                    {d.name} ({d.region})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label style={{ display: 'grid', gap: 6, fontSize: 12, color: 'var(--ap-teal)', fontWeight: 700 }}>
+              District B
+              <select className="ap-select" value={b.name} onChange={(e) => setSecond(e.target.value)}>
+                {DISTRICT_DOSSIERS.map((d) => (
+                  <option key={d.name} value={d.name}>
+                    {d.name} ({d.region})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </section>
+      )}
 
       <section className="ap-grid-2" style={{ marginBottom: 24 }}>
         <div className="ap-card" style={{ padding: 20, display: 'grid', gap: 10 }}>
@@ -183,7 +203,7 @@ export default function Compare({ embedded = false }: { embedded?: boolean }) {
       <div className="ap-card" style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 640 }}>
           <thead>
-            <tr style={{ background: '#07141f', color: '#fff', textAlign: 'left' }}>
+            <tr style={{ background: 'var(--ap-bg)', color: 'var(--ap-ink)', borderBottom: '2px solid var(--ap-line)', textAlign: 'left' }}>
               <th style={{ padding: '14px 18px', width: '22%', fontSize: 12, letterSpacing: '0.08em' }}>DIMENSION</th>
               <th style={{ padding: '14px 18px', width: '39%', fontSize: 16, fontFamily: 'var(--ap-font-display)' }}>{a.name}</th>
               <th style={{ padding: '14px 18px', width: '39%', fontSize: 16, fontFamily: 'var(--ap-font-display)' }}>{b.name}</th>

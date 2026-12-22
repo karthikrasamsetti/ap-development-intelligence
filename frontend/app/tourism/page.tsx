@@ -168,7 +168,7 @@ export default function TourismPage() {
               className="ap-btn ap-btn-primary"
               onClick={() => buildAiItinerary(selectedDistrict || 'Visakhapatnam, Araku Valley & Gandikota')}
             >
-              ✦ AI 3-Day Trip Concierge
+              AI 3-Day Trip Concierge →
             </button>
             <Link href="/encyclopedia" className="ap-btn">
               AP Cultural Dictionary
@@ -203,7 +203,7 @@ export default function TourismPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
             <div>
               <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-                ✦ AP TOURISM AI CONCIERGE · DAY-BY-DAY PLANNER
+                AP TOURISM AI CONCIERGE · DAY-BY-DAY PLANNER
               </span>
               <h2 style={{ margin: '4px 0 0', fontSize: 22 }}>{tripPlan.title}</h2>
             </div>
@@ -317,7 +317,7 @@ export default function TourismPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    ✦ AI Itinerary
+                    AI Itinerary →
                   </button>
                   <a href={dest.officialUrl} target="_blank" rel="noopener noreferrer">
                     Book on APTDC ↗
@@ -366,7 +366,7 @@ export default function TourismPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    ✦ Customize with AI Agent
+                    Customize with AI Agent →
                   </button>
                   <a href={c.officialUrl} target="_blank" rel="noopener noreferrer">
                     APTDC Portal ↗

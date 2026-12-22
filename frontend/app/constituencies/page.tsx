@@ -182,39 +182,34 @@ export default function ConstituenciesPage() {
   return (
     <main className="ap-portal">
       {/* Satellite-themed Electoral Hero */}
-      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            25 LOK SABHA · 175 ASSEMBLY CONSTITUENCIES · 2024 MANDATE
-          </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3.2rem)', margin: '10px 0 12px', color: '#fff' }}>
-            Constituency &amp; Electoral Intelligence
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '70ch', lineHeight: 1.65, margin: '0 0 18px', fontSize: 14.5 }}>
-            Explore all <strong>175 Andhra Pradesh Legislative Assembly</strong> segments and{' '}
-            <strong>25 Lok Sabha Parliamentary</strong> constituencies mapped across all 28 districts—with reservation
-            categories (GEN / SC / ST), 2024 winning representatives, and coalition totals.
-          </p>
+      <section className="ap-page-head" style={{ marginBottom: 22 }}>
+        <span className="ap-eyebrow">
+          25 LOK SABHA · 175 ASSEMBLY CONSTITUENCIES · 2024 MANDATE
+        </span>
+        <h1>Constituency &amp; Electoral Intelligence</h1>
+        <p className="ap-page-head-lead">
+          Explore all <strong>175 Andhra Pradesh Legislative Assembly</strong> segments and{' '}
+          <strong>25 Lok Sabha Parliamentary</strong> constituencies mapped across all 28 districts—with reservation
+          categories (GEN / SC / ST), 2024 winning representatives, 2029 swing sandbox, and 50% delimitation models.
+        </p>
 
-          <div className="ap-hero-actions">
-            <Link
-              href={`/ai-agents?q=${encodeURIComponent(
-                selectedDistrict
-                  ? `Electoral profile, assembly constituencies, and development projects in ${selectedDistrict} district`
-                  : 'Andhra Pradesh 2024 election mandate, 175 assembly seats and 25 Lok Sabha constituencies'
-              )}`}
-              className="ap-btn ap-btn-teal"
-            >
-              ✦ Ask AI Electoral Analyst
-            </Link>
-            <Link href="/districts" className="ap-btn">
-              28 District Dossiers ↗
-            </Link>
-            <Link href="/ap-map" className="ap-btn">
-              Satellite District Map ↗
-            </Link>
-          </div>
+        <div className="ap-page-head-actions">
+          <Link
+            href={`/ai-agents?q=${encodeURIComponent(
+              selectedDistrict
+                ? `Electoral profile, assembly constituencies, and development projects in ${selectedDistrict} district`
+                : 'Andhra Pradesh 2024 election mandate, 175 assembly seats and 25 Lok Sabha constituencies'
+            )}`}
+            className="ap-btn ap-btn-teal"
+          >
+            Ask AI Electoral Analyst →
+          </Link>
+          <Link href="/districts" className="ap-btn">
+            28 District Dossiers
+          </Link>
+          <Link href="/districts?tab=map" className="ap-btn">
+            Satellite District Map
+          </Link>
         </div>
       </section>
 
@@ -731,7 +726,7 @@ export default function ConstituenciesPage() {
                         style={{
                           width: `${Math.min(100, (st.projectedMla / Math.max(1, targetMlas)) * 100 * 2.2)}%`,
                           height: '100%',
-                          background: 'linear-gradient(90deg, #0d9488, #0284c7)',
+                          background: '#0f766e',
                         }}
                       />
                     </div>
@@ -749,7 +744,7 @@ export default function ConstituenciesPage() {
                 <strong>{targetMlas - Math.round((164 / 175) * targetMlas)} YSRCP</strong> (Majority threshold:{' '}
                 <strong>{delimPackage.summary.majorityMlas}</strong>).
               </p>
-              <Link href="/ap-map" className="ap-btn ap-btn-teal" style={{ justifySelf: 'start', marginTop: 4 }}>
+              <Link href="/districts?tab=map" className="ap-btn ap-btn-teal" style={{ justifySelf: 'start', marginTop: 4 }}>
                 View 263 Delimitation +Δ on Real Satellite Map ↗
               </Link>
             </div>

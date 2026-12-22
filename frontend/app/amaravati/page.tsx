@@ -231,33 +231,24 @@ export default function AmaravatiCapitalPage() {
 
   return (
     <main className="ap-portal">
-      {/* Flagship Amaravati Hero Banner */}
+      {/* Flagship Amaravati Editorial Command Header */}
       <section
-        className="ap-sat-banner"
-        style={{
-          marginBottom: 24,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: 24,
-          alignItems: 'center',
-        }}
+        className="ap-page-head ap-page-head-split"
+        style={{ marginBottom: 22 }}
       >
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+        <div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
             <SourceBadge tier="Official Portal" label="APCRDA (crda.ap.gov.in)" href={AMARAVATI_CAPITAL_SUMMARY.officialPortal} />
             <SourceBadge tier="Live API" label="Daily RSS + Redis Live Overrides" href="/admin" />
           </div>
-          <span className="ap-eyebrow" style={{ color: '#99f6e4' }}>
+          <span className="ap-eyebrow">
             PEOPLE&apos;S CAPITAL COMMAND · 217 SQ KM CORE · 9 THEME CITIES · 29 POOLED VILLAGES
           </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 3.8vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            Amaravati Capital Intelligence &amp; Blueprint Ledger
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '68ch', margin: '0 0 16px', fontSize: 14.5, lineHeight: 1.6 }}>
-            Click any project to open its full architectural &amp; engineering dossier: real Wikimedia site/construction photos, Esri satellite aerial coordinates, 3D models, Foster + Partners &amp; Genesis Planners designs, EPC contractors, Done vs. Left milestones, and live weekly tracking.
+          <h1>Amaravati Capital Intelligence &amp; Blueprint Ledger</h1>
+          <p className="ap-page-head-lead">
+            Click any project to open its full architectural &amp; engineering dossier: Wikimedia site photos, Esri satellite coordinates, 3D models, Foster + Partners designs, EPC contractors, and Done vs. Left milestones.
           </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div className="ap-page-head-actions">
             <AudioBriefButton
               label="Listen Brief"
               text={`Amaravati Capital Command tracks ${projectsList.length} packages across Government, Private Institutional, and Civil Infrastructure averaging ${overallPct} percent completion, anchored by ${AMARAVATI_CAPITAL_SUMMARY.totalRevivedWorks} revived APCRDA projects and Quantum Valley.`}
@@ -269,7 +260,7 @@ export default function AmaravatiCapitalPage() {
               Foster + Partners Renders ↗
             </a>
             <Link href="/admin" className="ap-btn">
-              Update % Live (/admin)
+              Update % Live
             </Link>
             <button type="button" onClick={exportCsv} className="ap-btn">
               Export CSV ↓
@@ -278,38 +269,37 @@ export default function AmaravatiCapitalPage() {
         </div>
 
         {/* Hero Visual (Real Site Photo + Metrics) */}
-        <div style={{ position: 'relative', zIndex: 1, display: 'grid', gap: 12 }}>
-          <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.14)', background: '#0b1220' }}>
-            <div style={{ position: 'relative', height: 220 }}>
+        <div className="ap-page-head-aside" style={{ display: 'grid', gap: 12 }}>
+          <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ap-line)', background: 'var(--ap-surface)' }}>
+            <div style={{ position: 'relative', height: 210 }}>
               <APSmartImage
                 src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Highcourt_of_AP.jpg/1280px-Highcourt_of_AP.jpg"
                 alt="High Court of Andhra Pradesh at Nelapadu, Amaravati"
                 caption="High Court of Andhra Pradesh at Amaravati (Wikimedia Commons)"
               />
             </div>
-            <div style={{ padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#e2e8f0', fontSize: 12.5 }}>
-              <span>High Court · 5 Secretariat Towers · Assembly Spire</span>
-              <strong style={{ color: '#5eead4' }}>{overallPct}% Avg Core Progress</strong>
+            <div style={{ padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5 }}>
+              <span style={{ color: 'var(--ap-ink-soft)' }}>High Court · 5 Secretariat Towers · Assembly</span>
+              <strong style={{ color: 'var(--ap-teal)' }}>{overallPct}% Core Progress</strong>
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
             {[
-              ['Government (10)', govPct, '#5eead4'],
-              ['Private & Edu (6)', privatePct, '#c4b5fd'],
-              ['Other & Civic (6)', otherPct, '#fcd34d'],
+              ['Government (10)', govPct, '#0f766e'],
+              ['Private & Edu (6)', privatePct, '#6d28d9'],
+              ['Other & Civic (6)', otherPct, '#b45309'],
             ].map(([lbl, pct, col]) => (
               <div
                 key={String(lbl)}
                 style={{
                   padding: '10px 12px',
                   borderRadius: 10,
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: '#f8fafc',
+                  background: 'var(--ap-surface)',
+                  border: '1px solid var(--ap-line)',
                 }}
               >
-                <div style={{ fontSize: 10.5, color: '#94a3b8' }}>{lbl}</div>
+                <div style={{ fontSize: 10.5, color: 'var(--ap-muted)' }}>{lbl}</div>
                 <strong style={{ fontSize: 20, color: String(col) }}>{pct}%</strong>
               </div>
             ))}
