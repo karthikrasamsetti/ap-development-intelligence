@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import APDaily from '../../components/APDaily';
 import APSmartImage from '../../components/APSmartImage';
 import AudioBriefButton from '../../components/AudioBriefButton';
@@ -11,6 +12,7 @@ import SourceBadge from '../../components/SourceBadge';
 import { AP_CITIZEN_SCHEMES, type CitizenScheme } from '../../lib/apExtended';
 import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
 import { AP_MEDIA, getDistrictMedia } from '../../lib/apMedia';
+import { AP_UNIVERSITIES } from '../../lib/apPhase2';
 import { safeExternal } from '../../lib/liveFeed';
 
 const AUDIENCES: Array<'All' | CitizenScheme['audience']> = [
@@ -30,11 +32,63 @@ const AUDIENCE_MEDIA: Record<CitizenScheme['audience'], string> = {
   'MSMEs & Industry': AP_MEDIA.quantumHydrogen,
 };
 
-export default function SchemesPage() {
+const IMPACT_PILLARS = [
+  {
+    id: 'imp-edu',
+    tag: 'SKILLING & HIGHER ED',
+    title: 'IIT, IIM, AIIMS & Deep-Tech Talent Corridor',
+    metric: '15+ Premier Campuses',
+    image: AP_MEDIA.tirumalaSunrise,
+    href: '/economy',
+    summary: 'Connecting IIT Tirupati, IIM Vizag, AIIMS Mangalagiri, NIT Tadepalligudem, VIT-AP & SRM-AP directly with Quantum Valley and Vizag AI jobs.',
+  },
+  {
+    id: 'imp-agri',
+    tag: 'WATER & FARMER SECURITY',
+    title: 'Godavari, Krishna & Rayalaseema Ayacut Stability',
+    metric: '60+ Lakh Acres Grid',
+    image: AP_MEDIA.konaseemaDelta,
+    href: '/water-grid',
+    summary: 'Polavaram, Dowleswaram, Prakasam Barrage, Veligonda tunnels & HNSS canal pumping stabilizing farm incomes across 28 districts.',
+  },
+  {
+    id: 'imp-clean',
+    tag: 'GREEN JOBS & CLEAN AIR',
+    title: '48.8 GW Clean Energy & Coastal Ports Livelihoods',
+    metric: '₹2.2L Cr+ Clean MoUs',
+    image: AP_MEDIA.quantumHydrogen,
+    href: '/projects?tab=2047',
+    summary: 'Pudimadaka Green Hydrogen, Anantapur–Kurnool Solar/Wind, and port logistics ecosystems generating skilled green-collar careers.',
+  },
+  {
+    id: 'imp-craft',
+    tag: 'TOURISM & GI ARTISANS',
+    title: 'Araku Coffee, Kondapalli, Uppada & Dharmavaram Artisans',
+    metric: '12+ GI Heritage Icons',
+    image: AP_MEDIA.lepakshiHeritage,
+    href: '/tourism',
+    summary: 'APTDC eco-tourism circuits and GI handicraft trails sustaining rural artisans, tribal growers, and coastal communities.',
+  },
+];
+
+function SchemesInner() {
+  const params = useSearchParams();
+  const qTab = params.get('tab');
   const { selectedDistrict, setSelectedDistrict, language } = useDistrictFilter();
+  const [viewTab, setViewTab] = useState<'schemes' | 'impact'>(qTab === 'impact' ? 'impact' : 'schemes');
   const [audience, setAudience] = useState<'All' | CitizenScheme['audience']>('All');
   const [myProfiles, setMyProfiles] = useState<Set<CitizenScheme['audience']>>(new Set());
   const [q, setQ] = useState('');
+
+  useEffect(() => {
+    if (qTab === 'impact') setViewTab('impact');
+    else if (qTab === 'schemes') setViewTab('schemes');
+  }, [qTab]);
+
+  const universities = useMemo(() => {
+    const dq = selectedDistrict.toLowerCase();
+    return AP_UNIVERSITIES.filter((u) => !dq || u.district.toLowerCase() === dq);
+  }, [selectedDistrict]);
 
   function toggleProfile(aud: CitizenScheme['audience']) {
     setMyProfiles((prev) => {
@@ -149,32 +203,81 @@ export default function SchemesPage() {
           })}
         </div>
 
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input
-            aria-label="Search schemes"
-            className="ap-input"
-            style={{ flex: '1 1 260px' }}
-            placeholder="Search Annadata, Talliki Vandanam, Deepam, Pension, MSME..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-          <div className="ap-tabs" style={{ marginBottom: 0 }}>
-            {AUDIENCES.map((a) => (
-              <button
-                key={a}
-                type="button"
-                className={`ap-tab-btn ${audience === a ? 'active' : ''}`}
-                onClick={() => setAudience(a)}
-              >
-                {a}
-              </button>
-            ))}
-          </div>
+        <div className="ap-tabs" style={{ marginBottom: 14 }}>
+          <button type="button" className={`ap-tab-btn ${viewTab === 'schemes' ? 'active' : ''}`} onClick={() => setViewTab('schemes')}>
+            Citizen Eligibility Wizard ({filtered.length})
+          </button>
+          <button type="button" className={`ap-tab-btn ${viewTab === 'impact' ? 'active' : ''}`} onClick={() => setViewTab('impact')}>
+            Public Impact &amp; Campuses ({universities.length})
+          </button>
         </div>
+
+        {viewTab === 'schemes' && (
+          <>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+              <input
+                aria-label="Search schemes"
+                className="ap-input"
+                style={{ flex: '1 1 260px' }}
+                placeholder="Search Annadata, Talliki Vandanam, Deepam, Pension, MSME..."
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+              <div className="ap-tabs" style={{ marginBottom: 0 }}>
+                {AUDIENCES.map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    className={`ap-tab-btn ${audience === a ? 'active' : ''}`}
+                    onClick={() => setAudience(a)}
+                  >
+                    {a}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
       </section>
 
-      {/* Scheme Cards Grid with Images */}
-      <div className="ap-grid-3">
+      {viewTab === 'impact' ? (
+        <div style={{ display: 'grid', gap: 22 }}>
+          <div className="ap-grid-2">
+            {IMPACT_PILLARS.map((p) => (
+              <article key={p.id} className="ap-card">
+                <div className="ap-card-media-sm">
+                  <APSmartImage src={p.image} alt={p.title} district={selectedDistrict} />
+                  <span className="ap-card-badge">{p.metric}</span>
+                </div>
+                <div className="ap-card-body">
+                  <span className="ap-card-meta">{p.tag}</span>
+                  <h3>{p.title}</h3>
+                  <p>{p.summary}</p>
+                  <div className="ap-card-foot">
+                    <span>Statewide Civic Impact</span>
+                    <Link href={p.href}>Open Module →</Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <section className="ap-card" style={{ padding: 20 }}>
+            <span className="ap-eyebrow">HIGHER EDUCATION &amp; RESEARCH CORRIDOR</span>
+            <h2 style={{ margin: '4px 0 14px' }}>Premier Campuses ({universities.length})</h2>
+            <div className="ap-grid-3">
+              {universities.map((u) => (
+                <article key={u.name} style={{ padding: 14, borderRadius: 12, border: '1px solid var(--ap-line)', display: 'grid', gap: 6 }}>
+                  <span className="ap-card-meta">{u.district} · {u.kind}</span>
+                  <strong style={{ fontSize: 15 }}>{u.name}</strong>
+                  <span style={{ fontSize: 12.5, color: 'var(--ap-ink-soft)' }}>{u.focus}</span>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : (
+        <div className="ap-grid-3">
         {filtered.map((s) => {
           const ext = safeExternal(s.portalUrl);
           return (
@@ -217,6 +320,7 @@ export default function SchemesPage() {
           );
         })}
       </div>
+      )}
 
       {/* Live Schemes & Policy Headlines */}
       <section className="ap-section">
@@ -239,5 +343,13 @@ export default function SchemesPage() {
         />
       </section>
     </main>
+  );
+}
+
+export default function SchemesPage() {
+  return (
+    <Suspense fallback={<main className="ap-portal">Loading Citizen Schemes &amp; Public Impact…</main>}>
+      <SchemesInner />
+    </Suspense>
   );
 }

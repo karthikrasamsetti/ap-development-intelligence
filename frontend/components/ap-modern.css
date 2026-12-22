@@ -240,7 +240,7 @@ body {
 /* Modern Workspace Shell Overrides */
 .ap-shell {
   display: grid;
-  grid-template-columns: 274px minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
   min-height: 100dvh;
   background: var(--ap-bg);
   color: var(--ap-ink);
@@ -249,7 +249,7 @@ body {
 }
 
 .ap-shell.collapsed {
-  grid-template-columns: 74px minmax(0, 1fr);
+  grid-template-columns: 68px minmax(0, 1fr);
 }
 
 .ap-shell a {
@@ -298,53 +298,13 @@ body {
   color: #fff;
 }
 
-.ap-nav-search {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
-  font-size: 12px;
-  outline: none;
-}
-
-.ap-nav-search::placeholder {
-  color: #7ca5be;
-}
-
-.ap-nav-search:focus {
-  border-color: rgba(94, 234, 212, 0.55);
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.ap-sidebar-district-card {
-  margin: 10px 2px 12px;
-  padding: 10px;
-  border-radius: 12px;
-  background: rgba(20, 184, 166, 0.08);
-  border: 1px solid rgba(94, 234, 212, 0.2);
-}
-
-.ap-nav-accordion-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.ap-nav-heading {
   padding: 4px 8px 6px;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  color: #7ca5be;
+  color: #64748b;
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.ap-nav-accordion-btn:hover {
-  color: #cbd5e1;
 }
 
 .ap-nav-icon {
@@ -368,9 +328,7 @@ body {
 }
 
 .ap-shell.collapsed .ap-brand-text,
-.ap-shell.collapsed .ap-nav-search-wrap,
-.ap-shell.collapsed .ap-sidebar-district-card,
-.ap-shell.collapsed .ap-nav-accordion-btn,
+.ap-shell.collapsed .ap-nav-heading,
 .ap-shell.collapsed .ap-nav-label,
 .ap-shell.collapsed .ap-nav-pill,
 .ap-shell.collapsed .ap-sidebar-footer {
@@ -1465,41 +1423,40 @@ body {
   }
 }
 
-/* Dark Obsidian & Holo-FX Experimental Themes */
-html[data-theme='dark'],
-html[data-theme='holo'] {
+/* Dark Obsidian Theme */
+html[data-theme='dark'] {
   color-scheme: dark;
   --ap-ink: #f1f5f9;
   --ap-ink-soft: #cbd5e1;
   --ap-muted: #94a3b8;
-  --ap-bg: #050d15;
-  --ap-surface: #0b1826;
-  --ap-surface-glass: rgba(11, 24, 38, 0.88);
+  --ap-bg: #080e1a;
+  --ap-surface: #0f172a;
+  --ap-surface-2: #162033;
+  --ap-surface-glass: rgba(15, 23, 42, 0.9);
   --ap-line: rgba(148, 163, 184, 0.2);
   --ap-line-strong: rgba(148, 163, 184, 0.34);
   --ap-teal: #2dd4bf;
   --ap-teal-dark: #5eead4;
-  --ap-teal-soft: rgba(45, 212, 191, 0.16);
-  --ap-amber-soft: rgba(245, 158, 11, 0.18);
+  --ap-teal-soft: rgba(45, 212, 191, 0.14);
+  --ap-amber-soft: rgba(245, 158, 11, 0.16);
   --ap-navy: #f8fafc;
   --ap-navy-2: #e2e8f0;
-  --ap-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --ap-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --ap-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --ap-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 html[data-theme='dark'] .ap-main-col {
-  background: #050d15;
+  background: #080e1a;
 }
 
-html[data-theme='dark'] .ap-topbar,
-html[data-theme='holo'] .ap-topbar {
-  background: rgba(5, 14, 24, 0.84);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom-color: rgba(94, 234, 212, 0.14);
+html[data-theme='dark'] .ap-topbar {
+  background: rgba(8, 14, 26, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: rgba(148, 163, 184, 0.16);
 }
 
-/* Force crisp high-contrast headings & text across all portal views in Dark & Holo */
+/* High-contrast typography and surfaces across Obsidian Dark */
 html[data-theme='dark'] .ap-portal h1,
 html[data-theme='dark'] .ap-portal h2,
 html[data-theme='dark'] .ap-portal h3,
@@ -1508,19 +1465,13 @@ html[data-theme='dark'] .ap-hero-card h1,
 html[data-theme='dark'] .ap-section-head h2,
 html[data-theme='dark'] .ap-card-body h3,
 html[data-theme='dark'] .ap-sat-drawer h2,
-html[data-theme='dark'] .ap-sat-drawer h3,
-html[data-theme='holo'] .ap-portal h3,
-html[data-theme='holo'] .ap-portal h4,
-html[data-theme='holo'] .ap-card-body h3,
-html[data-theme='holo'] .ap-sat-drawer h2,
-html[data-theme='holo'] .ap-sat-drawer h3 {
+html[data-theme='dark'] .ap-sat-drawer h3 {
   color: #f8fafc;
 }
 
-html[data-theme='dark'] .ap-hero-card,
-html[data-theme='holo'] .ap-hero-card {
-  background: linear-gradient(145deg, #0b1826 0%, #0f2438 100%);
-  border-color: rgba(94, 234, 212, 0.22);
+html[data-theme='dark'] .ap-hero-card {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.24);
 }
 
 html[data-theme='dark'] .ap-card,
@@ -1534,147 +1485,68 @@ html[data-theme='dark'] .ap-hero-prompt,
 html[data-theme='dark'] .ap-sat-drawer,
 html[data-theme='dark'] .ap-portal input,
 html[data-theme='dark'] .ap-portal select,
-html[data-theme='dark'] .ap-portal textarea,
-html[data-theme='holo'] .ap-select,
-html[data-theme='holo'] .ap-input,
-html[data-theme='holo'] .ap-sat-drawer,
-html[data-theme='holo'] .ap-portal input,
-html[data-theme='holo'] .ap-portal select,
-html[data-theme='holo'] .ap-portal textarea {
-  background: #0b1826;
+html[data-theme='dark'] .ap-portal textarea {
+  background: #0f172a;
   color: #f1f5f9;
-  border-color: rgba(148, 163, 184, 0.25);
+  border-color: rgba(148, 163, 184, 0.24);
 }
 
-html[data-theme='dark'] .ap-chip-pill,
-html[data-theme='holo'] .ap-chip-pill {
-  background: rgba(45, 212, 191, 0.16);
+html[data-theme='dark'] .ap-chip-pill {
+  background: rgba(45, 212, 191, 0.14);
   color: #5eead4;
-  border: 1px solid rgba(45, 212, 191, 0.28);
+  border: 1px solid rgba(45, 212, 191, 0.26);
 }
 
 html[data-theme='dark'] .ap-card-meta,
-html[data-theme='holo'] .ap-card-meta,
-html[data-theme='dark'] .ap-eyebrow,
-html[data-theme='holo'] .ap-eyebrow {
+html[data-theme='dark'] .ap-eyebrow {
   color: #5eead4;
 }
 
-html[data-theme='dark'] .ap-card-body p,
-html[data-theme='holo'] .ap-card-body p {
+html[data-theme='dark'] .ap-card-body p {
   color: #cbd5e1;
 }
 
 html[data-theme='dark'] .v21-live,
-html[data-theme='holo'] .v21-live,
-html[data-theme='dark'] .v21-record,
-html[data-theme='holo'] .v21-record {
-  background: rgba(11, 24, 38, 0.88);
+html[data-theme='dark'] .v21-record {
+  background: #0f172a;
   color: #f1f5f9;
   border-color: rgba(148, 163, 184, 0.22);
 }
 
-/* Signature ✦ Holo-FX Cyber-Glass Experience */
-html[data-theme='holo'] {
-  --ap-bg: #020617;
-  --ap-surface: rgba(9, 22, 44, 0.62);
-}
-
-html[data-theme='holo'] .ap-main-col {
-  background:
-    radial-gradient(circle at 14% 12%, rgba(20, 184, 166, 0.22), transparent 38%),
-    radial-gradient(circle at 86% 20%, rgba(56, 189, 248, 0.2), transparent 40%),
-    radial-gradient(circle at 52% 88%, rgba(129, 140, 248, 0.18), transparent 44%),
-    linear-gradient(125deg, #020617, #041226, #07192f, #020617);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 220% 220%;
-  animation: apHoloAurora 18s ease infinite;
-}
-
-html[data-theme='holo'] .ap-portal h1,
-html[data-theme='holo'] .ap-portal h2,
-html[data-theme='holo'] .ap-section-head h2 {
-  color: #f8fafc;
-}
-
-html[data-theme='holo'] .ap-portal h1 em,
-html[data-theme='holo'] .ap-portal h2 em {
-  color: #5eead4;
-}
-
 html[data-theme='dark'] .ap-portal table th,
-html[data-theme='dark'] .ap-portal table td,
-html[data-theme='holo'] .ap-portal table th,
-html[data-theme='holo'] .ap-portal table td {
+html[data-theme='dark'] .ap-portal table td {
   border-color: rgba(148, 163, 184, 0.18);
 }
 
-html[data-theme='dark'] .ap-portal code,
-html[data-theme='holo'] .ap-portal code {
+html[data-theme='dark'] .ap-portal code {
   background: rgba(94, 234, 212, 0.14);
   color: #99f6e4;
   padding: 1px 5px;
   border-radius: 5px;
 }
 
-html[data-theme='holo'] .ap-sat-banner h1,
-html[data-theme='holo'] .ap-kpi-card.highlight .ap-kpi-value {
-  -webkit-text-fill-color: #ffffff;
+html[data-theme='dark'] .ap-tab-btn.active {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+  font-weight: 700;
 }
 
-html[data-theme='holo'] .ap-card,
-html[data-theme='holo'] .ap-kpi-card:not(.highlight),
-html[data-theme='holo'] .ap-tab-btn:not(.active),
-html[data-theme='holo'] .ap-btn:not(.ap-btn-primary):not(.ap-btn-teal),
-html[data-theme='holo'] .ap-chip-btn:not(.primary),
-html[data-theme='holo'] .ap-hero-prompt {
-  background: rgba(10, 25, 47, 0.56);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  color: #f1f5f9;
-  border-color: rgba(45, 212, 191, 0.3);
-  box-shadow:
-    0 10px 36px rgba(2, 132, 199, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-html[data-theme='holo'] .ap-card:hover {
-  border-color: rgba(94, 234, 212, 0.65);
-  box-shadow:
-    0 16px 44px rgba(20, 184, 166, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-
-html[data-theme='holo'] .ap-sidebar {
-  background: linear-gradient(180deg, rgba(2, 8, 22, 0.94) 0%, rgba(5, 20, 40, 0.94) 100%);
-  border-right-color: rgba(45, 212, 191, 0.28);
-}
-
-html[data-theme='dark'] .ap-tab-btn.active,
-html[data-theme='holo'] .ap-tab-btn.active {
-  background: #14b8a6;
-  color: #04111c;
-  border-color: #14b8a6;
-  font-weight: 800;
-}
-
-html[data-theme='dark'] .ap-btn-primary,
-html[data-theme='holo'] .ap-btn-primary {
-  background: #0d9488;
+html[data-theme='dark'] .ap-btn-primary {
+  background: #0f766e;
   color: #fff;
-  border-color: #14b8a6;
+  border-color: #0f766e;
 }
 
-html[data-theme='dark'] .atlas-reading-grid,
-html[data-theme='holo'] .atlas-reading-grid {
-  background: rgba(11, 24, 38, 0.85) !important;
+html[data-theme='dark'] .atlas-reading-grid {
+  background: #0f172a !important;
   border-color: rgba(148, 163, 184, 0.2) !important;
 }
 
-html[data-theme='dark'] .ap-copilot-drawer,
-html[data-theme='holo'] .ap-copilot-drawer {
-  background: #0b1826;
+html[data-theme='dark'] .ap-copilot-drawer {
+  background: #0f172a;
   color: #f1f5f9;
-  border-color: rgba(94, 234, 212, 0.28);
+  border-color: rgba(148, 163, 184, 0.28);
 }
 
 /* Custom Brand Emblem & Weather Pill */
@@ -1709,9 +1581,8 @@ html[data-theme='holo'] .ap-copilot-drawer {
   transform: translateY(-1px);
 }
 
-html[data-theme='dark'] .ap-weather-pill,
-html[data-theme='holo'] .ap-weather-pill {
-  background: rgba(15, 37, 55, 0.82);
+html[data-theme='dark'] .ap-weather-pill {
+  background: #0f172a;
   color: #e2e8f0;
 }
 
@@ -1732,200 +1603,18 @@ html[data-theme='holo'] .ap-weather-pill {
   animation: apShimmer 1.5s infinite linear;
 }
 
-/* Live Interactive Telemetry Ticker */
-@keyframes apTickerScroll {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.ap-ticker-bar {
-  overflow: hidden;
-  border-bottom: 1px solid var(--ap-line);
-  background: var(--ap-surface);
-  padding: 6px 0;
-  font-size: 11.5px;
-  color: var(--ap-ink-soft);
-}
-
-html[data-theme='holo'] .ap-ticker-bar {
-  background: rgba(8, 22, 42, 0.65);
-  border-bottom-color: rgba(45, 212, 191, 0.22);
-}
-
-.ap-ticker-track {
-  display: inline-flex;
-  align-items: center;
-  gap: 28px;
-  white-space: nowrap;
-  padding-left: 16px;
-  animation: apTickerScroll 38s linear infinite;
-}
-
-.ap-ticker-bar:hover .ap-ticker-track {
-  animation-play-state: paused;
-}
-
-.ap-ticker-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.ap-ticker-item:hover {
-  color: var(--ap-teal-dark);
-}
-
-/* Global Toast Pill */
-.ap-toast {
-  position: fixed;
-  left: 24px;
-  bottom: calc(18px + env(safe-area-inset-bottom));
-  z-index: 80;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: #07141f;
-  color: #f8fafc;
-  border: 1px solid rgba(94, 234, 212, 0.48);
-  box-shadow: 0 16px 40px rgba(3, 13, 22, 0.36);
-  font-size: 12.5px;
-  font-weight: 700;
-  animation: apFadeUp 0.22s ease both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ap-main-col,
   .ap-skeleton,
-  .ap-ticker-track,
   .ap-toast {
     animation: none !important;
   }
-}
-
-/* Progressive UI: Launcher Button & In-Hub Sub-Tabs */
-.ap-launcher-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px dashed rgba(94, 234, 212, 0.36);
-  background: rgba(13, 148, 136, 0.14);
-  color: #e2f5f3;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease;
-}
-
-.ap-launcher-btn:hover {
-  background: rgba(13, 148, 136, 0.24);
-  border-color: rgba(94, 234, 212, 0.65);
-}
-
-.ap-shell.collapsed .ap-launcher-btn {
-  justify-content: center;
-  padding: 9px 6px;
-  font-size: 11px;
-}
-
-.ap-shell.collapsed .ap-launcher-btn .ap-nav-pill {
-  display: none;
-}
-
-.ap-hub-subnav-shell {
-  width: min(100%, 1380px);
-  margin-inline: auto;
-  padding: 14px clamp(16px, 3vw, 40px) 0;
-}
-
-.ap-hub-subnav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 6px;
-  border-radius: 14px;
-  background: var(--ap-surface);
-  border: 1px solid var(--ap-line);
-  box-shadow: var(--ap-shadow-sm);
-  scrollbar-width: none;
-}
-
-.ap-hub-subnav::-webkit-scrollbar {
-  display: none;
-}
-
-.ap-hub-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ap-ink-soft);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ap-hub-tab:hover {
-  background: rgba(13, 148, 136, 0.08);
-  color: var(--ap-ink);
-}
-
-.ap-hub-tab:active {
-  transform: scale(0.97);
-}
-
-.ap-hub-tab.active {
-  background: #07141f;
-  color: #5eead4;
-}
-
-.ap-hub-tab-tag {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: rgba(13, 148, 136, 0.14);
-  color: var(--ap-teal-dark);
-}
-
-.ap-hub-tab.active .ap-hub-tab-tag {
-  background: rgba(94, 234, 212, 0.18);
-  color: #5eead4;
-}
-
-html[data-theme='dark'] .ap-hub-tab.active,
-html[data-theme='holo'] .ap-hub-tab.active {
-  background: rgba(20, 184, 166, 0.22);
-  color: #99f6e4;
-  border: 1px solid rgba(94, 234, 212, 0.32);
-}
-
-html[data-theme='dark'] .ap-hub-tab-tag,
-html[data-theme='holo'] .ap-hub-tab-tag {
-  color: #5eead4;
 }
 
 /* Print / PDF Export Stylesheet */
 @media print {
   .ap-sidebar,
   .ap-topbar,
-  .ap-ticker-bar,
   .ap-toast,
   .ap-copilot-fab,
   .ap-copilot-drawer,

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import APDaily from '../../components/APDaily';
 import APSmartImage from '../../components/APSmartImage';
@@ -29,12 +30,21 @@ const TYPE_COLORS: Record<StatewideProjectType, string> = {
   'Regional & Civic': '#10b981',
 };
 
-export default function ProjectsPage() {
+function ProjectsPageInner() {
+  const searchParams = useSearchParams();
+  const qTab = searchParams.get('tab');
   const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
+  const [hubTab, setHubTab] = useState<'all' | '2047' | 'policies'>(
+    qTab === '2047' ? '2047' : qTab === 'policies' ? 'policies' : 'all'
+  );
   const [pinFilter, setPinFilter] = useState<'all' | 'airport' | 'port' | 'future'>('all');
   const [policyStatus, setPolicyStatus] = useState<'all' | 'Policy Active' | 'Execution'>('all');
   const [projectType, setProjectType] = useState<'All' | StatewideProjectType>('All');
   const [regionFilter, setRegionFilter] = useState<string>('All');
+
+  useEffect(() => {
+    if (qTab === '2047' || qTab === 'policies' || qTab === 'all') setHubTab(qTab);
+  }, [qTab]);
   const [projectQuery, setProjectQuery] = useState('');
   const [featureQuery, setFeatureQuery] = useState('');
   const [statewideOverrides, setStatewideOverrides] = useState<
@@ -219,6 +229,63 @@ export default function ProjectsPage() {
           </a>
         </div>
       </section>
+
+      <div className="ap-tabs" style={{ marginBottom: 18 }}>
+        <button type="button" className={`ap-tab-btn ${hubTab === 'all' ? 'active' : ''}`} onClick={() => setHubTab('all')}>
+          All AP Programs ({portfolio.length})
+        </button>
+        <button type="button" className={`ap-tab-btn ${hubTab === '2047' ? 'active' : ''}`} onClick={() => setHubTab('2047')}>
+          2047 Mega-Hubs &amp; MoUs ({FUTURE_AP_PROJECTS.length})
+        </button>
+        <button type="button" className={`ap-tab-btn ${hubTab === 'policies' ? 'active' : ''}`} onClick={() => setHubTab('policies')}>
+          Policies &amp; Corridors
+        </button>
+      </div>
+
+      {hubTab === '2047' && (
+        <section className="ap-section" style={{ marginBottom: 24 }}>
+          <div className="ap-section-head">
+            <div>
+              <span className="ap-eyebrow">SWARNA ANDHRA 2047 · FLAGSHIP COMMITMENTS &amp; MOUS</span>
+              <h2>Global Anchor Investments &amp; Industrial Corridors</h2>
+            </div>
+          </div>
+          <div className="ap-grid-2">
+            {FUTURE_AP_PROJECTS.filter(
+              (p) => !selectedDistrict || p.districts.some((d) => d.toLowerCase() === selectedDistrict.toLowerCase())
+            ).map((proj) => (
+              <article className="ap-card" key={proj.id}>
+                <div className="ap-card-media">
+                  <APSmartImage src={proj.image} alt={proj.title} district={proj.districts[0]} />
+                  <span className="ap-card-badge">
+                    {proj.hub} · {proj.stage}
+                  </span>
+                </div>
+                <div className="ap-card-body">
+                  <span className="ap-card-meta">
+                    {proj.sector} · {proj.timeline}
+                  </span>
+                  <h3>{proj.title}</h3>
+                  <p>{proj.summary}</p>
+                  <ul className="ap-card-list">
+                    {proj.keyFacts.map((fact) => (
+                      <li key={fact}>{fact}</li>
+                    ))}
+                  </ul>
+                  <div className="ap-card-foot">
+                    <span>
+                      <strong>{proj.investmentLabel}</strong> · {proj.districts.join(', ')}
+                    </span>
+                    <a href={proj.sourceUrl} target="_blank" rel="noopener noreferrer">
+                      {proj.sourceName} ↗
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* KPI Strip */}
       <section className="ap-kpi-strip" style={{ marginBottom: 24 }}>
@@ -448,9 +515,9 @@ export default function ProjectsPage() {
             <span className="ap-eyebrow">EXECUTION GANTT TRACKER</span>
             <h2>Milestone Completion Pipeline</h2>
           </div>
-          <Link href="/future-ap" className="ap-link-more">
-            Future AP 2047 Deep-Dive ↗
-          </Link>
+          <button type="button" className="ap-link-more" onClick={() => setHubTab('2047')}>
+            2047 Anchor Mega-Hubs ↗
+          </button>
         </div>
 
         <div className="ap-grid-2">
@@ -658,5 +725,13 @@ export default function ProjectsPage() {
         />
       </section>
     </main>
+  );
+}
+
+export default function ProjectsPage() {
+  return (
+    <Suspense fallback={<main className="ap-portal">Loading AP Projects &amp; 2047 Hub…</main>}>
+      <ProjectsPageInner />
+    </Suspense>
   );
 }

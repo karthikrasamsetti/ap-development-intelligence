@@ -2,20 +2,18 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { useDistrictFilter } from '../../components/DistrictContext';
-import LivePhotoGallery from '../../components/LivePhotoGallery';
-import SourceBadge from '../../components/SourceBadge';
+import { useDistrictFilter } from './DistrictContext';
 import {
   AP_DISTRICT_TOWN_ATLAS,
   AP_SPIRITUAL_CIRCUITS,
   AP_SPORTS_AND_INNOVATION,
   AP_STATE_SYMBOLS,
   AP_TRANSPORT_CORRIDORS,
-} from '../../lib/apDirectory';
+} from '../lib/apDirectory';
 
-type DirTab = 'towns' | 'symbols' | 'transport' | 'spiritual' | 'innovation';
+type DirTab = 'towns' | 'transport' | 'spiritual' | 'symbols' | 'innovation';
 
-export default function APDirectoryPage() {
+export default function DirectoryAtlasView() {
   const { selectedDistrict, setSelectedDistrict, districtLabel } = useDistrictFilter();
   const [tab, setTab] = useState<DirTab>('towns');
   const [q, setQ] = useState('');
@@ -26,15 +24,7 @@ export default function APDirectoryPage() {
     return AP_DISTRICT_TOWN_ATLAS.filter((row) => {
       if (selectedDistrict && row.district.toLowerCase() !== selectedDistrict.toLowerCase()) return false;
       if (!query) return true;
-      return [
-        row.district,
-        row.hq,
-        row.pinPrefix,
-        row.nearestRail,
-        ...row.revenueDivisions,
-        ...row.majorTownsAndMandals,
-        ...row.highways,
-      ]
+      return [row.district, row.hq, row.pinPrefix, row.nearestRail, ...row.revenueDivisions, ...row.majorTownsAndMandals, ...row.highways]
         .join(' ')
         .toLowerCase()
         .includes(query);
@@ -43,9 +33,7 @@ export default function APDirectoryPage() {
 
   const corridors = useMemo(() => {
     return AP_TRANSPORT_CORRIDORS.filter((c) => {
-      if (selectedDistrict && !c.districts.some((d) => d.toLowerCase() === selectedDistrict.toLowerCase())) {
-        return false;
-      }
+      if (selectedDistrict && !c.districts.some((d) => d.toLowerCase() === selectedDistrict.toLowerCase())) return false;
       if (!query) return true;
       return [c.code, c.name, c.category, c.routeSummary, ...c.districts].join(' ').toLowerCase().includes(query);
     });
@@ -61,9 +49,7 @@ export default function APDirectoryPage() {
 
   const symbols = useMemo(() => {
     if (!query) return AP_STATE_SYMBOLS;
-    return AP_STATE_SYMBOLS.filter((s) =>
-      [s.category, s.name, s.teluguName, s.scientificOrOrigin, s.significance].join(' ').toLowerCase().includes(query)
-    );
+    return AP_STATE_SYMBOLS.filter((s) => [s.category, s.name, s.teluguName, s.scientificOrOrigin, s.significance].join(' ').toLowerCase().includes(query));
   }, [query]);
 
   const sportsInnovation = useMemo(() => {
@@ -75,44 +61,12 @@ export default function APDirectoryPage() {
   }, [selectedDistrict, query]);
 
   return (
-    <main className="ap-portal">
-      <section className="ap-sat-banner" style={{ marginBottom: 22 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <SourceBadge tier="Official Portal" label="AP Civic, Divisions, NHAI, SCoR & Heritage Reference" href="/sources" />
-          </div>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            EVERYTHING ABOUT ANDHRA PRADESH · {selectedDistrict ? selectedDistrict.toUpperCase() : 'ALL 28 DISTRICTS'}
-          </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            AP Towns, Highways, Symbols &amp; Heritage Directory
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '68ch', margin: '0 0 16px', fontSize: 14.5 }}>
-            Look up any town, mandal, or revenue division across all 28 AP districts alongside National Highways,
-            South Coast Railway, official state symbols, and sacred pilgrimage circuits.
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Link href="/constituencies" className="ap-btn ap-btn-teal">
-              50% Delimitation (263 MLA / 38 MP) ↗
-            </Link>
-            <Link href="/ap-map" className="ap-btn">
-              Open Real Satellite Map ↗
-            </Link>
-            {selectedDistrict && (
-              <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
-                Clear ({selectedDistrict}) ✕
-              </button>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="ap-card" style={{ padding: 18, marginBottom: 22, display: 'grid', gap: 12 }}>
+    <div style={{ display: 'grid', gap: 18 }}>
+      <section className="ap-card" style={{ padding: 18, display: 'grid', gap: 12 }}>
         <input
           type="search"
           aria-label="Search towns, mandals, PIN codes, highways, or temples"
-          placeholder="Search any town, mandal, PIN prefix (e.g. Bhimavaram, NH-16, Markapuram, Srisailam, Lepakshi, 517)..."
+          placeholder="Search any town, mandal, PIN prefix (e.g. Bhimavaram, NH-16, Markapuram, Srisailam, 517)..."
           value={q}
           onChange={(e) => setQ(e.target.value)}
           className="ap-input"
@@ -123,16 +77,16 @@ export default function APDirectoryPage() {
             Divisions, Towns &amp; Mandals ({towns.length})
           </button>
           <button type="button" className={`ap-tab-btn ${tab === 'transport' ? 'active' : ''}`} onClick={() => setTab('transport')}>
-            Highways, Rail &amp; Metro ({corridors.length})
+            Highways &amp; Rail ({corridors.length})
           </button>
           <button type="button" className={`ap-tab-btn ${tab === 'spiritual' ? 'active' : ''}`} onClick={() => setTab('spiritual')}>
-            Temples, Buddhist &amp; Heritage Shrines ({spiritual.length})
+            Temples &amp; Shrines ({spiritual.length})
           </button>
           <button type="button" className={`ap-tab-btn ${tab === 'symbols' ? 'active' : ''}`} onClick={() => setTab('symbols')}>
-            Official State Symbols ({symbols.length})
+            State Symbols ({symbols.length})
           </button>
           <button type="button" className={`ap-tab-btn ${tab === 'innovation' ? 'active' : ''}`} onClick={() => setTab('innovation')}>
-            Sports, Cinema &amp; Startups ({sportsInnovation.length})
+            Sports &amp; Startups ({sportsInnovation.length})
           </button>
         </div>
       </section>
@@ -164,7 +118,6 @@ export default function APDirectoryPage() {
                 >
                   Filter Global App →
                 </button>
-                <Link href="/districts">Dossier ↗</Link>
               </div>
             </article>
           ))}
@@ -266,16 +219,6 @@ export default function APDirectoryPage() {
           ))}
         </section>
       )}
-
-      <section className="ap-section" style={{ marginTop: 26 }}>
-        <LivePhotoGallery
-          district={selectedDistrict}
-          topic={tab === 'spiritual' ? 'temple stupa dargah cathedral' : 'Andhra Pradesh landmarks highway heritage'}
-          limit={6}
-          compact
-          title={`Live Real Photography${selectedDistrict ? `: ${selectedDistrict}` : ''}`}
-        />
-      </section>
-    </main>
+    </div>
   );
 }

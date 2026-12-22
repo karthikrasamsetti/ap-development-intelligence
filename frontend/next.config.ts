@@ -48,6 +48,33 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'images.unsplash.com' },
     ],
   },
+  async redirects() {
+    return [
+      { source: '/ask-ap', destination: '/ai-agents', permanent: true },
+      { source: '/ask-verified', destination: '/ai-agents', permanent: true },
+      { source: '/ai-lab', destination: '/ai-agents?tab=simulator', permanent: true },
+      { source: '/notebook', destination: '/ai-agents?tab=notebook', permanent: true },
+      { source: '/ap-map', destination: '/districts?tab=map', permanent: true },
+      { source: '/compare', destination: '/districts?tab=compare', permanent: true },
+      { source: '/horizon-3d', destination: '/districts?tab=3d', permanent: true },
+      { source: '/directory', destination: '/districts?tab=towns', permanent: true },
+      { source: '/investments', destination: '/projects?tab=2047', permanent: true },
+      { source: '/future-ap', destination: '/projects?tab=2047', permanent: true },
+      { source: '/public-impact', destination: '/schemes?tab=impact', permanent: true },
+      { source: '/briefing', destination: '/news?tab=briefings', permanent: true },
+      { source: '/briefing-history', destination: '/news?tab=briefings', permanent: true },
+      { source: '/events', destination: '/news?tab=summits', permanent: true },
+      { source: '/reports', destination: '/sources', permanent: true },
+      { source: '/updates', destination: '/sources', permanent: true },
+      { source: '/showcase', destination: '/', permanent: true },
+      { source: '/daily-report', destination: '/news', permanent: true },
+      { source: '/intelligence', destination: '/news', permanent: true },
+      { source: '/opportunities', destination: '/projects', permanent: true },
+      { source: '/monitor', destination: '/admin', permanent: true },
+      { source: '/discovery', destination: '/admin', permanent: true },
+      { source: '/review', destination: '/admin', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

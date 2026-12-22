@@ -2,13 +2,10 @@
 
 import Link from 'next/link';
 import { FormEvent, useMemo, useState, useSyncExternalStore } from 'react';
-import APSmartImage from '../../components/APSmartImage';
-import AudioBriefButton from '../../components/AudioBriefButton';
-import { useDistrictFilter } from '../../components/DistrictContext';
-import SourceBadge from '../../components/SourceBadge';
-import { allocateDelimitationSeats } from '../../lib/apDemographics';
-import { DISTRICT_DOSSIERS } from '../../lib/apKnowledge';
-import { AP_MEDIA, getDistrictMedia } from '../../lib/apMedia';
+import AudioBriefButton from './AudioBriefButton';
+import { useDistrictFilter } from './DistrictContext';
+import { allocateDelimitationSeats } from '../lib/apDemographics';
+import { DISTRICT_DOSSIERS } from '../lib/apKnowledge';
 
 type NoteEntry = {
   id: string;
@@ -39,7 +36,7 @@ function readNotesRaw(): string {
   }
 }
 
-export default function ResearchNotebookPage() {
+export default function ResearchNotebookPanel() {
   const { selectedDistrict, setSelectedDistrict, watchlist, toggleWatchlist, showToast } = useDistrictFilter();
   const rawNotes = useSyncExternalStore(subscribeNotes, readNotesRaw, () => '[]');
   const notes = useMemo<NoteEntry[]>(() => {
@@ -73,11 +70,10 @@ export default function ResearchNotebookPage() {
     saveNotes([item, ...notes]);
     setNoteTitle('');
     setNoteBody('');
-    showToast(`✓ Saved research note "${item.title}"`);
+    showToast(`Saved note "${item.title}"`);
   }
 
   const delimStats = useMemo(() => allocateDelimitationSeats('expansion-50', 263), []);
-  const watchedDistricts = watchlist.filter((w) => w.kind === 'District');
   const activeDossier = DISTRICT_DOSSIERS.find((d) => d.name === (selectedDistrict || 'Visakhapatnam')) || DISTRICT_DOSSIERS[0];
   const activeDelim = delimStats.find((d) => d.district === activeDossier.name);
 
@@ -107,68 +103,31 @@ export default function ResearchNotebookPage() {
     a.download = `apdi-research-dossier-${(selectedDistrict || 'statewide').toLowerCase().replace(/\s+/g, '-')}.md`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('✓ Exported Custom Research Notebook Markdown');
+    showToast('Exported Research Notebook Markdown');
   }
 
   return (
-    <main className="ap-portal">
-      {/* Visual Hero Banner */}
-      <section
-        className="ap-sat-banner"
-        style={{
-          marginBottom: 24,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: 24,
-          alignItems: 'center',
-        }}
-      >
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <SourceBadge tier="Official Portal" label="Saved AP Watchlist & Dossiers" href="/sources" />
-            <SourceBadge tier="Statutory Dataset" label="2011 Census & Delimitation Context" href="/constituencies" />
-          </div>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            CUSTOM RESEARCH NOTEBOOK · PDF &amp; MARKDOWN REPORT BUILDER
-          </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            My AP Research Notebook &amp; PDF Dossier
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '64ch', margin: '0 0 16px', fontSize: 14.5 }}>
-            Compile your bookmarked AP districts, schemes, AI insights, and personal notes into a structured executive dossier — exportable cleanly to PDF or Markdown.
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <AudioBriefButton
-              label="Listen Dossier Summary"
-              text={`Your APDI Research Notebook holds ${watchlist.length} bookmarked watchlist items and ${notes.length} custom research notes. Active dossier focus is ${activeDossier.name} in ${activeDossier.region}.`}
-            />
-            <button type="button" onClick={() => window.print()} className="ap-btn ap-btn-teal no-print">
-              🖨 Print / Export Custom PDF
-            </button>
-            <button type="button" onClick={exportMarkdown} className="ap-btn no-print">
-              ⬇ Export Markdown (.md)
-            </button>
-          </div>
+    <div style={{ display: 'grid', gap: 18 }}>
+      <div className="ap-card" style={{ padding: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <span className="ap-eyebrow">WATCHLIST &amp; RESEARCH DOSSIER COMPILER</span>
+          <h3 style={{ margin: '2px 0 0', fontSize: 20 }}>Focus: {activeDossier.name} ({watchlist.length} pinned · {notes.length} notes)</h3>
         </div>
-
-        <div style={{ position: 'relative', zIndex: 1, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)', background: '#07141f' }}>
-          <div style={{ position: 'relative', height: 200 }}>
-            <APSmartImage
-              src={selectedDistrict ? getDistrictMedia(selectedDistrict, activeDossier.region) : AP_MEDIA.lepakshiHeritage}
-              district={selectedDistrict || 'Visakhapatnam'}
-              alt="Research Dossier Cover"
-            />
-          </div>
-          <div style={{ padding: '10px 14px', color: '#cbd5e1', fontWeight: 700, fontSize: 13 }}>
-            Focus Dossier: {activeDossier.name} ({activeDossier.region})
-          </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <AudioBriefButton
+            label="Listen Summary"
+            text={`Notebook holds ${watchlist.length} watchlist items and ${notes.length} research notes for ${activeDossier.name}.`}
+          />
+          <button type="button" onClick={() => window.print()} className="ap-btn ap-btn-teal no-print">
+            Print / PDF
+          </button>
+          <button type="button" onClick={exportMarkdown} className="ap-btn no-print">
+            Export .md
+          </button>
         </div>
-      </section>
+      </div>
 
-      {/* Main 2-Column Workspace */}
       <section className="ap-grid-2" style={{ alignItems: 'start' }}>
-        {/* Left: Add Note + Saved Notes */}
         <div style={{ display: 'grid', gap: 18 }}>
           <form onSubmit={handleAddNote} className="ap-card no-print" style={{ padding: 20, display: 'grid', gap: 12 }}>
             <span className="ap-card-meta">ADD CUSTOM RESEARCH NOTE</span>
@@ -183,7 +142,7 @@ export default function ResearchNotebookPage() {
             <textarea
               aria-label="Note body"
               rows={4}
-              placeholder="Write analysis, observations, investment numbers or policy notes..."
+              placeholder="Write analysis, observations, or policy notes..."
               value={noteBody}
               onChange={(e) => setNoteBody(e.target.value)}
               className="ap-input"
@@ -198,14 +157,12 @@ export default function ResearchNotebookPage() {
           <div className="ap-card" style={{ padding: 20, display: 'grid', gap: 12 }}>
             <span className="ap-card-meta">SAVED NOTES ({notes.length})</span>
             {notes.length === 0 ? (
-              <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-muted)' }}>
-                No personal notes yet. Add notes above to compile them alongside your watchlisted items into your printable PDF dossier.
-              </p>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-muted)' }}>No personal notes saved yet.</p>
             ) : (
               notes.map((n) => (
-                <article key={n.id} style={{ padding: 14, borderRadius: 12, border: '1px solid var(--ap-line)', display: 'grid', gap: 6 }}>
+                <article key={n.id} style={{ padding: 14, borderRadius: 10, border: '1px solid var(--ap-line)', display: 'grid', gap: 6 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                    <strong style={{ fontSize: 15 }}>{n.title}</strong>
+                    <strong style={{ fontSize: 14.5 }}>{n.title}</strong>
                     <button
                       type="button"
                       className="ap-chip-btn no-print"
@@ -215,19 +172,14 @@ export default function ResearchNotebookPage() {
                       Delete
                     </button>
                   </div>
-                  <small style={{ color: 'var(--ap-teal-dark)', fontWeight: 700 }}>
-                    {n.district} · {n.createdAt}
-                  </small>
-                  <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)', whiteSpace: 'pre-line', lineHeight: 1.55 }}>
-                    {n.body}
-                  </p>
+                  <small style={{ color: 'var(--ap-teal-dark)', fontWeight: 700 }}>{n.district} · {n.createdAt}</small>
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)', whiteSpace: 'pre-line', lineHeight: 1.55 }}>{n.body}</p>
                 </article>
               ))
             )}
           </div>
         </div>
 
-        {/* Right: Watchlist Bookmarks + Active Dossier Print Snapshot */}
         <div style={{ display: 'grid', gap: 18 }}>
           <div className="ap-card" style={{ padding: 20, display: 'grid', gap: 12 }}>
             <span className="ap-card-meta">PINNED WATCHLIST ITEMS ({watchlist.length})</span>
@@ -266,12 +218,7 @@ export default function ResearchNotebookPage() {
                         {w.title} →
                       </Link>
                     </div>
-                    <button
-                      type="button"
-                      className="ap-chip-btn no-print"
-                      style={{ padding: '3px 8px', fontSize: 11 }}
-                      onClick={() => toggleWatchlist(w)}
-                    >
+                    <button type="button" className="ap-chip-btn no-print" style={{ padding: '3px 8px', fontSize: 11 }} onClick={() => toggleWatchlist(w)}>
                       Remove ✕
                     </button>
                   </div>
@@ -280,7 +227,6 @@ export default function ResearchNotebookPage() {
             )}
           </div>
 
-          {/* Printable Dossier Snapshot Card */}
           <div className="ap-card" style={{ padding: 20, display: 'grid', gap: 10 }}>
             <span className="ap-card-meta">DOSSIER SNAPSHOT INCLUDED IN PDF</span>
             <h3 style={{ margin: 0 }}>{activeDossier.name} ({activeDossier.hq} HQ)</h3>
@@ -299,14 +245,9 @@ export default function ResearchNotebookPage() {
                 </div>
               </div>
             )}
-            {watchedDistricts.length > 0 && (
-              <div style={{ fontSize: 12, color: 'var(--ap-muted)' }}>
-                Bookmarked districts: {watchedDistricts.map((d) => d.title).join(', ')}
-              </div>
-            )}
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
