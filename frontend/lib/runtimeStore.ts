@@ -36,11 +36,28 @@ export interface AiLogEntry {
   cached: boolean;
 }
 
-export interface AmaravatiOverride {
+export interface ProjectOverride {
   progressPct: number;
   stage?: string;
   weeklyNote?: string;
+  sourceUrl?: string;
+  autoDetected?: boolean;
   updatedAt: string;
+}
+
+export type AmaravatiOverride = ProjectOverride;
+
+export interface AutoPilotState {
+  enabled: boolean;
+  autoApplyDetectedProgress: boolean;
+  autoPublishBriefings: boolean;
+  lastRunAt: string | null;
+  lastStatus: 'ok' | 'partial' | 'error' | 'never';
+  lastSummary: string;
+  runsCount: number;
+  lastSignalsCount: number;
+  lastOrdersCount: number;
+  lastWaterLive: boolean;
 }
 
 export interface PlatformControlState {
@@ -58,6 +75,8 @@ export interface PlatformControlState {
   passkeys: AiPasskey[];
   accessRequests: AiAccessRequest[];
   amaravatiOverrides: Record<string, AmaravatiOverride>;
+  statewideOverrides: Record<string, ProjectOverride>;
+  autoPilot: AutoPilotState;
   telemetry: {
     dayKey: string;
     aiRequestsToday: number;
@@ -96,6 +115,19 @@ export function defaultControlState(): PlatformControlState {
     passkeys: [],
     accessRequests: [],
     amaravatiOverrides: {},
+    statewideOverrides: {},
+    autoPilot: {
+      enabled: true,
+      autoApplyDetectedProgress: true,
+      autoPublishBriefings: true,
+      lastRunAt: null,
+      lastStatus: 'never',
+      lastSummary: 'Awaiting first Auto-Pilot cycle.',
+      runsCount: 0,
+      lastSignalsCount: 0,
+      lastOrdersCount: 0,
+      lastWaterLive: false,
+    },
     telemetry: {
       dayKey: todayKey(),
       aiRequestsToday: 0,
@@ -172,6 +204,12 @@ function normalizeControlState(raw: Partial<PlatformControlState> | null | undef
     accessRequests: Array.isArray(raw.accessRequests) ? raw.accessRequests.slice(0, 100) : [],
     amaravatiOverrides:
       raw.amaravatiOverrides && typeof raw.amaravatiOverrides === 'object' ? raw.amaravatiOverrides : {},
+    statewideOverrides:
+      raw.statewideOverrides && typeof raw.statewideOverrides === 'object' ? raw.statewideOverrides : {},
+    autoPilot: {
+      ...base.autoPilot,
+      ...(raw.autoPilot && typeof raw.autoPilot === 'object' ? raw.autoPilot : {}),
+    },
     telemetry: {
       ...telemetry,
       recentAiLogs: Array.isArray(telemetry.recentAiLogs) ? telemetry.recentAiLogs.slice(0, 40) : [],

@@ -158,3 +158,6 @@ app.include_router(sources_catalog_router)
 
 from .water_api import router as water_router
 app.include_router(water_router)
+
+from .autopilot_api import router as autopilot_router
+app.include_router(autopilot_router)

@@ -69,6 +69,7 @@ export async function POST(req: NextRequest) {
         : prev.aiAccessMode;
       const engineMode = body.aiEngineMode === 'grounded-only' ? 'grounded-only' : body.aiEngineMode === 'auto' ? 'auto' : prev.aiEngineMode;
       const featRaw = (body.features || {}) as Record<string, unknown>;
+      const autoRaw = (body.autoPilot || {}) as Record<string, unknown>;
       return {
         ...prev,
         aiAccessMode: accessMode,
@@ -81,6 +82,18 @@ export async function POST(req: NextRequest) {
           uaeTwin: typeof featRaw.uaeTwin === 'boolean' ? featRaw.uaeTwin : prev.features.uaeTwin,
           aiCopilot: typeof featRaw.aiCopilot === 'boolean' ? featRaw.aiCopilot : prev.features.aiCopilot,
           liveTicker: typeof featRaw.liveTicker === 'boolean' ? featRaw.liveTicker : prev.features.liveTicker,
+        },
+        autoPilot: {
+          ...prev.autoPilot,
+          enabled: typeof autoRaw.enabled === 'boolean' ? autoRaw.enabled : prev.autoPilot.enabled,
+          autoApplyDetectedProgress:
+            typeof autoRaw.autoApplyDetectedProgress === 'boolean'
+              ? autoRaw.autoApplyDetectedProgress
+              : prev.autoPilot.autoApplyDetectedProgress,
+          autoPublishBriefings:
+            typeof autoRaw.autoPublishBriefings === 'boolean'
+              ? autoRaw.autoPublishBriefings
+              : prev.autoPilot.autoPublishBriefings,
         },
       };
     });
@@ -213,6 +226,46 @@ export async function POST(req: NextRequest) {
       const nextMap = { ...(prev.amaravatiOverrides || {}) };
       delete nextMap[projectId];
       return { ...prev, amaravatiOverrides: nextMap };
+    });
+    return NextResponse.json(
+      { ok: true, state: next, cacheStats: getMemoryCacheStats(), envReadiness: envReadiness() },
+      { headers: noStore }
+    );
+  }
+
+  if (action === 'updateStatewideProject') {
+    const projectId = String(body.projectId || '').trim().slice(0, 80);
+    if (!projectId) {
+      return NextResponse.json({ error: 'projectId is required.' }, { status: 400, headers: noStore });
+    }
+    const pctNum = Math.max(0, Math.min(100, Math.round(Number(body.progressPct ?? 0))));
+    const stage = String(body.stage || '').trim().slice(0, 48) || undefined;
+    const weeklyNote = String(body.weeklyNote || '').trim().slice(0, 280) || undefined;
+    const next = await mutateControlState((prev) => ({
+      ...prev,
+      statewideOverrides: {
+        ...(prev.statewideOverrides || {}),
+        [projectId]: {
+          progressPct: pctNum,
+          stage,
+          weeklyNote,
+          autoDetected: false,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    }));
+    return NextResponse.json(
+      { ok: true, state: next, cacheStats: getMemoryCacheStats(), envReadiness: envReadiness() },
+      { headers: noStore }
+    );
+  }
+
+  if (action === 'resetStatewideProject') {
+    const projectId = String(body.projectId || '').trim();
+    const next = await mutateControlState((prev) => {
+      const nextMap = { ...(prev.statewideOverrides || {}) };
+      delete nextMap[projectId];
+      return { ...prev, statewideOverrides: nextMap };
     });
     return NextResponse.json(
       { ok: true, state: next, cacheStats: getMemoryCacheStats(), envReadiness: envReadiness() },

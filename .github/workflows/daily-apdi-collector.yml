@@ -1,9 +1,9 @@
-name: APDI Daily Free Data Collector
+name: APDI Zero-Touch Auto-Pilot Collector
 
 on:
   schedule:
-    # 08:00 AM IST (02:30 UTC) every day — runs free on GitHub Actions
-    - cron: '30 2 * * *'
+    # 08:00 AM IST (02:30 UTC) and 08:00 PM IST (14:30 UTC) every day — $0 on GitHub Actions
+    - cron: '30 2,14 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -13,7 +13,7 @@ on:
       seed_starter:
         description: 'Idempotently seed starter verified AP records into Postgres'
         type: boolean
-        default: false
+        default: true
 
 jobs:
   collect:
@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 5
     env:
       API_URL: ${{ vars.APDI_API_URL || 'https://apdi-api.onrender.com' }}
+      SITE_URL: ${{ vars.APDI_SITE_URL || 'https://ap-development-intelligence.vercel.app' }}
       ADMIN_TOKEN: ${{ secrets.APDI_ADMIN_TOKEN }}
 
     steps:
@@ -44,26 +45,39 @@ jobs:
           echo "::error::Render API did not respond with 200 OK on /health"
           exit 1
 
-      - name: Seed starter AP records (optional)
-        if: ${{ inputs.seed_starter == true }}
-        run: |
-          curl -fsS --max-time 30 -X POST "$API_URL/api/v1/admin/monitor/seed-starter" \
-            -H "X-Admin-Token: $ADMIN_TOKEN" \
-            -H "Content-Type: application/json"
-          echo ""
-
-      - name: Run daily portal monitor and same-host discovery scan
+      - name: Run Backend Zero-Touch Auto-Pilot (collect + verified publish + daily briefing)
         run: |
           FORCE_FLAG="${{ inputs.force != false && 'true' || 'false' }}"
-          curl -fsS --max-time 180 -X POST "$API_URL/api/v1/admin/monitor/collect-daily" \
+          SEED_FLAG="${{ inputs.seed_starter != false && 'true' || 'false' }}"
+          curl -fsS --max-time 180 -X POST "$API_URL/api/v1/admin/autopilot/run" \
             -H "X-Admin-Token: $ADMIN_TOKEN" \
             -H "Content-Type: application/json" \
-            -d "{\"force\": $FORCE_FLAG, \"scan_links\": true}" | tee collect_result.json
+            -d "{\"force\": $FORCE_FLAG, \"scan_links\": true, \"seed_starter\": $SEED_FLAG, \"auto_publish_developments\": true, \"auto_publish_briefing\": true}" | tee backend_autopilot.json
           echo ""
+
+      - name: Run Frontend Auto-Pilot (RSS milestones, GOs/tenders, 28-district pulse -> Upstash Redis)
+        run: |
+          curl -fsS --max-time 45 -X POST "$SITE_URL/api/autopilot/run" \
+            -H "X-Admin-Token: $ADMIN_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d '{"syncBackend": false}' | tee frontend_autopilot.json
+          echo ""
+
+      - name: Optional Telegram Auto-Pilot Summary Alert
+        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          SUMMARY=$(python3 -c "import json; b=json.load(open('backend_autopilot.json')); f=json.load(open('frontend_autopilot.json')); s=f.get('snapshot',{}); print(f\"APDI Auto-Pilot OK | Portals:{b.get('collection_summary',{}).get('sources_checked',0)} NewPub:{b.get('auto_published_developments',0)} Brief:{b.get('briefing_status')} | Signals:{len(s.get('signals',[]))} Orders:{len(s.get('officialOrders',[]))}\")")
+          curl -fsS -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            -d "chat_id=${TG_CHAT}" \
+            --data-urlencode "text=${SUMMARY}" > /dev/null || true
 
       - name: Summarize public news and dashboard status
         run: |
-          echo "### Daily News Counts"
-          curl -fsS --max-time 20 "$API_URL/api/v1/public/daily-news?limit=5" | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps(d.get('counts', {}), indent=2))"
+          echo "### Public Auto-Pilot Status"
+          curl -fsS --max-time 20 "$API_URL/api/v1/public/autopilot-status" || true
+          echo ""
           echo "### Dashboard Mode & Metrics"
           curl -fsS --max-time 20 "$API_URL/api/v1/dashboard" | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps({'data_mode': d.get('data_mode'), 'metrics': d.get('metrics')}, indent=2))"
