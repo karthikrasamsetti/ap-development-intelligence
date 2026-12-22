@@ -39,7 +39,7 @@ export default function FutureAPPage() {
           </div>
           <div className="ap-hero-actions">
             <Link href="/ai-agents?q=Explain+Swarna+Andhra+2047+Quantum+Valley+and+Vizag+AI+Hub" className="ap-btn ap-btn-teal">
-              ✦ Ask Future AI Analyst
+              Ask Future AI Analyst
             </Link>
             <Link href="/encyclopedia?era=future" className="ap-btn">
               Full Future Encyclopedia
@@ -133,7 +133,7 @@ export default function FutureAPPage() {
                     style={{
                       width: `${g.progressPct}%`,
                       height: '100%',
-                      background: 'linear-gradient(90deg, #0d9488, #0284c7)',
+                      background: '#0f766e',
                     }}
                   />
                 </div>

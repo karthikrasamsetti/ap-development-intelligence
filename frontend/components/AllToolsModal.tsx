@@ -30,7 +30,8 @@ export const ALL_APDI_MODULES: ToolModule[] = [
   { href: '/compare', title: 'Compare Districts', summary: '6-axis radar, census & logistics side-by-side', tag: 'VS', group: 'Maps & Environment' },
   { href: '/analytics', title: 'Analytics Hub (7 Charts)', summary: 'Mandate donut, scatter, GSDP curves & heatmap', tag: 'BI', group: 'Maps & Environment' },
 
-  { href: '/projects', title: 'Governance & Mega-Projects', summary: 'Amaravati, Polavaram, Bhogapuram & Cabinet GOs', tag: 'GOV', group: 'Economy & Governance' },
+  { href: '/amaravati', title: 'Amaravati Capital Hub & 3D Map', summary: 'Govt, Private & Civic % tracker, 9 Theme Cities map & 3D complex', tag: 'CAP', group: 'Economy & Governance' },
+  { href: '/projects', title: 'AP Projects Space & Features', summary: 'Amaravati, Polavaram, Bhogapuram, private parks & feature hub', tag: 'GOV', group: 'Economy & Governance' },
   { href: '/economy', title: 'Economy & Corridors', summary: 'GSDP sectors, budget, crop grid & transit calc', tag: 'GSDP', group: 'Economy & Governance' },
   { href: '/future-ap', title: 'Future AP 2047', summary: 'Quantum Valley, AI Hub & 48.8 GW Clean Energy', tag: '2047', group: 'Economy & Governance' },
   { href: '/schemes', title: 'Citizen Schemes Wizard', summary: 'Eligibility matcher & welfare delivery metrics', tag: 'CITIZEN', group: 'Economy & Governance' },

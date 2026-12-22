@@ -19,6 +19,7 @@ const PUBLIC_ROUTES = [
   '/economy',
   '/future-ap',
   '/schemes',
+  '/amaravati',
   '/investments',
   '/projects',
   '/public-impact',

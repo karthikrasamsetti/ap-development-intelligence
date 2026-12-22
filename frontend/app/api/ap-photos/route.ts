@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 const PRESET_QUERIES: Record<string, { query: string; wikiTitle: string }> = {
   vizagCoast: { query: 'RK Beach Visakhapatnam coastline port', wikiTitle: 'Visakhapatnam' },
   amaravatiFuture: { query: 'Amaravati Vijayawada Krishna river Andhra Pradesh', wikiTitle: 'Amaravati' },
+  amaravatiStupa: { query: 'Amaravati Stupa Buddhist Andhra Pradesh', wikiTitle: 'Amaravati_Mahachaitya' },
   arakuValley: { query: 'Araku Valley Eastern Ghats coffee plantations', wikiTitle: 'Araku_Valley' },
   quantumHydrogen: { query: 'Visakhapatnam port solar wind power Andhra Pradesh', wikiTitle: 'Visakhapatnam_Port' },
   gandikotaCanyon: { query: 'Gandikota fort gorge Penna river', wikiTitle: 'Gandikota' },

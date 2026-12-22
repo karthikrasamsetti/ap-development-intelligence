@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { AMARAVATI_PROJECTS, type AmaravatiStage } from '../../lib/apAmaravati';
 import type { AiAccessMode, AiEngineMode, PlatformControlState } from '../../lib/runtimeStore';
 
 type EnvReadiness = {
@@ -49,6 +50,11 @@ export default function AdminCommandCenterPage() {
 
   const [newKeyUser, setNewKeyUser] = useState('');
   const [newKeyLabel, setNewKeyLabel] = useState('');
+
+  const [amvProjectId, setAmvProjectId] = useState(AMARAVATI_PROJECTS[0].id);
+  const [amvPct, setAmvPct] = useState(AMARAVATI_PROJECTS[0].progressPct);
+  const [amvStage, setAmvStage] = useState<string>(AMARAVATI_PROJECTS[0].stage);
+  const [amvNote, setAmvNote] = useState('');
 
   const syncFormFromState = useCallback((st: PlatformControlState) => {
     setAiAccessMode(st.aiAccessMode);
@@ -516,6 +522,117 @@ export default function AdminCommandCenterPage() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Live Amaravati Weekly Progress Editor (Upstash Redis) */}
+      <section className="ap-card" style={{ padding: 20, display: 'grid', gap: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <div>
+            <span className="ap-eyebrow">LIVE WEEKLY PROGRESS OVERRIDE (UPSTASH REDIS · NO REDEPLOY)</span>
+            <h2 style={{ margin: '2px 0 0', fontSize: 19 }}>Update Amaravati Project % &amp; Field Note</h2>
+          </div>
+          <Link href="/amaravati" className="ap-chip-btn">
+            View Live /amaravati ↗
+          </Link>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+          <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700 }}>
+            Select Amaravati Package
+            <select
+              className="ap-select"
+              value={amvProjectId}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setAmvProjectId(nextId);
+                const ov = st?.amaravatiOverrides?.[nextId];
+                const base = AMARAVATI_PROJECTS.find((p) => p.id === nextId);
+                setAmvPct(ov ? ov.progressPct : base?.progressPct ?? 50);
+                setAmvStage(ov?.stage || base?.stage || 'Active Execution');
+                setAmvNote(ov?.weeklyNote || '');
+              }}
+            >
+              {AMARAVATI_PROJECTS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title} ({st?.amaravatiOverrides?.[p.id]?.progressPct ?? p.progressPct}%)
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700 }}>
+            Progress % (0–100)
+            <input
+              type="number"
+              min={0}
+              max={100}
+              className="ap-input"
+              value={amvPct}
+              onChange={(e) => setAmvPct(Math.max(0, Math.min(100, Number(e.target.value))))}
+            />
+          </label>
+
+          <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700 }}>
+            Execution Stage
+            <select className="ap-select" value={amvStage} onChange={(e) => setAmvStage(e.target.value)}>
+              {(['Completed', 'Near Completion', 'Active Execution', 'Retendered / Revived', 'Tender / Land Pooling', 'Operational'] as AmaravatiStage[]).map(
+                (s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                )
+              )}
+            </select>
+          </label>
+        </div>
+
+        <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700 }}>
+          Weekly Site Progress / Inspection Note
+          <input
+            type="text"
+            className="ap-input"
+            placeholder="e.g. GAD Tower reached floor 18 slab; High Court MEP ducting underway"
+            value={amvNote}
+            onChange={(e) => setAmvNote(e.target.value)}
+          />
+        </label>
+
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            type="button"
+            disabled={busy}
+            className="ap-btn ap-btn-teal"
+            onClick={() =>
+              runAdminAction(
+                {
+                  action: 'updateAmaravatiProject',
+                  projectId: amvProjectId,
+                  progressPct: amvPct,
+                  stage: amvStage,
+                  weeklyNote: amvNote,
+                },
+                'Saved live Amaravati progress override to Upstash Redis'
+              )
+            }
+          >
+            Save Live Update
+          </button>
+          {st?.amaravatiOverrides?.[amvProjectId] && (
+            <button
+              type="button"
+              disabled={busy}
+              className="ap-btn"
+              onClick={() =>
+                runAdminAction({ action: 'resetAmaravatiProject', projectId: amvProjectId }, 'Reset package to baseline dataset')
+              }
+            >
+              Reset to Baseline
+            </button>
+          )}
+          <span style={{ fontSize: 12, color: 'var(--ap-muted)' }}>
+            Active live overrides: {Object.keys(st?.amaravatiOverrides || {}).length}
+          </span>
         </div>
       </section>
 
