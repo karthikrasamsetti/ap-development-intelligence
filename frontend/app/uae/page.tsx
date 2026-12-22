@@ -53,7 +53,7 @@ export default function UAEExperimentPage() {
   const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
   const [tab, setTab] = useState<UAETab>('corridor');
   const [selectedEmirate, setSelectedEmirate] = useState<UAEEmirateProfile>(UAE_EMIRATES[0]);
-  const [customCompareDistrict, setCustomCompareDistrict] = useState<string>('Visakhapatnam');
+  const [customCompareDistrict, setCustomCompareDistrict] = useState<string>('Kakinada');
   const [liveWeather, setLiveWeather] = useState<Record<string, LiveEmirateWeather>>({});
   const [weatherLoaded, setWeatherLoaded] = useState(false);
 

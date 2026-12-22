@@ -99,7 +99,7 @@ export default function APAtlas() {
     condition: string;
     usAqi: number | null;
     aqiLabel: string;
-  }>(`/api/ap-weather?district=${encodeURIComponent(selectedDistrict || 'Guntur')}`);
+  }>(`/api/ap-weather?district=${encodeURIComponent(selectedDistrict || 'Kakinada')}`);
   const autopilotRes = useIntelligence<{
     autoPilot?: { enabled: boolean; lastRunAt: string | null; lastStatus: string; lastSummary: string };
     amaravatiOverrides?: Record<string, { progressPct: number; stage?: string; weeklyNote?: string }>;
@@ -397,7 +397,7 @@ export default function APAtlas() {
       {/* Band 2: 4 Essential Daily KPIs */}
       <section className="ap-kpi-strip" aria-label="Daily Key Indicators" style={{ marginBottom: 22 }}>
         <Link href="/weather" className="ap-kpi-card highlight" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="ap-kpi-label">Live Weather &amp; AQI ({selectedDistrict || 'Guntur'})</div>
+          <div className="ap-kpi-label">Live Weather &amp; AQI ({selectedDistrict || 'Kakinada'})</div>
           <div className="ap-kpi-value">{wData?.temperatureC != null ? `${Math.round(wData.temperatureC)}°C` : '—'}</div>
           <div className="ap-kpi-sub">
             {wData?.condition || 'Open-Meteo'} {wData?.usAqi != null ? `· US AQI ${wData.usAqi}` : ''}

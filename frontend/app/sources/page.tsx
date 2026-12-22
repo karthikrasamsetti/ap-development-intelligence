@@ -41,7 +41,7 @@ export default function DataSourcesPage() {
       })
       .catch(() => {});
 
-    fetch('/api/ap-weather?district=Guntur')
+    fetch('/api/ap-weather?district=Kakinada')
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         if (!cancelled) setWeatherLive(Boolean(j?.live));

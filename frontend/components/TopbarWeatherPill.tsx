@@ -14,7 +14,7 @@ type PillWeather = {
 
 export default function TopbarWeatherPill() {
   const { selectedDistrict } = useDistrictFilter();
-  const target = selectedDistrict || 'Guntur';
+  const target = selectedDistrict || 'Kakinada';
   const [data, setData] = useState<PillWeather | null>(null);
 
   useEffect(() => {
