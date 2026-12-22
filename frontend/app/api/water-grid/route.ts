@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getAutoPilotSnapshot } from '@/lib/autopilot';
 import { getCachedJson, setCachedJson } from '@/lib/cacheStore';
 import { checkRateLimit, getClientIp, hashClientIp, rateLimitHeaders } from '@/lib/rateLimit';
 
@@ -271,9 +272,11 @@ export async function GET(req: NextRequest) {
     };
   });
 
+  const autoSnapshot = await getAutoPilotSnapshot();
   const payload = {
     count: items.length,
     liveCatchment,
+    waterBulletinsCount: autoSnapshot?.waterBulletinCount ?? 0,
     dataNotice:
       'Gross TMC capacity, ayacut & hydro MW reflect statutory CWC / APWRIMS / PPA specs; catchment rainfall is live from Open-Meteo; real-time dam gate readings require APWRIMS / CWC portals.',
     items,

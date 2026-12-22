@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import APDaily from '../../components/APDaily';
 import APSmartImage from '../../components/APSmartImage';
@@ -37,11 +37,43 @@ export default function ProjectsPage() {
   const [regionFilter, setRegionFilter] = useState<string>('All');
   const [projectQuery, setProjectQuery] = useState('');
   const [featureQuery, setFeatureQuery] = useState('');
+  const [statewideOverrides, setStatewideOverrides] = useState<
+    Record<string, { progressPct: number; stage?: string; weeklyNote?: string; sourceUrl?: string }>
+  >({});
+  const [amaravatiOverrides, setAmaravatiOverrides] = useState<Record<string, { progressPct: number }>>({});
+  const [autoOrders, setAutoOrders] = useState<Array<{ id: string; kind: string; title: string; source: string; url: string; district: string }>>([]);
+  const [autoSignalsCount, setAutoSignalsCount] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/autopilot/status', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (cancelled || !d) return;
+        if (d.statewideOverrides) setStatewideOverrides(d.statewideOverrides);
+        if (d.amaravatiOverrides) setAmaravatiOverrides(d.amaravatiOverrides);
+        if (Array.isArray(d.snapshot?.officialOrders)) setAutoOrders(d.snapshot.officialOrders);
+        if (Array.isArray(d.snapshot?.signals)) setAutoSignalsCount(d.snapshot.signals.length);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const portfolio = useMemo(() => {
     const dq = selectedDistrict.toLowerCase();
     const q = projectQuery.trim().toLowerCase();
-    return STATEWIDE_PROJECT_PORTFOLIO.filter((item) => {
+    return STATEWIDE_PROJECT_PORTFOLIO.map((item) => {
+      const ov = statewideOverrides[item.id];
+      if (!ov) return item;
+      return {
+        ...item,
+        progressPct: Number.isFinite(ov.progressPct) ? ov.progressPct : item.progressPct,
+        stage: ov.stage || item.stage,
+        doneSummary: ov.weeklyNote ? `${item.doneSummary} · Auto-Sync: ${ov.weeklyNote}` : item.doneSummary,
+      };
+    }).filter((item) => {
       if (projectType !== 'All' && item.type !== projectType) return false;
       if (regionFilter !== 'All' && item.region !== regionFilter) return false;
       if (dq && item.district.toLowerCase() !== dq && item.region !== 'Multi-District') return false;
@@ -50,7 +82,7 @@ export default function ProjectsPage() {
       }
       return true;
     });
-  }, [projectType, regionFilter, selectedDistrict, projectQuery]);
+  }, [projectType, regionFilter, selectedDistrict, projectQuery, statewideOverrides]);
 
   const policies = useMemo(() => {
     const q = selectedDistrict.toLowerCase();
@@ -91,7 +123,10 @@ export default function ProjectsPage() {
     ? Math.round(gantt.reduce((s, x) => s + x.progressPct, 0) / gantt.length)
     : 0;
 
-  const amvAvg = Math.round(AMARAVATI_PROJECTS.reduce((s, p) => s + p.progressPct, 0) / AMARAVATI_PROJECTS.length);
+  const amvAvg = Math.round(
+    AMARAVATI_PROJECTS.reduce((s, p) => s + (amaravatiOverrides[p.id]?.progressPct ?? p.progressPct), 0) /
+      AMARAVATI_PROJECTS.length
+  );
 
   return (
     <main className="ap-portal">
@@ -298,6 +333,33 @@ export default function ProjectsPage() {
             </button>
           ))}
         </div>
+
+        {autoOrders.length > 0 && (
+          <div className="ap-card" style={{ padding: 14, marginBottom: 16, display: 'grid', gap: 8, borderLeft: '4px solid #0f766e' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <span className="ap-eyebrow" style={{ margin: 0 }}>
+                AUTO-PILOT WATCHER · {autoSignalsCount} MILESTONE SIGNALS · {autoOrders.length} RECENT GOs / TENDERS
+              </span>
+              <span style={{ fontSize: 11.5, color: 'var(--ap-muted)' }}>Auto-refreshed daily from official RSS &amp; AP portals</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 8 }}>
+              {autoOrders.slice(0, 4).map((o) => (
+                <a
+                  key={o.id}
+                  href={o.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--ap-line)', textDecoration: 'none', color: 'inherit', fontSize: 12 }}
+                >
+                  <strong style={{ color: '#0f766e', display: 'block', fontSize: 10.5 }}>
+                    {o.kind} · {o.district}
+                  </strong>
+                  <span>{o.title}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="ap-grid-2">
           {portfolio.map((proj) => {

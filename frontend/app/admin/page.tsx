@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { AMARAVATI_PROJECTS, type AmaravatiStage } from '../../lib/apAmaravati';
+import { STATEWIDE_PROJECT_PORTFOLIO } from '../../lib/apProjectsCatalog';
+import type { AutoPilotSnapshot } from '../../lib/autopilot';
 import type { AiAccessMode, AiEngineMode, PlatformControlState } from '../../lib/runtimeStore';
 
 type EnvReadiness = {
@@ -56,6 +58,17 @@ export default function AdminCommandCenterPage() {
   const [amvStage, setAmvStage] = useState<string>(AMARAVATI_PROJECTS[0].stage);
   const [amvNote, setAmvNote] = useState('');
 
+  const [stProjectId, setStProjectId] = useState(STATEWIDE_PROJECT_PORTFOLIO[0].id);
+  const [stPct, setStPct] = useState(STATEWIDE_PROJECT_PORTFOLIO[0].progressPct);
+  const [stStage, setStStage] = useState<string>(STATEWIDE_PROJECT_PORTFOLIO[0].stage);
+  const [stNote, setStNote] = useState('');
+
+  const [autoEnabled, setAutoEnabled] = useState(true);
+  const [autoApplyProgress, setAutoApplyProgress] = useState(true);
+  const [autoPublishBriefs, setAutoPublishBriefs] = useState(true);
+  const [autoSnap, setAutoSnap] = useState<AutoPilotSnapshot | null>(null);
+  const [autoBusy, setAutoBusy] = useState(false);
+
   const syncFormFromState = useCallback((st: PlatformControlState) => {
     setAiAccessMode(st.aiAccessMode);
     setAiEngineMode(st.aiEngineMode);
@@ -66,6 +79,9 @@ export default function AdminCommandCenterPage() {
     setFeatUae(st.features.uaeTwin);
     setFeatCopilot(st.features.aiCopilot);
     setFeatTicker(st.features.liveTicker);
+    setAutoEnabled(st.autoPilot?.enabled ?? true);
+    setAutoApplyProgress(st.autoPilot?.autoApplyDetectedProgress ?? true);
+    setAutoPublishBriefs(st.autoPilot?.autoPublishBriefings ?? true);
   }, []);
 
   const loadControl = useCallback(async () => {
@@ -118,6 +134,27 @@ export default function AdminCommandCenterPage() {
     await fetch('/api/admin/session', { method: 'DELETE' });
     setAuthenticated(false);
     setData(null);
+  }
+
+  async function triggerAutoPilotNow() {
+    setAutoBusy(true);
+    setNotice('');
+    try {
+      const r = await fetch('/api/autopilot/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ syncBackend: true }),
+      });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error || 'Auto-Pilot run failed');
+      setAutoSnap(out.snapshot || null);
+      await loadControl();
+      setNotice('✓ Auto-Pilot completed: RSS milestones, GOs/tenders, 28 district pulse scores & backend synced.');
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Auto-Pilot run failed');
+    } finally {
+      setAutoBusy(false);
+    }
   }
 
   async function runAdminAction(body: Record<string, unknown>, message: string) {
@@ -259,6 +296,58 @@ export default function AdminCommandCenterPage() {
         </div>
       </section>
 
+      {/* Zero-Touch Auto-Pilot Heartbeat & Automation Controls */}
+      <section className="ap-card" style={{ padding: 20, display: 'grid', gap: 14, borderLeft: '4px solid #0f766e' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <div>
+            <span className="ap-eyebrow">ZERO-TOUCH DAILY AUTO-PILOT ENGINE</span>
+            <h2 style={{ margin: '2px 0 0', fontSize: 20 }}>
+              Autonomous Ingestion, Progress Sync &amp; Daily Briefing Publisher
+            </h2>
+          </div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span className="ap-chip-pill">
+              Status: {(st?.autoPilot?.lastStatus || 'never').toUpperCase()} · Runs: {st?.autoPilot?.runsCount ?? 0}
+            </span>
+            <button type="button" disabled={autoBusy || busy} onClick={triggerAutoPilotNow} className="ap-btn ap-btn-teal">
+              {autoBusy ? 'Running Full Auto-Pilot…' : 'Run Auto-Pilot Cycle Now →'}
+            </button>
+          </div>
+        </div>
+
+        <div style={{ fontSize: 13, color: 'var(--ap-ink-soft)' }}>
+          <strong>Last Cycle:</strong>{' '}
+          {st?.autoPilot?.lastRunAt ? `${new Date(st.autoPilot.lastRunAt).toLocaleString()} — ${st.autoPilot.lastSummary}` : 'Not run yet (GitHub Actions triggers daily at 08:00 AM IST or click Run Now).'}
+        </div>
+
+        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13 }}>
+          <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+            <input type="checkbox" checked={autoEnabled} onChange={(e) => setAutoEnabled(e.target.checked)} />
+            Auto-Pilot Daily Schedule Active
+          </label>
+          <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+            <input type="checkbox" checked={autoApplyProgress} onChange={(e) => setAutoApplyProgress(e.target.checked)} />
+            Auto-Update Project Progress &amp; Milestone Notes from Verified RSS
+          </label>
+          <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+            <input type="checkbox" checked={autoPublishBriefs} onChange={(e) => setAutoPublishBriefs(e.target.checked)} />
+            Auto-Publish Official Snapshots &amp; Daily Briefings
+          </label>
+        </div>
+
+        {autoSnap && (
+          <div style={{ padding: 12, borderRadius: 10, background: 'var(--ap-surface-2)', border: '1px solid var(--ap-line)', fontSize: 12.5, display: 'grid', gap: 6 }}>
+            <strong>Latest Manual Cycle Output:</strong>
+            <div>
+              Milestones Matched: <strong>{autoSnap.signals.length}</strong> · Official GOs/Tenders:{' '}
+              <strong>{autoSnap.officialOrders.length}</strong> · Districts Scored:{' '}
+              <strong>{autoSnap.districtPulse.length}</strong> · Backend Auto-Published:{' '}
+              <strong>{autoSnap.backendSync.autoPublishedDevelopments}</strong> ({autoSnap.backendSync.briefingStatus})
+            </div>
+          </div>
+        )}
+      </section>
+
       {/* AI Policy, Rate Limits & Platform Flags */}
       <section className="ap-grid-2" style={{ alignItems: 'start' }}>
         <div className="ap-card" style={{ padding: 20, display: 'grid', gap: 14 }}>
@@ -341,6 +430,11 @@ export default function AdminCommandCenterPage() {
                     aiRatePerDay: ratePerDay,
                     maintenanceBanner: banner,
                     features: { uaeTwin: featUae, aiCopilot: featCopilot, liveTicker: featTicker },
+                    autoPilot: {
+                      enabled: autoEnabled,
+                      autoApplyDetectedProgress: autoApplyProgress,
+                      autoPublishBriefings: autoPublishBriefs,
+                    },
                   },
                   '✓ Saved AI policies, rate limits & feature flags'
                 )
@@ -632,6 +726,114 @@ export default function AdminCommandCenterPage() {
           )}
           <span style={{ fontSize: 12, color: 'var(--ap-muted)' }}>
             Active live overrides: {Object.keys(st?.amaravatiOverrides || {}).length}
+          </span>
+        </div>
+      </section>
+
+      {/* Live All-AP Statewide Project Override Editor (Upstash Redis) */}
+      <section className="ap-card" style={{ padding: 20, display: 'grid', gap: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <div>
+            <span className="ap-eyebrow">ALL-AP FLAGSHIP PROJECTS LIVE OVERRIDE (AUTO-PILOT + MANUAL)</span>
+            <h2 style={{ margin: '2px 0 0', fontSize: 19 }}>Update Any Statewide Project % &amp; Stage</h2>
+          </div>
+          <Link href="/projects" className="ap-chip-btn">
+            View Live /projects ↗
+          </Link>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+          <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700 }}>
+            Select AP Mega-Project
+            <select
+              className="ap-select"
+              value={stProjectId}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setStProjectId(nextId);
+                const ov = st?.statewideOverrides?.[nextId];
+                const base = STATEWIDE_PROJECT_PORTFOLIO.find((p) => p.id === nextId);
+                setStPct(ov ? ov.progressPct : base?.progressPct ?? 50);
+                setStStage(ov?.stage || base?.stage || 'Active Execution');
+                setStNote(ov?.weeklyNote || '');
+              }}
+            >
+              {STATEWIDE_PROJECT_PORTFOLIO.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title} ({st?.statewideOverrides?.[p.id]?.progressPct ?? p.progressPct}%)
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700 }}>
+            Progress % (0–100)
+            <input
+              type="number"
+              min={0}
+              max={100}
+              className="ap-input"
+              value={stPct}
+              onChange={(e) => setStPct(Math.max(0, Math.min(100, Number(e.target.value))))}
+            />
+          </label>
+
+          <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700 }}>
+            Execution Stage
+            <input
+              type="text"
+              className="ap-input"
+              value={stStage}
+              onChange={(e) => setStStage(e.target.value)}
+            />
+          </label>
+        </div>
+
+        <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700 }}>
+          Latest Milestone / Auto-Detected Headline
+          <input
+            type="text"
+            className="ap-input"
+            placeholder="e.g. Polavaram diaphragm wall milestone cleared; steel works ongoing"
+            value={stNote}
+            onChange={(e) => setStNote(e.target.value)}
+          />
+        </label>
+
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            type="button"
+            disabled={busy}
+            className="ap-btn ap-btn-teal"
+            onClick={() =>
+              runAdminAction(
+                {
+                  action: 'updateStatewideProject',
+                  projectId: stProjectId,
+                  progressPct: stPct,
+                  stage: stStage,
+                  weeklyNote: stNote,
+                },
+                'Saved live statewide project override to Upstash Redis'
+              )
+            }
+          >
+            Save Statewide Update
+          </button>
+          {st?.statewideOverrides?.[stProjectId] && (
+            <button
+              type="button"
+              disabled={busy}
+              className="ap-btn"
+              onClick={() =>
+                runAdminAction({ action: 'resetStatewideProject', projectId: stProjectId }, 'Reset statewide project to baseline dataset')
+              }
+            >
+              Reset Statewide Override
+            </button>
+          )}
+          <span style={{ fontSize: 12, color: 'var(--ap-muted)' }}>
+            Active statewide overrides: {Object.keys(st?.statewideOverrides || {}).length}
           </span>
         </div>
       </section>

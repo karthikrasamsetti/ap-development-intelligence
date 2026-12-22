@@ -193,7 +193,15 @@ test('Amaravati Capital Hub, Masterplan Map, 3D Diagram & Statewide Projects Cat
   assert.ok(amvSrc.includes('AMARAVATI_TIMELINE_PHASES'));
   assert.ok(fs.existsSync(path.join(root, 'app/api/amaravati-overrides/route.ts')));
   const srcReg = fs.readFileSync(path.join(root, '../backend/app/source_registry.py'), 'utf8');
-  assert.ok(srcReg.includes('apcrda-home'));
+  assert.ok(srcReg.includes('apcrda-home') && srcReg.includes('ap-goir') && srcReg.includes('apedb-home'));
+  for (const rel of [
+    'lib/autopilot.ts',
+    'app/api/autopilot/run/route.ts',
+    'app/api/autopilot/status/route.ts',
+    '../backend/app/autopilot_api.py',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `Missing Auto-Pilot module: ${rel}`);
+  }
   const atlasSrc = fs.readFileSync(path.join(root, 'components/APAtlas.tsx'), 'utf8');
   assert.ok(atlasSrc.includes('Andhra Pradesh Master Project Tracker') && atlasSrc.includes('STATEWIDE_PROJECT_PORTFOLIO'));
   const sitemapSrc = fs.readFileSync(path.join(root, 'app/sitemap.ts'), 'utf8');

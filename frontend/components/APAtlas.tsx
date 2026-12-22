@@ -378,9 +378,16 @@ export default function APAtlas() {
     'All Regions' | 'Amaravati Capital' | 'Uttarandhra' | 'Godavari Delta' | 'Coastal Andhra' | 'Rayalaseema' | 'Multi-District'
   >('All Regions');
   const [selectedDashProjectId, setSelectedDashProjectId] = useState<string>(STATEWIDE_PROJECT_PORTFOLIO[0]?.id ?? '');
-  const amaravatiOverridesRes = useIntelligence<{
-    overrides?: Record<string, { progressPct: number; stage?: string; weeklyNote?: string }>;
-  }>('/api/amaravati-overrides');
+  const autopilotStatusRes = useIntelligence<{
+    autoPilot?: { enabled: boolean; lastRunAt: string | null; lastStatus: string; lastSummary: string };
+    amaravatiOverrides?: Record<string, { progressPct: number; stage?: string; weeklyNote?: string; sourceUrl?: string }>;
+    statewideOverrides?: Record<string, { progressPct: number; stage?: string; weeklyNote?: string; sourceUrl?: string }>;
+    snapshot?: {
+      ranAt: string;
+      officialOrders?: Array<{ id: string; kind: string; title: string; source: string; url: string; district: string }>;
+      districtPulse?: Array<{ district: string; pulseScore: number; newsVelocity: number }>;
+    };
+  }>('/api/autopilot/status');
   const weather = useIntelligence<{
     district: string;
     temperatureC: number | null;
@@ -454,20 +461,29 @@ export default function APAtlas() {
   }, [selectedDistrict]);
 
   const amaravatiLiveProjects = useMemo(() => {
-    const ovMap = amaravatiOverridesRes?.data?.overrides ?? {};
+    const ovMap = autopilotStatusRes?.data?.amaravatiOverrides ?? {};
     return AMARAVATI_PROJECTS.map((p) => {
       const ov = ovMap[p.id];
       return ov && Number.isFinite(ov.progressPct) ? { ...p, progressPct: ov.progressPct } : p;
     });
-  }, [amaravatiOverridesRes]);
+  }, [autopilotStatusRes]);
 
   const filteredDashProjects = useMemo(() => {
     const amvAvg = Math.round(
       amaravatiLiveProjects.reduce((s, p) => s + p.progressPct, 0) / Math.max(1, amaravatiLiveProjects.length)
     );
-    const syncedList = STATEWIDE_PROJECT_PORTFOLIO.map((item) =>
-      item.id === 'st-amaravati-core' ? { ...item, progressPct: amvAvg } : item
-    );
+    const stOvMap = autopilotStatusRes?.data?.statewideOverrides ?? {};
+    const syncedList = STATEWIDE_PROJECT_PORTFOLIO.map((item) => {
+      if (item.id === 'st-amaravati-core') return { ...item, progressPct: amvAvg };
+      const ov = stOvMap[item.id];
+      if (!ov) return item;
+      return {
+        ...item,
+        progressPct: Number.isFinite(ov.progressPct) ? ov.progressPct : item.progressPct,
+        stage: ov.stage || item.stage,
+        doneSummary: ov.weeklyNote ? `${item.doneSummary} · Auto-Sync: ${ov.weeklyNote}` : item.doneSummary,
+      };
+    });
     const matchesBase = syncedList.filter((item) => {
       if (dashProjType !== 'All' && item.type !== dashProjType) return false;
       if (dashProjRegion !== 'All Regions' && item.region !== dashProjRegion) return false;
@@ -484,7 +500,20 @@ export default function APAtlas() {
       if (byRegion.length > 0) return byRegion;
     }
     return matchesBase;
-  }, [amaravatiLiveProjects, dashProjType, dashProjRegion, selectedDistrict, selectedDossier]);
+  }, [amaravatiLiveProjects, autopilotStatusRes, dashProjType, dashProjRegion, selectedDistrict, selectedDossier]);
+
+  const autoOrders = useMemo(() => {
+    const raw = autopilotStatusRes?.data?.snapshot?.officialOrders ?? [];
+    if (!selectedDistrict) return raw.slice(0, 4);
+    const distHits = raw.filter((o) => o.district.toLowerCase() === selectedDistrict.toLowerCase());
+    return (distHits.length ? distHits : raw).slice(0, 4);
+  }, [autopilotStatusRes, selectedDistrict]);
+
+  const selectedPulse = useMemo(() => {
+    const list = autopilotStatusRes?.data?.snapshot?.districtPulse ?? [];
+    if (!selectedDistrict) return null;
+    return list.find((p) => p.district.toLowerCase() === selectedDistrict.toLowerCase()) ?? null;
+  }, [autopilotStatusRes, selectedDistrict]);
 
   const activeDashProject = useMemo(
     () => filteredDashProjects.find((p) => p.id === selectedDashProjectId) ?? filteredDashProjects[0] ?? null,
@@ -990,9 +1019,27 @@ export default function APAtlas() {
             {selectedDistrict && (
               <span className="ap-chip-pill" style={{ marginLeft: 'auto', fontSize: 11 }}>
                 Synced: {selectedDistrict} ({selectedDossier?.region ?? 'District'})
+                {selectedPulse ? ` · Pulse ${selectedPulse.pulseScore}/100` : ''}
               </span>
             )}
           </div>
+          {autoOrders.length > 0 && (
+            <div style={{ borderTop: '1px solid var(--ap-line)', paddingTop: 8, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 11.5 }}>
+              <strong style={{ color: '#0f766e', letterSpacing: '0.06em' }}>AUTO-PILOT ORDERS &amp; TENDERS:</strong>
+              {autoOrders.slice(0, 2).map((o) => (
+                <a
+                  key={o.id}
+                  href={o.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: 'var(--ap-ink-soft)', textDecoration: 'underline', maxWidth: 360, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                  title={o.title}
+                >
+                  [{o.kind}] {o.title}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18 }}>
