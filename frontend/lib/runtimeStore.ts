@@ -36,6 +36,13 @@ export interface AiLogEntry {
   cached: boolean;
 }
 
+export interface AmaravatiOverride {
+  progressPct: number;
+  stage?: string;
+  weeklyNote?: string;
+  updatedAt: string;
+}
+
 export interface PlatformControlState {
   aiAccessMode: AiAccessMode;
   aiEngineMode: AiEngineMode;
@@ -50,6 +57,7 @@ export interface PlatformControlState {
   };
   passkeys: AiPasskey[];
   accessRequests: AiAccessRequest[];
+  amaravatiOverrides: Record<string, AmaravatiOverride>;
   telemetry: {
     dayKey: string;
     aiRequestsToday: number;
@@ -87,6 +95,7 @@ export function defaultControlState(): PlatformControlState {
     },
     passkeys: [],
     accessRequests: [],
+    amaravatiOverrides: {},
     telemetry: {
       dayKey: todayKey(),
       aiRequestsToday: 0,
@@ -161,6 +170,8 @@ function normalizeControlState(raw: Partial<PlatformControlState> | null | undef
     },
     passkeys: Array.isArray(raw.passkeys) ? raw.passkeys.slice(0, 100) : [],
     accessRequests: Array.isArray(raw.accessRequests) ? raw.accessRequests.slice(0, 100) : [],
+    amaravatiOverrides:
+      raw.amaravatiOverrides && typeof raw.amaravatiOverrides === 'object' ? raw.amaravatiOverrides : {},
     telemetry: {
       ...telemetry,
       recentAiLogs: Array.isArray(telemetry.recentAiLogs) ? telemetry.recentAiLogs.slice(0, 40) : [],

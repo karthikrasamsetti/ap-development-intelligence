@@ -181,5 +181,44 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (action === 'updateAmaravatiProject') {
+    const projectId = String(body.projectId || '').trim().slice(0, 80);
+    if (!projectId) {
+      return NextResponse.json({ error: 'projectId is required.' }, { status: 400, headers: noStore });
+    }
+    const pctNum = Math.max(0, Math.min(100, Math.round(Number(body.progressPct ?? 0))));
+    const stage = String(body.stage || '').trim().slice(0, 48) || undefined;
+    const weeklyNote = String(body.weeklyNote || '').trim().slice(0, 280) || undefined;
+    const next = await mutateControlState((prev) => ({
+      ...prev,
+      amaravatiOverrides: {
+        ...(prev.amaravatiOverrides || {}),
+        [projectId]: {
+          progressPct: pctNum,
+          stage,
+          weeklyNote,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    }));
+    return NextResponse.json(
+      { ok: true, state: next, cacheStats: getMemoryCacheStats(), envReadiness: envReadiness() },
+      { headers: noStore }
+    );
+  }
+
+  if (action === 'resetAmaravatiProject') {
+    const projectId = String(body.projectId || '').trim();
+    const next = await mutateControlState((prev) => {
+      const nextMap = { ...(prev.amaravatiOverrides || {}) };
+      delete nextMap[projectId];
+      return { ...prev, amaravatiOverrides: nextMap };
+    });
+    return NextResponse.json(
+      { ok: true, state: next, cacheStats: getMemoryCacheStats(), envReadiness: envReadiness() },
+      { headers: noStore }
+    );
+  }
+
   return NextResponse.json({ error: 'Unknown admin action.' }, { status: 400, headers: noStore });
 }

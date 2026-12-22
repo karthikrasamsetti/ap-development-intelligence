@@ -42,7 +42,7 @@ test('All 28 district HQs have coordinates in apGeoPins.ts', () => {
 
 test('All local /media/*.webp images referenced in knowledge, tourism & media mapper exist on disk', () => {
   const mediaFiles = new Set(fs.readdirSync(path.join(root, 'public/media')));
-  for (const file of ['lib/apKnowledge.ts', 'lib/apTourism.ts', 'lib/apMedia.ts', 'components/APAtlas.tsx']) {
+  for (const file of ['lib/apKnowledge.ts', 'lib/apTourism.ts', 'lib/apMedia.ts', 'lib/apAmaravati.ts', 'components/APAtlas.tsx']) {
     const txt = fs.readFileSync(path.join(root, file), 'utf8');
     const refs = txt.match(/\/media\/([a-zA-Z0-9._-]+)/g) || [];
     for (const ref of refs) {
@@ -169,4 +169,33 @@ test('Rate limit, caching, security headers, Admin Console & deployment docs exi
   assert.ok(rtStore.includes('KV_REST_API_URL') && rtStore.includes('UPSTASH_REDIS_REST_URL'));
   assert.ok(fs.existsSync(path.join(root, '../backend/app/rate_limit.py')));
   assert.ok(fs.existsSync(path.join(root, '../docs/DEPLOYMENT.md')));
+});
+
+test('Amaravati Capital Hub, Masterplan Map, 3D Diagram & Statewide Projects Catalog exist', () => {
+  for (const rel of [
+    'lib/apAmaravati.ts',
+    'lib/apProjectsCatalog.ts',
+    'components/AmaravatiMasterplanMap.tsx',
+    'components/Amaravati3DDiagram.tsx',
+    'components/AmaravatiProjectDrawer.tsx',
+    'app/amaravati/page.tsx',
+    'app/api/amaravati-tracker/route.ts',
+    'public/media/amaravati-assembly-render.webp',
+    'public/media/amaravati-secretariat-render.webp',
+    'public/media/amaravati-highcourt-render.webp',
+    'public/media/amaravati-quantum-bridge-render.webp',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `Missing Amaravati asset: ${rel}`);
+  }
+  const amvSrc = fs.readFileSync(path.join(root, 'lib/apAmaravati.ts'), 'utf8');
+  assert.ok(amvSrc.includes('Government City') && amvSrc.includes('Justice City') && amvSrc.includes('Media City'));
+  assert.ok(amvSrc.includes('AMARAVATI_POOLED_VILLAGES') && amvSrc.includes('Velagapudi') && amvSrc.includes('Thullur'));
+  assert.ok(amvSrc.includes('AMARAVATI_TIMELINE_PHASES'));
+  assert.ok(fs.existsSync(path.join(root, 'app/api/amaravati-overrides/route.ts')));
+  const srcReg = fs.readFileSync(path.join(root, '../backend/app/source_registry.py'), 'utf8');
+  assert.ok(srcReg.includes('apcrda-home'));
+  const atlasSrc = fs.readFileSync(path.join(root, 'components/APAtlas.tsx'), 'utf8');
+  assert.ok(atlasSrc.includes('Andhra Pradesh Master Project Tracker') && atlasSrc.includes('STATEWIDE_PROJECT_PORTFOLIO'));
+  const sitemapSrc = fs.readFileSync(path.join(root, 'app/sitemap.ts'), 'utf8');
+  assert.ok(sitemapSrc.includes("'/amaravati'"));
 });

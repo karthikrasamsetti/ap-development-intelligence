@@ -54,6 +54,8 @@ export function getDistrictMedia(district: string, region?: string): string {
 }
 
 const MODULE_IMAGE_MAP: Record<string, string> = {
+  '/amaravati': '/media/amaravati-secretariat-render.webp',
+  '/projects': '/media/amaravati-assembly-render.webp',
   '/encyclopedia': AP_MEDIA.lepakshiHeritage,
   '/analytics': AP_MEDIA.amaravatiFuture,
   '/constituencies': AP_MEDIA.tirumalaSunrise,
@@ -91,7 +93,7 @@ export function getBasinMedia(basin: string, id?: string): string {
  */
 export function isAiGeneratedMedia(url?: string | null): boolean {
   if (!url) return false;
-  return /\/media\/(ap-|atlas-)[\w-]+\.webp$/i.test(url.trim());
+  return /\/media\/(ap-|atlas-|amaravati-)[\w-]+\.webp$/i.test(url.trim());
 }
 
 /**

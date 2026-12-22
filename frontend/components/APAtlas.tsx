@@ -26,6 +26,8 @@ import {
   FUTURE_AP_PROJECTS,
   type EraKey,
 } from '../lib/apKnowledge';
+import { AMARAVATI_CAPITAL_SUMMARY, AMARAVATI_PROJECTS } from '../lib/apAmaravati';
+import { STATEWIDE_PROJECT_PORTFOLIO, type StatewideProjectType } from '../lib/apProjectsCatalog';
 import { APTDC_PORTAL, TOURISM_DESTINATIONS } from '../lib/apTourism';
 import { getDistrictMedia, getModuleMedia } from '../lib/apMedia';
 import { safeExternal, type LiveItem } from '../lib/liveFeed';
@@ -55,8 +57,8 @@ const HERO_SLIDES = [
     badge: 'GREENFIELD CAPITAL & QUANTUM VALLEY',
     title: 'Amaravati Blue-Green Smart Capital',
     caption: 'Krishna Riverfront masterplan, Quantum Valley (IBM/TCS/L&T ecosystem) & 2,200-year Satavahana heritage.',
-    href: '/encyclopedia',
-    cta: 'History to Future',
+    href: '/amaravati',
+    cta: 'Open Amaravati Hub',
     region: 'Coastal Andhra',
   },
   {
@@ -98,6 +100,7 @@ const HERO_SLIDES = [
 ];
 
 const modules = [
+  ['Amaravati Capital Hub & Map', '/amaravati', 'Govt, Private & Civic tracker, 9 Theme Cities map, 3D Skyline & CRDA live feed.'],
   ['AP Encyclopedia & Pioneers', '/encyclopedia', 'Timeline scrubber (230 BCE–2047), Pioneers, Food & GI Trail, 28 districts.'],
   ['Analytics Hub (7 Charts)', '/analytics', 'Interactive Donut, Bar Rankings, Temp vs AQI Scatter, GSDP & Matrix Charts.'],
   ['Constituencies, Swing & Delimitation', '/constituencies', '175 Assembly & 25 Lok Sabha seats, 2029 Swing & 225 Delimitation Predictor.'],
@@ -342,7 +345,7 @@ function DistrictImpact({ district }: { district: string }) {
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, fontWeight: 700 }}>
         <Link href={`/ai-agents?q=${encodeURIComponent(`Full executive dossier on ${district} district`)}`}>
-          ✦ AI Brief ↗
+          AI Brief ↗
         </Link>
         <Link href="/districts">Satellite Dossier ↗</Link>
         <Link href="/constituencies">Constituencies ↗</Link>
@@ -370,6 +373,14 @@ export default function APAtlas() {
   const [showDrafts, setShowDrafts] = useState(false);
   const [heroPrompt, setHeroPrompt] = useState('');
   const [omniQuery, setOmniQuery] = useState('');
+  const [dashProjType, setDashProjType] = useState<'All' | StatewideProjectType>('All');
+  const [dashProjRegion, setDashProjRegion] = useState<
+    'All Regions' | 'Amaravati Capital' | 'Uttarandhra' | 'Godavari Delta' | 'Coastal Andhra' | 'Rayalaseema' | 'Multi-District'
+  >('All Regions');
+  const [selectedDashProjectId, setSelectedDashProjectId] = useState<string>(STATEWIDE_PROJECT_PORTFOLIO[0]?.id ?? '');
+  const amaravatiOverridesRes = useIntelligence<{
+    overrides?: Record<string, { progressPct: number; stage?: string; weeklyNote?: string }>;
+  }>('/api/amaravati-overrides');
   const weather = useIntelligence<{
     district: string;
     temperatureC: number | null;
@@ -441,6 +452,44 @@ export default function APAtlas() {
     if (!selectedDistrict) return ASSEMBLY_CONSTITUENCIES;
     return ASSEMBLY_CONSTITUENCIES.filter((c) => c.district.toLowerCase() === selectedDistrict.toLowerCase());
   }, [selectedDistrict]);
+
+  const amaravatiLiveProjects = useMemo(() => {
+    const ovMap = amaravatiOverridesRes?.data?.overrides ?? {};
+    return AMARAVATI_PROJECTS.map((p) => {
+      const ov = ovMap[p.id];
+      return ov && Number.isFinite(ov.progressPct) ? { ...p, progressPct: ov.progressPct } : p;
+    });
+  }, [amaravatiOverridesRes]);
+
+  const filteredDashProjects = useMemo(() => {
+    const amvAvg = Math.round(
+      amaravatiLiveProjects.reduce((s, p) => s + p.progressPct, 0) / Math.max(1, amaravatiLiveProjects.length)
+    );
+    const syncedList = STATEWIDE_PROJECT_PORTFOLIO.map((item) =>
+      item.id === 'st-amaravati-core' ? { ...item, progressPct: amvAvg } : item
+    );
+    const matchesBase = syncedList.filter((item) => {
+      if (dashProjType !== 'All' && item.type !== dashProjType) return false;
+      if (dashProjRegion !== 'All Regions' && item.region !== dashProjRegion) return false;
+      return true;
+    });
+    if (!selectedDistrict) return matchesBase;
+    const distLow = selectedDistrict.toLowerCase();
+    const direct = matchesBase.filter(
+      (item) => item.district.toLowerCase() === distLow || item.region === 'Multi-District'
+    );
+    if (direct.length > 0) return direct;
+    if (selectedDossier) {
+      const byRegion = matchesBase.filter((item) => item.region === selectedDossier.region);
+      if (byRegion.length > 0) return byRegion;
+    }
+    return matchesBase;
+  }, [amaravatiLiveProjects, dashProjType, dashProjRegion, selectedDistrict, selectedDossier]);
+
+  const activeDashProject = useMemo(
+    () => filteredDashProjects.find((p) => p.id === selectedDashProjectId) ?? filteredDashProjects[0] ?? null,
+    [filteredDashProjects, selectedDashProjectId]
+  );
 
   const regionalStats = useMemo(() => {
     const regions = ['Uttarandhra', 'Godavari Delta', 'Coastal Andhra', 'Rayalaseema'] as const;
@@ -526,7 +575,13 @@ export default function APAtlas() {
           <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--ap-teal-dark)', letterSpacing: '0.06em' }}>
             QUICK START:
           </span>
-          <Link href="/constituencies" className="ap-chip-btn primary" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+          <Link href="/amaravati" className="ap-chip-btn primary" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+            Amaravati Capital &amp; 3D
+          </Link>
+          <Link href="/projects" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+            AP Projects Space
+          </Link>
+          <Link href="/constituencies" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
             50% Delimitation (263/38)
           </Link>
           <a href="#district-atlas" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
@@ -600,17 +655,17 @@ export default function APAtlas() {
             alignItems: 'center',
             gap: 12,
             flexWrap: 'wrap',
-            padding: '13px 18px',
+            padding: '12px 18px',
             marginBottom: 20,
-            borderRadius: 14,
-            background: 'linear-gradient(90deg, #07141f, #0d9488)',
+            borderRadius: 10,
+            background: '#0b1220',
+            borderLeft: '4px solid #0d9488',
             color: '#fff',
-            boxShadow: 'var(--ap-shadow-sm)',
           }}
         >
           <div style={{ fontSize: 13 }}>
-            <strong>Strict District Filter Active:</strong> {selectedDistrict} · HQ: {selectedDossier?.hq || '—'} ·{' '}
-            {districtSeats.length} MLA Constituencies · All sections below are filtered to {selectedDistrict}.
+            <strong>District Filter:</strong> {selectedDistrict} · HQ: {selectedDossier?.hq || '—'} ·{' '}
+            {districtSeats.length} MLA Constituencies
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Link
@@ -618,7 +673,7 @@ export default function APAtlas() {
               className="ap-chip-btn"
               style={{ padding: '5px 12px' }}
             >
-              ✦ AI Brief
+              AI Brief
             </Link>
             <Link href="/constituencies" className="ap-chip-btn" style={{ padding: '5px 12px' }}>
               {districtSeats.length} Seats ↗
@@ -629,7 +684,7 @@ export default function APAtlas() {
               className="ap-chip-btn"
               style={{ padding: '5px 12px', cursor: 'pointer' }}
             >
-              Show All 28 Districts ✕
+              Reset Filter ✕
             </button>
           </div>
         </div>
@@ -670,7 +725,7 @@ export default function APAtlas() {
                 value={heroPrompt}
                 onChange={(e) => setHeroPrompt(e.target.value)}
               />
-              <button type="submit">✦ Ask AI Agents</button>
+              <button type="submit">Ask AI Agents</button>
             </form>
           </div>
 
@@ -840,18 +895,18 @@ export default function APAtlas() {
               ⬇ Share Fact PNG
             </button>
             <Link href="/showcase" className="ap-chip-btn">
-              ✦ Full Showcase ↗
+              Full Showcase ↗
             </Link>
           </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: 10 }}>
           {[
+            { k: 'AMARAVATI CAPITAL', v: `${AMARAVATI_CAPITAL_SUMMARY.totalRevivedWorks} Works · 9 Theme Cities`, href: '/amaravati' },
             { k: '50% DELIMITATION', v: '175→263 MLA · 25→38 MP', href: '/constituencies' },
             { k: 'GOVT & MEGA-PROJECTS', v: 'Bhogapuram 92% · Polavaram 76%', href: '/projects' },
             { k: 'AP ↔ UAE CORRIDOR', v: 'Ports, Masdar & 7-Emirates Twin', href: '/uae' },
             { k: 'GLOBAL AI & QUANTUM', v: '$15B Vizag AI + Amaravati', href: '/future-ap' },
-            { k: 'COASTLINE & PORTS', v: '974 km · 7 Seaports Live', href: '/economy' },
             { k: 'REAL PHOTO ATLAS', v: 'Wikimedia + Corner ⓘ Info', href: '/gallery' },
           ].map((item) => (
             <Link
@@ -870,6 +925,263 @@ export default function APAtlas() {
               <strong style={{ fontSize: 13 }}>{item.v} →</strong>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* All Andhra Pradesh Projects Command & Amaravati Hub Overview */}
+      <section className="ap-section" aria-label="Andhra Pradesh Statewide Projects and Amaravati Overview">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">ALL 28 DISTRICTS · GOVERNMENT · PRIVATE · PPP CORRIDORS · AMARAVATI</span>
+            <h2>Andhra Pradesh Master Project Tracker ({filteredDashProjects.length} Active Programs)</h2>
+            <p>
+              Track every major AP program end-to-end — from Vizag&apos;s $15B AI Hub, Bhogapuram Airport &amp; Polavaram
+              to Sri City, Ramayapatnam Port, Veligonda and all 22 Amaravati Capital packages.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link href="/projects" className="ap-btn ap-btn-primary">
+              Full Projects Space ({STATEWIDE_PROJECT_PORTFOLIO.length + AMARAVATI_PROJECTS.length}) →
+            </Link>
+            <Link href="/amaravati" className="ap-btn">
+              Amaravati Hub &amp; 3D Map ↗
+            </Link>
+          </div>
+        </div>
+
+        {/* Region & Project Type Filter Bar */}
+        <div
+          className="ap-card"
+          style={{ padding: 14, marginBottom: 16, display: 'grid', gap: 10 }}
+          aria-label="Filter dashboard projects by type and region"
+        >
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--ap-muted)', letterSpacing: '0.08em', marginRight: 4 }}>
+              CATEGORY:
+            </span>
+            {(['All', 'Government', 'Private & Corporate', 'PPP / Corridors', 'Regional & Civic'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                className={`ap-chip-btn ${dashProjType === t ? 'primary' : ''}`}
+                onClick={() => setDashProjType(t)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--ap-muted)', letterSpacing: '0.08em', marginRight: 4 }}>
+              REGION:
+            </span>
+            {(
+              ['All Regions', 'Amaravati Capital', 'Uttarandhra', 'Godavari Delta', 'Coastal Andhra', 'Rayalaseema', 'Multi-District'] as const
+            ).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className={`ap-tab-btn ${dashProjRegion === r ? 'active' : ''}`}
+                style={{ padding: '4px 10px', fontSize: 11.5 }}
+                onClick={() => setDashProjRegion(r)}
+              >
+                {r}
+              </button>
+            ))}
+            {selectedDistrict && (
+              <span className="ap-chip-pill" style={{ marginLeft: 'auto', fontSize: 11 }}>
+                Synced: {selectedDistrict} ({selectedDossier?.region ?? 'District'})
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18 }}>
+          {/* Left: Interactive All-AP Statewide Project List */}
+          <article className="ap-card" style={{ padding: 20, display: 'grid', gap: 12, alignContent: 'start' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <div>
+                <span className="ap-card-meta">CLICK ANY PROJECT TO INSPECT DONE VS LEFT</span>
+                <h3 style={{ margin: '2px 0 0', fontSize: 18 }}>Statewide Execution Leaderboard</h3>
+              </div>
+              <Link href="/analytics" className="ap-chip-pill">
+                7 BI Charts ↗
+              </Link>
+            </div>
+
+            <div style={{ display: 'grid', gap: 8, maxHeight: 380, overflowY: 'auto', paddingRight: 4 }}>
+              {filteredDashProjects.map((item) => {
+                const active = activeDashProject?.id === item.id;
+                const barCol =
+                  item.type === 'Government'
+                    ? '#0f766e'
+                    : item.type === 'Private & Corporate'
+                      ? '#6d28d9'
+                      : item.type === 'PPP / Corridors'
+                        ? '#b45309'
+                        : '#0369a1';
+                return (
+                  <button
+                    key={`dash-${item.id}`}
+                    type="button"
+                    onClick={() => setSelectedDashProjectId(item.id)}
+                    style={{
+                      display: 'grid',
+                      gap: 6,
+                      textAlign: 'left',
+                      padding: '10px 12px',
+                      borderRadius: 10,
+                      border: active ? `1.5px solid ${barCol}` : '1px solid var(--ap-line)',
+                      background: active ? 'var(--ap-surface-2)' : 'var(--ap-surface)',
+                      cursor: 'pointer',
+                      color: 'inherit',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
+                      <strong style={{ fontSize: 12.5, lineHeight: 1.3 }}>{item.title}</strong>
+                      <strong style={{ fontSize: 12.5, fontFamily: 'var(--ap-font-mono)', color: barCol, flexShrink: 0 }}>
+                        {item.progressPct}%
+                      </strong>
+                    </div>
+                    <div style={{ height: 6, borderRadius: 999, background: 'var(--ap-line)', overflow: 'hidden' }}>
+                      <div style={{ width: `${item.progressPct}%`, height: '100%', background: barCol }} />
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--ap-muted)', gap: 8 }}>
+                      <span>{item.district} · {item.type}</span>
+                      <span>{item.outlayLabel}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeDashProject && (
+              <div
+                style={{
+                  padding: 12,
+                  borderRadius: 10,
+                  border: '1px solid var(--ap-line)',
+                  background: 'var(--ap-surface-2)',
+                  display: 'grid',
+                  gap: 6,
+                  fontSize: 12,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                  <strong style={{ fontSize: 13 }}>{activeDashProject.title}</strong>
+                  <span className="ap-chip-pill">{activeDashProject.stage}</span>
+                </div>
+                <div style={{ color: 'var(--ap-muted)' }}>
+                  {activeDashProject.agency} · {activeDashProject.region} ({activeDashProject.district})
+                </div>
+                <div>
+                  <strong style={{ color: '#0f766e' }}>Done:</strong> {activeDashProject.doneSummary}
+                </div>
+                <div>
+                  <strong style={{ color: '#b45309' }}>Remaining:</strong> {activeDashProject.leftSummary}
+                </div>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingTop: 4 }}>
+                  <Link href={activeDashProject.href} style={{ fontWeight: 700 }}>
+                    Open Deep Dossier →
+                  </Link>
+                  <a href={activeDashProject.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>
+                    {activeDashProject.sourceLabel} ↗
+                  </a>
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 6, borderTop: '1px solid var(--ap-line)' }}>
+              <Link href="/horizon-3d" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+                3D Horizon Skyline ↗
+              </Link>
+              <Link href="/water-grid" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+                Reservoirs &amp; Water ↗
+              </Link>
+              <Link href="/projects" className="ap-chip-btn primary" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+                Open Full Projects Hub →
+              </Link>
+            </div>
+          </article>
+
+          {/* Right: Amaravati Capital Command Summary (synced with live Redis overrides) */}
+          <article className="ap-card" style={{ padding: 20, display: 'grid', gap: 14, alignContent: 'start' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <div>
+                <span className="ap-card-meta">217 SQ KM CORE · {AMARAVATI_CAPITAL_SUMMARY.pooledVillages} LPS VILLAGES</span>
+                <h3 style={{ margin: '2px 0 0', fontSize: 18 }}>Amaravati Capital Breakdown</h3>
+              </div>
+              <span className="ap-chip-pill">{AMARAVATI_CAPITAL_SUMMARY.totalRevivedWorks} Works</span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ap-line)', background: '#0b1220' }}>
+                <div style={{ position: 'relative', height: 118 }}>
+                  <APSmartImage src="/media/amaravati-assembly-render.webp" alt="Amaravati Legislative Assembly 3D Concept" aiConcept />
+                </div>
+                <div style={{ padding: '6px 8px', fontSize: 10.5, color: '#cbd5e1', fontWeight: 700 }}>
+                  Assembly Spire ({amaravatiLiveProjects.find((p) => p.id === 'amv-assembly-complex')?.progressPct ?? 42}% · ₹661 Cr+)
+                </div>
+              </div>
+              <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ap-line)', background: '#0b1220' }}>
+                <div style={{ position: 'relative', height: 118 }}>
+                  <APSmartImage
+                    src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Highcourt_of_AP.jpg/1280px-Highcourt_of_AP.jpg"
+                    alt="High Court of Andhra Pradesh at Amaravati"
+                  />
+                </div>
+                <div style={{ padding: '6px 8px', fontSize: 10.5, color: '#cbd5e1', fontWeight: 700 }}>
+                  High Court 52 Halls ({amaravatiLiveProjects.find((p) => p.id === 'amv-high-court')?.progressPct ?? 54}%)
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gap: 9, fontSize: 12.5 }}>
+              {[
+                ['Government (10 Packages: MLA 100%, IAS 88%, Secretariat & Assembly)', amaravatiLiveProjects.filter((p) => p.category === 'Government'), '#0f766e'],
+                ['Private & Institutional (VIT, SRM, AIIMS, NID, Amrita, BITS)', amaravatiLiveProjects.filter((p) => p.category === 'Private & Institutional'), '#6d28d9'],
+                ['Other Main & Civic (Kondaveeti Flood, 195km ORR, Bridges, Rail)', amaravatiLiveProjects.filter((p) => p.category === 'Other Main' || p.category === 'Civic & Heritage'), '#b45309'],
+              ].map(([label, list, col]) => {
+                const arr = list as typeof AMARAVATI_PROJECTS;
+                const pct = arr.length ? Math.round(arr.reduce((s, p) => s + p.progressPct, 0) / arr.length) : 0;
+                return (
+                  <div key={String(label)}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                      <span style={{ color: 'var(--ap-ink-soft)' }}>{String(label)}</span>
+                      <strong style={{ color: String(col), fontFamily: 'var(--ap-font-mono)' }}>{pct}%</strong>
+                    </div>
+                    <div style={{ height: 7, borderRadius: 999, background: 'var(--ap-line)', overflow: 'hidden' }}>
+                      <div style={{ width: `${pct}%`, height: '100%', background: String(col) }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div
+              style={{
+                padding: 12,
+                borderRadius: 10,
+                border: '1px solid var(--ap-line)',
+                background: 'var(--ap-surface-2)',
+                display: 'grid',
+                gap: 6,
+                fontSize: 12,
+              }}
+            >
+              <strong style={{ fontSize: 12.5 }}>What&apos;s Live Inside Amaravati Hub:</strong>
+              <span style={{ color: 'var(--ap-ink-soft)' }}>
+                • 22 packages with Done vs Left checklists, Esri Satellite &amp; 9 Theme Cities map, 3D tower skyline,
+                29 LPS villages explorer &amp; weekly /admin live progress sync.
+              </span>
+            </div>
+
+            <div className="ap-card-foot">
+              <span style={{ fontSize: 11.5, color: 'var(--ap-muted)' }}>15m RSS + 08:00 IST APCRDA Crawl</span>
+              <Link href="/amaravati" style={{ fontWeight: 700 }}>
+                Explore Map, 3D &amp; 22 Packages →
+              </Link>
+            </div>
+          </article>
         </div>
       </section>
 

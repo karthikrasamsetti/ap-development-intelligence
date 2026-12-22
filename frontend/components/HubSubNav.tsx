@@ -15,7 +15,8 @@ const HUB_TABS: Record<HubFamily, ReadonlyArray<{ href: string; label: string; t
     { href: '/analytics', label: 'Analytics Hub', tag: '7 BI' },
   ],
   economy: [
-    { href: '/projects', label: 'Mega-Projects & Govt', tag: 'GOV' },
+    { href: '/amaravati', label: 'Amaravati Capital Hub', tag: 'CAP' },
+    { href: '/projects', label: 'AP Projects Space', tag: 'GOV' },
     { href: '/economy', label: 'Economy & Corridors', tag: 'GSDP' },
     { href: '/future-ap', label: 'Future AP 2047', tag: '2047' },
     { href: '/investments', label: 'Investments & MoUs' },

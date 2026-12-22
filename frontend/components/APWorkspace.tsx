@@ -72,6 +72,7 @@ const explorerNavigation: ReadonlyArray<{
     id: 'economy',
     title: 'Economy, 2047 & Civic',
     links: [
+      ['Amaravati Capital Hub', '/amaravati', 'CAP', 'cube'],
       ['Mega-Projects & Govt', '/projects', 'GOV', 'rocket'],
       ['Economy & Corridors', '/economy', 'GSDP', 'chart'],
       ['Future AP 2047', '/future-ap', '2047', 'rocket'],
@@ -139,6 +140,7 @@ const focusNavigation: ReadonlyArray<{
     id: 'economy',
     title: '4. Economy & Govt',
     links: [
+      ['Amaravati Capital Hub', '/amaravati', 'CAP', 'cube'],
       ['Mega-Projects & Govt', '/projects', 'GOV', 'rocket'],
       ['Economy & Corridors', '/economy', 'GSDP', 'chart'],
       ['Future AP 2047 & Schemes', '/future-ap', '2047', 'shield'],
@@ -524,7 +526,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
               className="ap-chip-btn"
               title="Cycle Light / Obsidian Dark / Experimental Holo-Glass UI"
             >
-              {theme === 'light' ? '☾ Dark' : theme === 'dark' ? '✦ Holo' : '☀ Light'}
+              {theme === 'light' ? 'Dark' : theme === 'dark' ? 'Glass' : 'Light'}
             </button>
 
             <div style={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
@@ -651,7 +653,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
             </div>
 
             <Link href="/ai-agents" className="ap-chip-btn primary">
-              ✦ AI Agents
+              AI Agents
             </Link>
           </div>
         </header>

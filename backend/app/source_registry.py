@@ -6,4 +6,5 @@ SOURCES = [
     {"key": "ap-tourism", "name": "Andhra Pradesh Tourism Development Corporation (APTDC)", "url": "https://tourism.ap.gov.in/home", "kind": "government", "scope": "tourism circuits and heritage", "district": None},
     {"key": "ap-water", "name": "AP Water Resources Information & Management System (APWRIMS)", "url": "https://apwrims.ap.gov.in/", "kind": "government", "scope": "reservoirs, basins and irrigation", "district": None},
     {"key": "pib-ap", "name": "Press Information Bureau (Vijayawada / AP)", "url": "https://www.pib.gov.in/index.aspx?reg=48&lang=2", "kind": "government", "scope": "official government press releases", "district": None},
+    {"key": "apcrda-home", "name": "Andhra Pradesh Capital Region Development Authority (APCRDA)", "url": "https://crda.ap.gov.in/apcrdav2/views/home.aspx", "kind": "government", "scope": "Amaravati capital masterplan, tenders and LPS zones", "district": "Guntur"},
 ]

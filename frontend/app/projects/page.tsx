@@ -10,16 +10,47 @@ import { useDistrictFilter } from '../../components/DistrictContext';
 import { DevelopmentRecords } from '../../components/LiveIntelligenceDesk';
 import LivePhotoGallery from '../../components/LivePhotoGallery';
 import SourceBadge from '../../components/SourceBadge';
+import { AMARAVATI_CAPITAL_SUMMARY, AMARAVATI_PROJECTS } from '../../lib/apAmaravati';
 import { SATELLITE_PINS } from '../../lib/apGeoPins';
 import { AP_GOVERNANCE_POLICIES, MEGA_PROJECT_STEPS } from '../../lib/apGovernance';
 import { DISTRICT_DOSSIERS, FUTURE_AP_PROJECTS } from '../../lib/apKnowledge';
 import { AP_MEDIA, getDistrictMedia } from '../../lib/apMedia';
 import { FUTURE_GANTT_MILESTONES } from '../../lib/apPhase2';
+import {
+  APDI_FEATURE_CATALOG,
+  STATEWIDE_PROJECT_PORTFOLIO,
+  type StatewideProjectType,
+} from '../../lib/apProjectsCatalog';
+
+const TYPE_COLORS: Record<StatewideProjectType, string> = {
+  Government: '#0d9488',
+  'Private & Corporate': '#8b5cf6',
+  'PPP / Corridors': '#f59e0b',
+  'Regional & Civic': '#10b981',
+};
 
 export default function ProjectsPage() {
   const { selectedDistrict, setSelectedDistrict } = useDistrictFilter();
   const [pinFilter, setPinFilter] = useState<'all' | 'airport' | 'port' | 'future'>('all');
   const [policyStatus, setPolicyStatus] = useState<'all' | 'Policy Active' | 'Execution'>('all');
+  const [projectType, setProjectType] = useState<'All' | StatewideProjectType>('All');
+  const [regionFilter, setRegionFilter] = useState<string>('All');
+  const [projectQuery, setProjectQuery] = useState('');
+  const [featureQuery, setFeatureQuery] = useState('');
+
+  const portfolio = useMemo(() => {
+    const dq = selectedDistrict.toLowerCase();
+    const q = projectQuery.trim().toLowerCase();
+    return STATEWIDE_PROJECT_PORTFOLIO.filter((item) => {
+      if (projectType !== 'All' && item.type !== projectType) return false;
+      if (regionFilter !== 'All' && item.region !== regionFilter) return false;
+      if (dq && item.district.toLowerCase() !== dq && item.region !== 'Multi-District') return false;
+      if (q && !`${item.title} ${item.sector} ${item.district} ${item.agency} ${item.doneSummary} ${item.leftSummary}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [projectType, regionFilter, selectedDistrict, projectQuery]);
 
   const policies = useMemo(() => {
     const q = selectedDistrict.toLowerCase();
@@ -45,6 +76,12 @@ export default function ProjectsPage() {
     });
   }, [selectedDistrict, pinFilter]);
 
+  const featuresFiltered = useMemo(() => {
+    const q = featureQuery.trim().toLowerCase();
+    if (!q) return APDI_FEATURE_CATALOG;
+    return APDI_FEATURE_CATALOG.filter((f) => `${f.title} ${f.highlight} ${f.tag}`.toLowerCase().includes(q));
+  }, [featureQuery]);
+
   const coverImg = useMemo(() => {
     const region = DISTRICT_DOSSIERS.find((d) => d.name === selectedDistrict)?.region;
     return selectedDistrict ? getDistrictMedia(selectedDistrict, region) : AP_MEDIA.amaravatiFuture;
@@ -54,13 +91,15 @@ export default function ProjectsPage() {
     ? Math.round(gantt.reduce((s, x) => s + x.progressPct, 0) / gantt.length)
     : 0;
 
+  const amvAvg = Math.round(AMARAVATI_PROJECTS.reduce((s, p) => s + p.progressPct, 0) / AMARAVATI_PROJECTS.length);
+
   return (
     <main className="ap-portal">
       {/* Visual Banner */}
       <section
         className="ap-sat-banner"
         style={{
-          marginBottom: 24,
+          marginBottom: 20,
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
           gap: 24,
@@ -70,25 +109,31 @@ export default function ProjectsPage() {
         <div className="ap-sat-grid-bg" aria-hidden="true" />
         <div style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <SourceBadge tier="Official Portal" label="Ports, Airports, Polavaram & CRDA" href="/sources" />
+            <SourceBadge tier="Official Portal" label="Ports, Airports, Polavaram & APCRDA" href="/sources" />
             <SourceBadge tier="Live API" label="Live RSS Infrastructure Pulse" href="/sources" />
           </div>
           <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            AIRPORTS · SEAPORTS · RAIL · CAPITAL · IRRIGATION LIFELINES
+            GOVT · PRIVATE · PPP CORRIDORS · REGIONAL CIVIC PROJECTS ACROSS 28 DISTRICTS
           </span>
           <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            Infrastructure &amp; Mega Projects
+            Andhra Pradesh Projects &amp; Infrastructure Hub
           </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '64ch', margin: '0 0 16px', fontSize: 14.5 }}>
-            Track Amaravati Capital Phase-1, Bhogapuram International Airport, Polavaram, Mulapeta/Ramayapatnam/Machilipatnam seaports, and statewide connectivity across 28 districts.
+          <p style={{ color: '#cbd5e1', maxWidth: '66ch', margin: '0 0 16px', fontSize: 14.5 }}>
+            Unified project workspace covering Amaravati Capital Phase-1, Google $15B Vizag AI Hub, Bhogapuram Airport, Polavaram, Green Hydrogen, deepwater ports, Sri City/Kia private manufacturing, and district civic programs.
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <AudioBriefButton
               label="Listen Project Status"
-              text={`Andhra Pradesh Infrastructure Desk tracking ${gantt.length} major milestone programs averaging ${avgProgress} percent completion alongside ${infraPins.length} airports, seaports, and mega hubs.`}
+              text={`Andhra Pradesh Projects Space tracks ${STATEWIDE_PROJECT_PORTFOLIO.length} statewide government, private, and regional programs alongside ${gantt.length} flagship milestones averaging ${avgProgress} percent completion.`}
             />
-            <Link href="/ap-map" className="ap-btn ap-btn-teal">
-              Open Satellite GIS Map ↗
+            <Link href="/amaravati" className="ap-btn ap-btn-teal">
+              Dedicated Amaravati Hub ↗
+            </Link>
+            <Link href="/horizon-3d" className="ap-btn">
+              3D Horizon Skyline ↗
+            </Link>
+            <Link href="/ap-map" className="ap-btn">
+              Satellite GIS Map ↗
             </Link>
             {selectedDistrict && (
               <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
@@ -99,44 +144,238 @@ export default function ProjectsPage() {
         </div>
 
         <div style={{ position: 'relative', zIndex: 1, borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(94,234,212,0.3)', background: '#07141f' }}>
-          <div style={{ position: 'relative', height: 210 }}>
+          <div style={{ position: 'relative', height: 215 }}>
             <APSmartImage src={coverImg} alt="Andhra Pradesh Mega Infrastructure Projects" district={selectedDistrict} />
           </div>
           <div style={{ padding: '10px 14px', color: '#cbd5e1', fontWeight: 700, fontSize: 13 }}>
-            {selectedDistrict ? `${selectedDistrict} Infrastructure Pipeline` : 'Bhogapuram Airport · Polavaram Dam · Amaravati Core'}
+            {selectedDistrict ? `${selectedDistrict} Infrastructure Pipeline` : 'Amaravati · Bhogapuram · Vizag AI · Polavaram · Sri City'}
           </div>
         </div>
       </section>
 
+      {/* Dedicated Amaravati Capital Spotlight Strip */}
+      <section
+        className="ap-card"
+        style={{
+          padding: 18,
+          marginBottom: 22,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gap: 16,
+          alignItems: 'center',
+          borderLeft: '4px solid #0d9488',
+        }}
+      >
+        <div>
+          <span className="ap-eyebrow">SEPARATE CAPITAL COMMAND WORKSPACE</span>
+          <h2 style={{ margin: '4px 0 6px', fontSize: 20 }}>
+            Amaravati Capital City Tracker ({AMARAVATI_CAPITAL_SUMMARY.totalRevivedWorks} Works · {amvAvg}% Avg Core Progress)
+          </h2>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>
+            Inspect all 22 core Amaravati Government, Private/University, Flood, ORR, Bridge &amp; Rail packages with Done vs. Left checklists, interactive 9 Theme Cities map, 3D building extrusion diagram, and official Foster + Partners / APCRDA visual comparisons.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+          <Link href="/amaravati" className="ap-btn ap-btn-primary">
+            Open Full Amaravati Page →
+          </Link>
+          <a href={AMARAVATI_CAPITAL_SUMMARY.officialPortal} target="_blank" rel="noopener noreferrer" className="ap-btn">
+            APCRDA Portal ↗
+          </a>
+        </div>
+      </section>
+
       {/* KPI Strip */}
-      <section className="ap-kpi-strip" style={{ marginBottom: 26 }}>
+      <section className="ap-kpi-strip" style={{ marginBottom: 24 }}>
         <div className="ap-kpi-card highlight">
-          <div className="ap-kpi-label">Active Flagship Milestones</div>
+          <div className="ap-kpi-label">Statewide Portfolio Tracked</div>
           <div className="ap-kpi-value">
-            <AnimatedNumber value={gantt.length} suffix=" Projects" />
+            <AnimatedNumber value={STATEWIDE_PROJECT_PORTFOLIO.length} suffix=" Programs" />
           </div>
-          <div className="ap-kpi-sub">Average Progress: {avgProgress}%</div>
+          <div className="ap-kpi-sub">Govt · Private · PPP · Regional Civic</div>
         </div>
         <div className="ap-kpi-card">
-          <div className="ap-kpi-label">Aviation Gateways</div>
+          <div className="ap-kpi-label">Flagship Milestone Velocity</div>
           <div className="ap-kpi-value">
-            <AnimatedNumber value={SATELLITE_PINS.filter((p) => p.category === 'airport').length} suffix=" Airports" />
+            <AnimatedNumber value={avgProgress} suffix="% Avg" />
           </div>
-          <div className="ap-kpi-sub">Incl. Bhogapuram International (Code 4E)</div>
+          <div className="ap-kpi-sub">Across {gantt.length} active flagship timelines</div>
         </div>
         <div className="ap-kpi-card">
-          <div className="ap-kpi-label">Coastal Cargo Gateways</div>
+          <div className="ap-kpi-label">Aviation &amp; Seaports</div>
           <div className="ap-kpi-value">
-            <AnimatedNumber value={SATELLITE_PINS.filter((p) => p.category === 'port').length} suffix=" Seaports" />
+            <AnimatedNumber
+              value={SATELLITE_PINS.filter((p) => p.category === 'airport' || p.category === 'port').length}
+              suffix=" Gateways"
+            />
           </div>
-          <div className="ap-kpi-sub">974 km East Coast Maritime Network</div>
+          <div className="ap-kpi-sub">974 km Maritime + Bhogapuram International</div>
         </div>
         <div className="ap-kpi-card">
-          <div className="ap-kpi-label">Mega Future Pipelines</div>
+          <div className="ap-kpi-label">Platform Tools &amp; Modules</div>
           <div className="ap-kpi-value">
-            <AnimatedNumber value={FUTURE_AP_PROJECTS.length} suffix=" Programs" />
+            <AnimatedNumber value={APDI_FEATURE_CATALOG.length} suffix=" Modules" />
           </div>
-          <div className="ap-kpi-sub">Aligned to Swarna Andhra 2047</div>
+          <div className="ap-kpi-sub">Maps · 3D · BI Charts · AI · Trackers</div>
+        </div>
+      </section>
+
+      {/* Interactive SVG Completion Comparison Diagram */}
+      <section className="ap-section">
+        <div className="ap-card" style={{ padding: 20, display: 'grid', gap: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <div>
+              <span className="ap-eyebrow">VISUAL PROGRESS DIAGRAM · MULTI-SECTOR</span>
+              <h2 style={{ margin: '2px 0 0', fontSize: 20 }}>Statewide Completion Snapshot &amp; 3D / Map Shortcuts</h2>
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <Link href="/analytics" className="ap-chip-btn primary" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+                Open 7 BI Charts ↗
+              </Link>
+              <Link href="/horizon-3d" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+                3D Skyline ↗
+              </Link>
+              <Link href="/water-grid" className="ap-chip-btn" style={{ padding: '4px 10px', fontSize: 11.5 }}>
+                Water Grid ↗
+              </Link>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gap: 8 }}>
+            {portfolio.slice(0, 10).map((item) => {
+              const col = TYPE_COLORS[item.type];
+              return (
+                <div key={`bar-${item.id}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 260px) 1fr 56px', gap: 12, alignItems: 'center' }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {item.title}
+                  </div>
+                  <div style={{ height: 11, borderRadius: 999, background: 'var(--ap-line)', overflow: 'hidden' }}>
+                    <div style={{ width: `${item.progressPct}%`, height: '100%', background: col, borderRadius: 999 }} />
+                  </div>
+                  <strong style={{ fontSize: 12.5, textAlign: 'right', color: col }}>{item.progressPct}%</strong>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Statewide AP Projects Space (Govt, Private, PPP, Regional) */}
+      <section className="ap-section">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">COMPLETE ANDHRA PRADESH PROJECTS SPACE ({portfolio.length} SHOWN)</span>
+            <h2>Government, Private Corporate, PPP &amp; Regional Projects</h2>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <input
+              type="search"
+              className="ap-input"
+              placeholder="Search Google AI, Polavaram, Kia, Sri City, SCoR..."
+              value={projectQuery}
+              onChange={(e) => setProjectQuery(e.target.value)}
+              style={{ width: 250, fontSize: 13 }}
+            />
+            <select
+              aria-label="Filter projects by AP region"
+              className="ap-select"
+              value={regionFilter}
+              onChange={(e) => setRegionFilter(e.target.value)}
+            >
+              {['All', 'Amaravati Capital', 'Uttarandhra', 'Godavari Delta', 'Coastal Andhra', 'Rayalaseema', 'Multi-District'].map((r) => (
+                <option key={r} value={r}>
+                  {r === 'All' ? 'All AP Regions' : r}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="ap-tabs" style={{ marginBottom: 18 }}>
+          {(['All', 'Government', 'Private & Corporate', 'PPP / Corridors', 'Regional & Civic'] as const).map((t) => (
+            <button key={t} type="button" className={`ap-tab-btn ${projectType === t ? 'active' : ''}`} onClick={() => setProjectType(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+
+        <div className="ap-grid-2">
+          {portfolio.map((proj) => {
+            const col = TYPE_COLORS[proj.type];
+            return (
+              <article key={proj.id} className="ap-card" style={{ padding: 18, display: 'grid', gap: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                  <div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+                      <span style={{ padding: '2px 8px', borderRadius: 999, background: `${col}1d`, color: col, fontSize: 11, fontWeight: 800 }}>
+                        {proj.type}
+                      </span>
+                      <span className="ap-chip-pill">{proj.region}</span>
+                      <span className="ap-chip-pill">{proj.district}</span>
+                    </div>
+                    <h3 style={{ margin: '4px 0 2px', fontSize: 17 }}>{proj.title}</h3>
+                    <small style={{ color: 'var(--ap-muted)' }}>
+                      {proj.agency} · <strong>{proj.outlayLabel}</strong> · {proj.stage}
+                    </small>
+                  </div>
+                  <strong style={{ fontSize: 20, color: col }}>{proj.progressPct}%</strong>
+                </div>
+
+                <div style={{ height: 8, borderRadius: 999, background: 'var(--ap-line)', overflow: 'hidden' }}>
+                  <div style={{ width: `${proj.progressPct}%`, height: '100%', background: col }} />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 12 }}>
+                  <div style={{ padding: 8, borderRadius: 9, background: 'rgba(16,185,129,0.07)' }}>
+                    <strong style={{ color: '#10b981' }}>Done ✓</strong>
+                    <div style={{ marginTop: 3, color: 'var(--ap-ink-soft)' }}>{proj.doneSummary}</div>
+                  </div>
+                  <div style={{ padding: 8, borderRadius: 9, background: 'rgba(245,158,11,0.07)' }}>
+                    <strong style={{ color: '#d97706' }}>Left ○</strong>
+                    <div style={{ marginTop: 3, color: 'var(--ap-ink-soft)' }}>{proj.leftSummary}</div>
+                  </div>
+                </div>
+
+                <div className="ap-card-foot">
+                  <Link href={proj.href} style={{ fontWeight: 700, fontSize: 12.5 }}>
+                    Open Module View →
+                  </Link>
+                  <a href={proj.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12 }}>
+                    {proj.sourceLabel} ↗
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Complete Platform Features Directory inside Projects Space */}
+      <section className="ap-section">
+        <div className="ap-section-head">
+          <div>
+            <span className="ap-eyebrow">ALL APDI PLATFORM CAPABILITIES ({featuresFiltered.length})</span>
+            <h2>Complete APDI Feature Suite</h2>
+          </div>
+          <input
+            type="search"
+            className="ap-input"
+            placeholder="Filter features (3D, Map, Delimitation, AI, Tourism)..."
+            value={featureQuery}
+            onChange={(e) => setFeatureQuery(e.target.value)}
+            style={{ width: 280, fontSize: 13 }}
+          />
+        </div>
+        <div className="ap-grid-3">
+          {featuresFiltered.map((feat) => (
+            <Link key={feat.route} href={feat.route} className="ap-card" style={{ padding: 16, display: 'grid', gap: 6, textDecoration: 'none', color: 'inherit' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <strong style={{ fontSize: 15, color: 'var(--ap-ink)' }}>{feat.title} →</strong>
+                <span className="ap-chip-pill">{feat.tag}</span>
+              </div>
+              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ap-ink-soft)', lineHeight: 1.5 }}>{feat.highlight}</p>
+            </Link>
+          ))}
         </div>
       </section>
 

@@ -349,7 +349,7 @@ function StudioInner() {
                 {listening ? '● Listening…' : '🎙 Voice'}
               </button>
               <button type="submit" disabled={busy || query.trim().length < 3}>
-                {busy ? 'Agents Thinking…' : '✦ Run Squad'}
+                {busy ? 'Agents Thinking…' : 'Run Squad'}
               </button>
             </form>
 
@@ -444,7 +444,7 @@ function StudioInner() {
               />
               <div style={{ display: 'flex', gap: 10 }}>
                 <button type="submit" disabled={docBusy} className="ap-btn ap-btn-teal">
-                  {docBusy ? 'Extracting…' : '✦ Extract Claims & Verbatim Quotes'}
+                  {docBusy ? 'Extracting…' : 'Extract Claims & Verbatim Quotes'}
                 </button>
               </div>
             </form>

@@ -7,25 +7,25 @@
   --ap-ink: #0f172a;
   --ap-ink-soft: #334155;
   --ap-muted: #64748b;
-  --ap-bg: #f4f7f9;
+  --ap-bg: #f6f7f5;
   --ap-surface: #ffffff;
-  --ap-surface-glass: rgba(255, 255, 255, 0.84);
-  --ap-line: #e2e8f0;
-  --ap-line-strong: #cbd5e1;
-  --ap-teal: #0d9488;
-  --ap-teal-dark: #0f766e;
-  --ap-teal-soft: #ccfbf1;
-  --ap-navy: #07141f;
-  --ap-navy-2: #0f2537;
-  --ap-amber: #d97706;
+  --ap-surface-glass: rgba(255, 255, 255, 0.92);
+  --ap-line: #e4e7ec;
+  --ap-line-strong: #d0d5dd;
+  --ap-teal: #0f766e;
+  --ap-teal-dark: #115e59;
+  --ap-teal-soft: #f0fdfa;
+  --ap-navy: #0b1220;
+  --ap-navy-2: #162032;
+  --ap-amber: #b45309;
   --ap-amber-soft: #fef3c7;
-  --ap-indigo: #4f46e5;
-  --ap-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
-  --ap-shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
-  --ap-shadow-lg: 0 24px 56px rgba(7, 20, 31, 0.16);
-  --ap-radius-sm: 10px;
-  --ap-radius-md: 16px;
-  --ap-radius-lg: 24px;
+  --ap-indigo: #3730a3;
+  --ap-shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.04);
+  --ap-shadow-md: 0 8px 24px rgba(11, 18, 32, 0.06);
+  --ap-shadow-lg: 0 16px 36px rgba(11, 18, 32, 0.1);
+  --ap-radius-sm: 8px;
+  --ap-radius-md: 12px;
+  --ap-radius-lg: 16px;
 }
 
 /* Unified Font, Accessibility & Tabular Stability across all routes */
@@ -87,24 +87,20 @@ body {
   position: relative;
   overflow: hidden;
   border-radius: var(--ap-radius-lg);
-  padding: clamp(24px, 3.2vw, 40px);
+  padding: clamp(22px, 3vw, 34px);
   color: #f8fafc;
-  background:
-    radial-gradient(circle at 82% 24%, rgba(20, 184, 166, 0.28), transparent 45%),
-    radial-gradient(circle at 18% 82%, rgba(14, 165, 233, 0.22), transparent 50%),
-    linear-gradient(135deg, #030d16 0%, #071b2b 52%, #0a293d 100%);
-  border: 1px solid rgba(94, 234, 212, 0.22);
-  box-shadow: var(--ap-shadow-lg);
+  background: #0b1220;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--ap-shadow-md);
 }
 
 .ap-sat-grid-bg {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(94, 234, 212, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(94, 234, 212, 0.07) 1px, transparent 1px),
-    radial-gradient(circle at 60% 45%, rgba(45, 212, 191, 0.08) 0, transparent 58%);
-  background-size: 36px 36px, 36px 36px, 100% 100%;
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
   pointer-events: none;
 }
 
@@ -267,11 +263,11 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: rgba(94, 234, 212, 0.28) transparent;
-  background: linear-gradient(180deg, #040e17 0%, #071928 52%, #092233 100%);
-  color: #e2edf5;
-  padding: 18px 13px 22px;
-  border-right: 1px solid rgba(94, 234, 212, 0.12);
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+  background: #0b1220;
+  color: #e2e8f0;
+  padding: 16px 12px 20px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -580,12 +576,12 @@ body {
   align-items: center;
   gap: 5px;
   padding: 5px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 700;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
   border: 1px solid var(--ap-line-strong);
-  background: #fff;
+  background: var(--ap-surface);
   color: var(--ap-ink);
   transition: all 0.15s ease;
   cursor: pointer;
@@ -597,17 +593,17 @@ body {
 }
 
 .ap-chip-btn.primary {
-  background: linear-gradient(135deg, #0d9488, #0f766e);
+  background: #0b1220;
   color: #fff;
-  border-color: transparent;
-  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25);
+  border-color: #0b1220;
+  box-shadow: none;
 }
 
 /* Main Portal Container */
 .ap-portal {
   width: min(100%, 1380px);
   margin-inline: auto;
-  padding: 24px clamp(16px, 3vw, 40px) 64px;
+  padding: 20px clamp(16px, 3vw, 36px) 64px;
 }
 
 /* Live Ticker */
@@ -615,23 +611,23 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: #0b1f30;
-  color: #e2edf5;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #0b1220;
+  color: #e2e8f0;
   font-size: 12px;
-  margin-bottom: 22px;
-  box-shadow: var(--ap-shadow-sm);
+  margin-bottom: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .ap-ticker-badge {
-  background: rgba(45, 212, 191, 0.16);
-  color: #5eead4;
-  font-weight: 800;
+  background: rgba(15, 118, 110, 0.28);
+  color: #99f6e4;
+  font-weight: 700;
   font-size: 10px;
-  letter-spacing: 0.1em;
-  padding: 4px 10px;
-  border-radius: 999px;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 6px;
   white-space: nowrap;
 }
 
@@ -660,11 +656,11 @@ body {
 }
 
 .ap-hero-card {
-  background: linear-gradient(145deg, #ffffff 0%, #f8fbfb 100%);
+  background: var(--ap-surface);
   border: 1px solid var(--ap-line);
   border-radius: var(--ap-radius-lg);
-  padding: clamp(24px, 3.2vw, 42px);
-  box-shadow: var(--ap-shadow-md);
+  padding: clamp(24px, 3vw, 38px);
+  box-shadow: var(--ap-shadow-sm);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -675,27 +671,24 @@ body {
   align-items: center;
   gap: 8px;
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--ap-teal-dark);
 }
 
 .ap-hero-card h1 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(2.25rem, 4.2vw, 3.85rem);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  margin: 14px 0 16px;
+  font-family: var(--ap-font-display), Georgia, serif;
+  font-size: clamp(2.15rem, 3.8vw, 3.35rem);
+  line-height: 1.07;
+  letter-spacing: -0.025em;
+  margin: 12px 0 14px;
   color: var(--ap-navy);
 }
 
 .ap-hero-card h1 em {
-  font-style: normal;
-  background: linear-gradient(120deg, #0d9488, #0284c7);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-style: italic;
+  color: var(--ap-teal);
 }
 
 .ap-hero-lead {
@@ -709,11 +702,10 @@ body {
 .ap-hero-prompt {
   display: flex;
   gap: 8px;
-  padding: 6px;
-  border-radius: 14px;
+  padding: 5px;
+  border-radius: 10px;
   border: 1px solid var(--ap-line-strong);
-  background: #fff;
-  box-shadow: var(--ap-shadow-sm);
+  background: var(--ap-bg);
   margin-bottom: 16px;
 }
 
@@ -722,7 +714,7 @@ body {
   min-width: 0;
   border: 0;
   outline: 0;
-  padding: 10px 12px;
+  padding: 9px 12px;
   font-size: 13px;
   color: var(--ap-ink);
   background: transparent;
@@ -730,11 +722,11 @@ body {
 
 .ap-hero-prompt button {
   border: 0;
-  border-radius: 10px;
-  padding: 10px 16px;
-  background: linear-gradient(135deg, #0d9488, #0284c7);
+  border-radius: 7px;
+  padding: 9px 16px;
+  background: #0b1220;
   color: #fff;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -743,22 +735,22 @@ body {
 .ap-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ap-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 11px 18px;
-  border-radius: 12px;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 8px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   border: 1px solid var(--ap-line-strong);
-  background: #fff;
+  background: var(--ap-surface);
   color: var(--ap-ink);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
 
 .ap-btn:hover {
@@ -770,13 +762,13 @@ body {
   background: var(--ap-navy);
   color: #fff;
   border-color: var(--ap-navy);
-  box-shadow: 0 8px 20px rgba(7, 20, 31, 0.18);
+  box-shadow: none;
 }
 
 .ap-btn-teal {
-  background: linear-gradient(135deg, #0d9488, #0f766e);
+  background: #0f766e;
   color: #fff;
-  border-color: transparent;
+  border-color: #0f766e;
 }
 
 /* Visual Carousel Card */
@@ -902,9 +894,9 @@ body {
 }
 
 .ap-kpi-card.highlight {
-  background: linear-gradient(135deg, #07141f, #0f2c3f);
+  background: #0b1220;
   color: #fff;
-  border-color: transparent;
+  border-color: #0b1220;
 }
 
 .ap-kpi-label {
@@ -981,13 +973,13 @@ body {
 }
 
 .ap-tab-btn {
-  padding: 9px 16px;
-  border-radius: 999px;
+  padding: 7px 14px;
+  border-radius: 8px;
   border: 1px solid var(--ap-line-strong);
-  background: #fff;
+  background: var(--ap-surface);
   color: var(--ap-ink-soft);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -1243,14 +1235,14 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: linear-gradient(135deg, #07141f, #0d9488);
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0b1220;
   color: #fff;
   font-size: 13px;
-  font-weight: 800;
-  box-shadow: 0 14px 36px rgba(7, 20, 31, 0.35);
+  font-weight: 700;
+  box-shadow: var(--ap-shadow-md);
   cursor: pointer;
 }
 
@@ -1601,15 +1593,12 @@ html[data-theme='holo'] .ap-main-col {
 html[data-theme='holo'] .ap-portal h1,
 html[data-theme='holo'] .ap-portal h2,
 html[data-theme='holo'] .ap-section-head h2 {
-  background: linear-gradient(110deg, #ffffff 10%, #99f6e4 55%, #7dd3fc 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #f8fafc;
 }
 
 html[data-theme='holo'] .ap-portal h1 em,
 html[data-theme='holo'] .ap-portal h2 em {
-  -webkit-text-fill-color: #5eead4;
+  color: #5eead4;
 }
 
 html[data-theme='dark'] .ap-portal table th,
@@ -1691,14 +1680,12 @@ html[data-theme='holo'] .ap-copilot-drawer {
 /* Custom Brand Emblem & Weather Pill */
 .ap-logo-svg {
   flex-shrink: 0;
-  border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.28);
-  transition: transform 0.24s ease, box-shadow 0.24s ease;
+  border-radius: 9px;
+  transition: transform 0.2s ease;
 }
 
 .ap-brand:hover .ap-logo-animated {
-  transform: translateY(-1px) scale(1.04);
-  box-shadow: 0 10px 24px rgba(45, 212, 191, 0.36);
+  transform: translateY(-1px);
 }
 
 .ap-weather-pill {

@@ -110,7 +110,7 @@ export default function EconomyPage() {
                   <span style={{ fontFamily: 'var(--ap-font-mono)', fontWeight: 700 }}>{s.sharePct}%</span>
                 </div>
                 <div style={{ height: 10, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden', marginBottom: 4 }}>
-                  <div style={{ width: `${s.sharePct}%`, height: '100%', background: 'linear-gradient(90deg, #0d9488, #0284c7)' }} />
+                  <div style={{ width: `${s.sharePct}%`, height: '100%', background: '#0f766e' }} />
                 </div>
                 <small style={{ color: '#64748b' }}>{s.note}</small>
               </div>
@@ -313,10 +313,10 @@ export default function EconomyPage() {
                       height: '100%',
                       background:
                         b.type === 'Capital & Infra'
-                          ? 'linear-gradient(90deg, #0d9488, #38bdf8)'
+                          ? '#0f766e'
                           : b.type === 'Human Capital'
-                            ? '#8b5cf6'
-                            : '#f59e0b',
+                            ? '#6d28d9'
+                            : '#b45309',
                     }}
                   />
                 </div>
