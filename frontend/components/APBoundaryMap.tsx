@@ -317,26 +317,15 @@ export default function APBoundaryMap({
   return (
     <section className={embedded ? 'ap-sat-map-shell' : 'ap-portal'}>
       {!embedded && (
-        <div className="ap-sat-banner" style={{ marginBottom: 20 }}>
-          <div className="ap-sat-grid-bg" aria-hidden="true" />
-          <div style={{ position: 'relative', zIndex: 1 }}>
-            <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-              LIVE EARTH OBSERVATION SATELLITE IMAGERY · ALL 28 DISTRICTS + GPS PINS
-            </span>
-            <h1
-              style={{
-                fontFamily: 'var(--ap-font-display)',
-                fontSize: 'clamp(1.9rem, 3.6vw, 2.9rem)',
-                margin: '8px 0',
-              }}
-            >
-              Andhra Pradesh 28-District Real Satellite Atlas
-            </h1>
-            <p style={{ color: '#cbd5e1', maxWidth: '72ch', margin: 0, fontSize: 14 }}>
-              Powered by Esri World Imagery aligned pixel-for-pixel with all 28 AP district polygons (including
-              Markapuram &amp; Polavaram) and interactive GPS markers for airports, seaports, mega hubs &amp; tourism.
-            </p>
-          </div>
+        <div className="ap-page-head" style={{ marginBottom: 20 }}>
+          <span className="ap-eyebrow">
+            LIVE EARTH OBSERVATION SATELLITE IMAGERY · ALL 28 DISTRICTS + GPS PINS
+          </span>
+          <h1>Andhra Pradesh 28-District Real Satellite Atlas</h1>
+          <p className="ap-page-head-lead" style={{ marginBottom: 0 }}>
+            Powered by Esri World Imagery aligned pixel-for-pixel with all 28 AP district polygons (including
+            Markapuram &amp; Polavaram) and interactive GPS markers for airports, seaports, mega hubs &amp; tourism.
+          </p>
         </div>
       )}
 

@@ -259,26 +259,21 @@ export default function AnalyticsDashboardPage() {
   return (
     <main className="ap-portal">
       {/* Header Banner */}
-      <section className="ap-sat-banner" style={{ marginBottom: 22 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <SourceBadge tier="Statutory Dataset" label="ECI 2024 & 28-District GeoJSON" href="/sources" />
-            <SourceBadge tier="Live API" label="Open-Meteo Weather & Water Grid" href="/sources" />
-            <SourceBadge tier="Illustrative Sim" label="2047 Macro Curve" href="/sources" />
-          </div>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '6px 0 10px', color: '#fff' }}>
-            AP Unified Multi-Chart Analytics Hub
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '76ch', margin: '0 0 16px', fontSize: 14.5 }}>
-            Explore 7 interactive visualizations spanning 2024 electoral seats, district rankings, live Temp vs AQI scatter, GSDP 2047 growth, reservoir capacities, and capability heatmaps — synchronized with your global district filter.
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <AudioBriefButton label="Speak Executive Summary" text={spokenSummary} />
-            <button type="button" onClick={exportCsv} className="ap-btn ap-btn-teal">
-              ⬇ Export Filtered Metrics CSV
-            </button>
-          </div>
+      <section className="ap-page-head" style={{ marginBottom: 22 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+          <SourceBadge tier="Statutory Dataset" label="ECI 2024 & 28-District GeoJSON" href="/sources" />
+          <SourceBadge tier="Live API" label="Open-Meteo Weather & Water Grid" href="/sources" />
+          <SourceBadge tier="Illustrative Sim" label="2047 Macro Curve" href="/sources" />
+        </div>
+        <h1>AP Unified Multi-Chart Analytics Hub</h1>
+        <p className="ap-page-head-lead">
+          Explore 7 interactive visualizations spanning 2024 electoral seats, district rankings, live Temp vs AQI scatter, GSDP 2047 growth, reservoir capacities, and capability heatmaps — synchronized with your global district filter.
+        </p>
+        <div className="ap-page-head-actions">
+          <AudioBriefButton label="Speak Executive Summary" text={spokenSummary} />
+          <button type="button" onClick={exportCsv} className="ap-btn ap-btn-teal">
+            ⬇ Export Filtered Metrics CSV
+          </button>
         </div>
       </section>
 

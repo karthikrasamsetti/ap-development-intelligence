@@ -85,7 +85,7 @@ export default function CommandPalette() {
       kind: 'Future AP',
       title: p.title,
       subtitle: `${p.hub} · ${p.investmentLabel}`,
-      href: '/future-ap',
+      href: '/projects?tab=2047',
     }));
     const tourHits: SearchHit[] = TOURISM_DESTINATIONS.map((t) => ({
       id: `t-${t.id}`,
@@ -246,16 +246,16 @@ export default function CommandPalette() {
                     marginTop: 6,
                     padding: '11px 14px',
                     borderRadius: 10,
-                    border: 0,
-                    background: '#07141f',
-                    color: '#5eead4',
+                    border: '1px solid var(--ap-teal)',
+                    background: 'rgba(15, 118, 110, 0.1)',
+                    color: 'var(--ap-teal)',
                     fontWeight: 700,
                     fontSize: 13,
                     textAlign: 'left',
                     cursor: 'pointer',
                   }}
                 >
-                  ✦ Ask Multi-Agent AI Studio about &ldquo;{q.trim()}&rdquo; →
+                  Ask Multi-Agent AI Studio about &ldquo;{q.trim()}&rdquo; →
                 </button>
               )}
             </div>

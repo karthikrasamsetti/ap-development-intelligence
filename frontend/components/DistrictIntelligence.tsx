@@ -159,17 +159,14 @@ function DistrictIntelligenceInner({ embedded = false }: { embedded?: boolean })
 
   const content = (
     <>
-      {/* Satellite Terrain Hero */}
-      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
+      {/* Top Dossier Filter Header / Toolbar */}
+      {!embedded ? (
+        <section className="ap-page-head" style={{ marginBottom: 22 }}>
+          <span className="ap-eyebrow">
             SATELLITE TERRAIN DOSSIERS · 28 DISTRICTS · CONSTITUENCY MAPPED
           </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3.2rem)', margin: '10px 0 12px', color: '#fff' }}>
-            Andhra Pradesh District Intelligence
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '72ch', lineHeight: 1.65, margin: '0 0 18px', fontSize: 14.5 }}>
+          <h1>Andhra Pradesh District Intelligence</h1>
+          <p className="ap-page-head-lead">
             Explore all 28 administrative districts (including newly formed <strong>Markapuram</strong> &amp;{' '}
             <strong>Polavaram</strong>, plus Madanapalle HQ for Annamayya) with satellite regional context, History,
             Present economy, Future 2047 pipeline, Assembly &amp; Lok Sabha seats, and live APDI records.
@@ -223,27 +220,80 @@ function DistrictIntelligenceInner({ embedded = false }: { embedded?: boolean })
               Reset All
             </button>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : (
+        <section className="ap-card" style={{ padding: 18, marginBottom: 20, display: 'grid', gap: 12 }}>
+          <div className="ap-tabs" style={{ marginBottom: 0 }}>
+            {(['All regions', 'Uttarandhra', 'Godavari Delta', 'Coastal Andhra', 'Rayalaseema'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className={`ap-tab-btn ${regionFilter === r ? 'active' : ''}`}
+                onClick={() => setRegionFilter(r)}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
 
-      {/* Selected District Satellite Dossier + Electoral Seats */}
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <select
+              aria-label="Filter by District"
+              value={district === 'All districts' ? '' : district}
+              onChange={(e) => setGlobalDistrict(e.target.value)}
+              className="ap-select"
+            >
+              <option value="">All 28 Districts</option>
+              {DISTRICT_DOSSIERS.map((d) => (
+                <option key={d.name} value={d.name}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            <input
+              aria-label="Search districts and developments"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search district, HQ, sector, GI tag, project..."
+              className="ap-input"
+              style={{ flex: '1 1 240px' }}
+            />
+            <button
+              type="button"
+              className="ap-btn"
+              onClick={() => {
+                setGlobalDistrict('');
+                setRegionFilter('All regions');
+                setCategory('All categories');
+                setQuery('');
+              }}
+            >
+              Reset All
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Selected District Editorial Dossier + Electoral Seats */}
       {selectedDossier && (
-        <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
-          <div className="ap-sat-grid-bg" aria-hidden="true" />
-          <div style={{ position: 'relative', zIndex: 1 }}>
+        <section
+          className="ap-card"
+          style={{ padding: 22, marginBottom: 24, borderTop: '3px solid var(--ap-teal)' }}
+        >
+          <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <span className="ap-eyebrow" style={{ color: '#5eead4', fontFamily: 'var(--ap-font-mono)' }}>
-                  SAT-TARGET · {selectedDossier.region.toUpperCase()} · HQ: {selectedDossier.hq.toUpperCase()}
+                <span className="ap-eyebrow" style={{ fontFamily: 'var(--ap-font-mono)' }}>
+                  DISTRICT DOSSIER · {selectedDossier.region.toUpperCase()} · HQ: {selectedDossier.hq.toUpperCase()}
                 </span>
-                <h2 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 30, margin: '6px 0', color: '#fff' }}>
+                <h2 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 28, margin: '6px 0', color: 'var(--ap-ink)' }}>
                   {selectedDossier.name} District
                 </h2>
-                <p style={{ color: '#7dd3fc', margin: 0, fontWeight: 700 }}>{selectedDossier.tagline}</p>
+                <p style={{ color: 'var(--ap-teal)', margin: 0, fontWeight: 700, fontSize: 14 }}>{selectedDossier.tagline}</p>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 {weather && weather.temperatureC != null && (
-                  <span className="ap-glass-pill">
+                  <span className="ap-chip-pill">
                     {weather.temperatureC}°C · {weather.condition}
                     {weather.usAqi != null ? ` · AQI ${weather.usAqi} (${weather.aqiLabel})` : ''}
                   </span>
@@ -331,39 +381,41 @@ function DistrictIntelligenceInner({ embedded = false }: { embedded?: boolean })
                   )}`}
                   className="ap-btn ap-btn-teal no-print"
                 >
-                  ✦ Ask AI About {selectedDossier.name}
+                  Ask AI About {selectedDossier.name} →
                 </Link>
               </div>
             </div>
 
             {selectedDossier.formedNote && (
-              <p style={{ color: '#fde68a', fontSize: 13, marginTop: 12 }}>{selectedDossier.formedNote}</p>
+              <p style={{ color: '#b45309', fontSize: 13, marginTop: 12, fontWeight: 600 }}>{selectedDossier.formedNote}</p>
             )}
 
             <div className="ap-trace-strip" style={{ marginTop: 18 }}>
-              <div className="ap-trace-node">
-                <strong>History &amp; Heritage</strong>
-                <div>{selectedDossier.history}</div>
+              <div className="ap-panel-soft" style={{ fontSize: 12.5, lineHeight: 1.55 }}>
+                <strong style={{ display: 'block', color: 'var(--ap-teal)', marginBottom: 4 }}>History &amp; Heritage</strong>
+                <div style={{ color: 'var(--ap-ink-soft)' }}>{selectedDossier.history}</div>
               </div>
-              <div className="ap-trace-node">
-                <strong>Present Economy</strong>
-                <div>{selectedDossier.present}</div>
+              <div className="ap-panel-soft" style={{ fontSize: 12.5, lineHeight: 1.55 }}>
+                <strong style={{ display: 'block', color: 'var(--ap-teal)', marginBottom: 4 }}>Present Economy</strong>
+                <div style={{ color: 'var(--ap-ink-soft)' }}>{selectedDossier.present}</div>
               </div>
-              <div className="ap-trace-node">
-                <strong>Future AP Pipeline</strong>
-                <div>{selectedDossier.future}</div>
+              <div className="ap-panel-soft" style={{ fontSize: 12.5, lineHeight: 1.55 }}>
+                <strong style={{ display: 'block', color: 'var(--ap-teal)', marginBottom: 4 }}>Future AP Pipeline</strong>
+                <div style={{ color: 'var(--ap-ink-soft)' }}>{selectedDossier.future}</div>
               </div>
-              <div className="ap-trace-node">
-                <strong>Tourism &amp; Icons</strong>
-                <div>{selectedDossier.topTourism.join(' · ')}</div>
+              <div className="ap-panel-soft" style={{ fontSize: 12.5, lineHeight: 1.55 }}>
+                <strong style={{ display: 'block', color: 'var(--ap-teal)', marginBottom: 4 }}>Tourism &amp; Icons</strong>
+                <div style={{ color: 'var(--ap-ink-soft)' }}>{selectedDossier.topTourism.join(' · ')}</div>
               </div>
               {(() => {
                 const agri = DISTRICT_AGRICULTURE.find((a) => a.district === selectedDossier.name);
                 if (!agri) return null;
                 return (
-                  <div className="ap-trace-node">
-                    <strong>Crop, Soil &amp; Agro-Zone ({agri.agroZone})</strong>
-                    <div>
+                  <div className="ap-panel-soft" style={{ fontSize: 12.5, lineHeight: 1.55 }}>
+                    <strong style={{ display: 'block', color: 'var(--ap-teal)', marginBottom: 4 }}>
+                      Crop, Soil &amp; Agro-Zone ({agri.agroZone})
+                    </strong>
+                    <div style={{ color: 'var(--ap-ink-soft)' }}>
                       {agri.kharifCrops.join(', ')} · GI/Hort: {agri.horticultureAndGi.join(', ')} · Soil: {agri.soilType}
                     </div>
                   </div>
@@ -372,26 +424,17 @@ function DistrictIntelligenceInner({ embedded = false }: { embedded?: boolean })
             </div>
 
             {selectedSeats.length > 0 && (
-              <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.14)' }}>
-                <div style={{ fontSize: 12, color: '#5eead4', fontWeight: 800, marginBottom: 8 }}>
+              <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--ap-line)' }}>
+                <div style={{ fontSize: 12, color: 'var(--ap-teal)', fontWeight: 800, marginBottom: 8 }}>
                   ELECTORAL CONSTITUENCIES ({selectedSeats.length} ASSEMBLY ·{' '}
                   {selectedLokSabha.map((ls) => `${ls.name} LS [${ls.party}]`).join(', ')})
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {selectedSeats.map((s) => (
-                    <span
-                      key={s.name}
-                      style={{
-                        padding: '5px 10px',
-                        borderRadius: 999,
-                        background: 'rgba(255,255,255,0.08)',
-                        border: '1px solid rgba(255,255,255,0.14)',
-                        fontSize: 12,
-                      }}
-                    >
+                    <span key={s.name} className="ap-chip-pill">
                       {s.name}
                       {s.reservation !== 'GEN' ? ` (${s.reservation})` : ''} ·{' '}
-                      <strong style={{ color: '#fbbf24' }}>{s.party}</strong> · {s.winner}
+                      <strong style={{ color: 'var(--ap-teal)' }}>{s.party}</strong> · {s.winner}
                     </span>
                   ))}
                 </div>
@@ -408,7 +451,7 @@ function DistrictIntelligenceInner({ embedded = false }: { embedded?: boolean })
             <span className="ap-eyebrow">SELECT A DISTRICT</span>
             <h2>All {visibleDossiers.length} Matching Districts</h2>
           </div>
-          <Link href="/ap-map" className="ap-link-more">
+          <Link href="/districts?tab=map" className="ap-link-more">
             Open Satellite Choropleth Map ↗
           </Link>
         </div>

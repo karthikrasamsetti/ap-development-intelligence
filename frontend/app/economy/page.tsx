@@ -12,8 +12,11 @@ import { SATELLITE_PINS } from '../../lib/apGeoPins';
 import { AP_MEDIA } from '../../lib/apMedia';
 import { AP_FISCAL_BUDGET, AP_UNIVERSITIES } from '../../lib/apPhase2';
 
+type EconomyTab = 'macro' | 'infrastructure' | 'agri';
+
 export default function EconomyPage() {
   const { selectedDistrict, setSelectedDistrict, districtLabel } = useDistrictFilter();
+  const [tab, setTab] = useState<EconomyTab>('macro');
   const [portWeather, setPortWeather] = useState<Record<string, { tempC: number | null; windKmh: number | null; rainProbPct: number | null; condition: string }>>({});
 
   useEffect(() => {
@@ -57,32 +60,29 @@ export default function EconomyPage() {
 
   return (
     <main className="ap-portal">
-      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            SWARNA ANDHRA @ 2047 · ECONOMY, PORTS, CORRIDORS &amp; WATER GRID
-          </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(1.9rem, 3.8vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            {selectedDistrict ? `${districtLabel(selectedDistrict)} Economy & Connectivity` : 'Andhra Pradesh Economy & Infrastructure'}
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '70ch', margin: '0 0 16px', fontSize: 14 }}>
-            Explore AP’s GSDP sector composition, industrial corridors (VCIC, CBIC, HBIC), 7 airports, 7 major &amp;
-            greenfield seaports, 48.8 GW clean energy targets, and major river irrigation systems.
-          </p>
-          <div className="ap-hero-actions">
-            <Link href="/ap-map" className="ap-btn ap-btn-teal">
-              View Ports &amp; Airports on Satellite Map ↗
-            </Link>
-            <Link href="/future-ap" className="ap-btn">
-              Future AP 2047 Mega Projects
-            </Link>
-            {selectedDistrict && (
-              <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
-                Show Statewide Metrics ✕
-              </button>
-            )}
-          </div>
+      <section className="ap-page-head" style={{ marginBottom: 22 }}>
+        <span className="ap-eyebrow">
+          SWARNA ANDHRA @ 2047 · ECONOMY, PORTS, CORRIDORS &amp; WATER GRID
+        </span>
+        <h1>
+          {selectedDistrict ? `${districtLabel(selectedDistrict)} Economy & Connectivity` : 'Andhra Pradesh Economy & Infrastructure'}
+        </h1>
+        <p className="ap-page-head-lead">
+          Explore AP&apos;s GSDP sector composition, industrial corridors (VCIC, CBIC, HBIC), 7 airports, 7 major &amp;
+          greenfield seaports, 48.8 GW clean energy targets, and major river irrigation systems.
+        </p>
+        <div className="ap-page-head-actions">
+          <Link href="/districts?tab=map" className="ap-btn ap-btn-teal">
+            View Ports &amp; Airports on Satellite Map ↗
+          </Link>
+          <Link href="/projects?tab=2047" className="ap-btn">
+            Future AP 2047 Mega Projects
+          </Link>
+          {selectedDistrict && (
+            <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
+              Show Statewide Metrics ✕
+            </button>
+          )}
         </div>
       </section>
 
@@ -97,7 +97,27 @@ export default function EconomyPage() {
         ))}
       </section>
 
+      <div className="ap-tabs" style={{ marginBottom: 20 }}>
+        {(
+          [
+            ['macro', 'Macro GSDP, Corridors & Budget'],
+            ['infrastructure', `Ports (${ports.length}), Airports (${airports.length}) & Irrigation`],
+            ['agri', 'Agri Atlas, Universities & Transit'],
+          ] as const
+        ).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            className={`ap-tab-btn ${tab === k ? 'active' : ''}`}
+            onClick={() => setTab(k)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* GSDP Sector Mix */}
+      {tab === 'macro' && (
       <section className="ap-section" style={{ marginTop: 14 }}>
         <div className="ap-card" style={{ padding: 22 }}>
           <span className="ap-card-meta">MACROECONOMIC STRUCTURE</span>
@@ -118,8 +138,10 @@ export default function EconomyPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Industrial Corridors */}
+      {tab === 'macro' && (
       <section className="ap-section">
         <div className="ap-section-head">
           <div>
@@ -156,8 +178,10 @@ export default function EconomyPage() {
           </div>
         )}
       </section>
+      )}
 
       {/* Seaports & Airports */}
+      {tab === 'infrastructure' && (
       <section className="ap-section">
         <div className="ap-grid-2">
           <div className="ap-card" style={{ padding: 20 }}>
@@ -226,8 +250,10 @@ export default function EconomyPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* River Basins & Irrigation */}
+      {tab === 'infrastructure' && (
       <section className="ap-section">
         <div className="ap-section-head">
           <div>
@@ -254,8 +280,10 @@ export default function EconomyPage() {
           </div>
         )}
       </section>
+      )}
 
       {/* Universities & Tech Talent Ecosystem */}
+      {tab === 'agri' && (
       <section className="ap-section">
         <div className="ap-section-head">
           <div>
@@ -284,8 +312,10 @@ export default function EconomyPage() {
           </div>
         )}
       </section>
+      )}
 
       {/* Fiscal Budget Allocation & Demographic Profile */}
+      {tab === 'macro' && (
       <section className="ap-section">
         <div className="ap-section-head">
           <div>
@@ -356,13 +386,17 @@ export default function EconomyPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Inter-District Logistics & Transit Calculator */}
+      {tab === 'agri' && (
       <section className="ap-section">
         <TransitCalculator />
       </section>
+      )}
 
       {/* District Agricultural Crop, Aquaculture & Soil Atlas */}
+      {tab === 'agri' && (
       <section className="ap-section">
         <div className="ap-section-head">
           <div>
@@ -402,6 +436,7 @@ export default function EconomyPage() {
             ))}
         </div>
       </section>
+      )}
     </main>
   );
 }

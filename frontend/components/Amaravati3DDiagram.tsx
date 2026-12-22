@@ -19,10 +19,10 @@ const LANDMARK_IDS = [
 ];
 
 const COLORS: Record<string, string> = {
-  Government: '#0d9488',
-  'Private & Institutional': '#8b5cf6',
-  'Other Main': '#f59e0b',
-  'Civic & Heritage': '#10b981',
+  Government: '#0f766e',
+  'Private & Institutional': '#6d28d9',
+  'Other Main': '#b45309',
+  'Civic & Heritage': '#047857',
 };
 
 export default function Amaravati3DDiagram({

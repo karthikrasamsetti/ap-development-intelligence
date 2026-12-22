@@ -241,19 +241,16 @@ export default function AdminCommandCenterPage() {
 
   return (
     <main className="ap-portal" style={{ display: 'grid', gap: 22 }}>
-      <section className="ap-sat-banner">
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
+      <section className="ap-page-head">
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
           <div>
-            <span className="ap-eyebrow" style={{ color: '#5eead4' }}>APDI OPERATIONS &amp; GOVERNANCE CONSOLE</span>
-            <h1 style={{ fontFamily: 'var(--ap-font-display)', margin: '6px 0 4px', fontSize: 'clamp(1.7rem, 3.2vw, 2.4rem)', color: '#fff' }}>
-              Admin Control Center
-            </h1>
-            <p style={{ margin: 0, color: '#cbd5e1', fontSize: 13.5 }}>
+            <span className="ap-eyebrow">APDI OPERATIONS &amp; GOVERNANCE CONSOLE</span>
+            <h1 style={{ marginBottom: 4 }}>Admin Control Center</h1>
+            <p className="ap-page-head-lead" style={{ marginBottom: 0 }}>
               Central governance for AI access requests, OpenAI cost kill-switches, rate limits, response caching &amp; editorial queues.
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="ap-page-head-actions">
             <Link href="/" className="ap-btn ap-btn-teal">
               ← Return to AP Atlas
             </Link>

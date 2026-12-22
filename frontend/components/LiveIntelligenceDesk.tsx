@@ -307,7 +307,7 @@ export default function LiveIntelligenceDesk({ district }: { district?: string }
               <p>Approved, archived expenditure evidence linked to verified records.</p>
             </article>
           </div>
-          <p><Link href="/ap-map">Explore district investment on the map ↗</Link></p>
+          <p><Link href="/districts?tab=map">Explore district investment on the map ↗</Link></p>
           <div className="apdi-live-grid">
             <Coverage title="Project stages" candidates={data.metrics.candidate_stages} verified={data.metrics.verified_stages} />
             <Coverage title="District coverage" candidates={data.metrics.candidate_districts} verified={data.metrics.verified_districts} />
@@ -317,7 +317,7 @@ export default function LiveIntelligenceDesk({ district }: { district?: string }
       <Section title="Upcoming projects">
         {!data ? <LoadState error={result?.error} /> : <>
           {upcoming.length ? <ProjectList items={upcoming} /> : <p>No source-linked projects with a supported planning stage are available.</p>}
-          <Link href="/future-ap">Explore documented plans in Future AP ↗</Link>
+          <Link href="/projects?tab=2047">Explore documented plans in Future AP ↗</Link>
         </>}
       </Section>
       <BriefingSection />

@@ -121,75 +121,82 @@ export default function BriefingHistory({ embedded = false }: { embedded?: boole
 
   const inner = (
     <>
-      {/* Editorial Magazine Hero Cover */}
-      <section
-        className="ap-sat-banner"
-        style={{
-          marginBottom: 24,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: 24,
-          alignItems: 'center',
-        }}
-      >
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <SourceBadge tier="Live API" label="Google News AP RSS + Digest" href="/sources" />
-            <SourceBadge tier="Official Portal" label="2-Source DB Briefings" href="/sources" />
+      {/* Editorial Header Cover or Compact Embedded Controls */}
+      {!embedded ? (
+        <section
+          className="ap-page-head ap-page-head-split"
+          style={{ marginBottom: 22 }}
+        >
+          <div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+              <SourceBadge tier="Live API" label="Google News AP RSS + Digest" href="/sources" />
+              <SourceBadge tier="Official Portal" label="2-Source DB Briefings" href="/sources" />
+            </div>
+            <span className="ap-eyebrow">
+              EXECUTIVE AP EDITION · DAILY DISPATCH &amp; VERIFIED ARCHIVE
+            </span>
+            <h1>Andhra Pradesh Briefing Desk</h1>
+            <p className="ap-page-head-lead">
+              Magazine-grade executive edition pairing live categorized AP publisher headlines with two-source corroborated database briefings.
+            </p>
+            <div className="ap-page-head-actions">
+              <AudioBriefButton label="Listen Edition" text={spokenEdition} />
+              <button type="button" onClick={() => window.print()} className="ap-btn no-print">
+                Print / Save PDF
+              </button>
+              <select
+                aria-label="Filter briefing by district"
+                value={selectedDistrict}
+                onChange={(e) => setSelectedDistrict(e.target.value)}
+                className="ap-select"
+                style={{ maxWidth: 210 }}
+              >
+                <option value="">All 28 Districts</option>
+                {allDistricts.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            EXECUTIVE AP EDITION · DAILY DISPATCH &amp; VERIFIED ARCHIVE
-          </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 3.8vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            Andhra Pradesh Briefing Desk
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '64ch', margin: '0 0 16px', fontSize: 14.5 }}>
-            Magazine-grade executive edition pairing live categorized AP publisher headlines with two-source corroborated database briefings.
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+
+          <div className="ap-page-head-aside" style={{ padding: 0, overflow: 'hidden' }}>
+            <div style={{ position: 'relative', height: 205 }}>
+              <APSmartImage src={heroPhoto} alt={selectedDistrict || 'Andhra Pradesh Edition Cover'} district={selectedDistrict} />
+            </div>
+            <div style={{ padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--ap-teal)', letterSpacing: '0.1em' }}>COVER SPOTLIGHT</span>
+              <span style={{ color: 'var(--ap-ink)', fontWeight: 700, fontSize: 13 }}>
+                {selectedDistrict ? `${selectedDistrict} Dispatch` : 'Amaravati · Visakhapatnam · Rayalaseema'}
+              </span>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="ap-card" style={{ padding: 16, marginBottom: 20, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <AudioBriefButton label="Listen Edition" text={spokenEdition} />
             <button type="button" onClick={() => window.print()} className="ap-btn no-print">
-              🖨 Print / Save Edition PDF
+              Print / Save PDF
             </button>
-            <select
-              aria-label="Filter briefing by district"
-              value={selectedDistrict}
-              onChange={(e) => setSelectedDistrict(e.target.value)}
-              className="ap-select"
-              style={{ maxWidth: 210 }}
-            >
-              <option value="">All 28 Districts</option>
-              {allDistricts.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
           </div>
-        </div>
-
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 1,
-            borderRadius: 16,
-            overflow: 'hidden',
-            border: '1px solid rgba(94,234,212,0.3)',
-            background: '#07141f',
-          }}
-        >
-          <div style={{ position: 'relative', height: 205 }}>
-            <APSmartImage src={heroPhoto} alt={selectedDistrict || 'Andhra Pradesh Edition Cover'} district={selectedDistrict} />
-          </div>
-          <div style={{ padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 10, fontWeight: 800, color: '#5eead4', letterSpacing: '0.1em' }}>COVER SPOTLIGHT</span>
-            <span style={{ color: '#fff', fontWeight: 700, fontSize: 13 }}>
-              {selectedDistrict ? `${selectedDistrict} Dispatch` : 'Amaravati · Visakhapatnam · Rayalaseema'}
-            </span>
-          </div>
-        </div>
-      </section>
+          <select
+            aria-label="Filter briefing by district"
+            value={selectedDistrict}
+            onChange={(e) => setSelectedDistrict(e.target.value)}
+            className="ap-select"
+            style={{ maxWidth: 220 }}
+          >
+            <option value="">All 28 Districts</option>
+            {allDistricts.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </section>
+      )}
 
       {/* Mode Switcher */}
       <div className="ap-tabs" style={{ marginBottom: 20 }}>

@@ -162,73 +162,65 @@ export default function EncyclopediaPage() {
       </section>
 
       {/* Interactive Historical Timeline Scrubber (230 BCE -> 2047) */}
-      <section className="ap-sat-banner" style={{ marginBottom: 24 }} aria-label="Interactive Andhra Pradesh Timeline">
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-              INTERACTIVE TIMELINE SCRUBBER · 230 BCE → 2047
+      <section className="ap-card" style={{ padding: '20px 22px', marginBottom: 24 }} aria-label="Interactive Andhra Pradesh Timeline">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <span className="ap-eyebrow">
+            INTERACTIVE TIMELINE SCRUBBER · 230 BCE → 2047
+          </span>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={`ap-chip-btn ${storyPlaying ? 'primary' : ''}`}
+              onClick={() => setStoryPlaying((p) => !p)}
+            >
+              {storyPlaying ? 'Pause Story' : 'Play AP Story'}
+            </button>
+            <span style={{ fontFamily: 'var(--ap-font-mono)', fontSize: 12, color: 'var(--ap-teal)', fontWeight: 700 }}>
+              {activeMilestone.year} · {activeMilestone.era.toUpperCase()}
             </span>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="ap-chip-btn"
-                onClick={() => setStoryPlaying((p) => !p)}
-                style={{
-                  background: storyPlaying ? 'rgba(20, 184, 166, 0.25)' : 'rgba(255,255,255,0.12)',
-                  color: '#fff',
-                  borderColor: 'rgba(94,234,212,0.45)',
-                }}
-              >
-                {storyPlaying ? '⏸ Pause AP Story' : '▶ Play AP Story'}
-              </button>
-              <span style={{ fontFamily: 'var(--ap-font-mono)', fontSize: 12, color: '#7dd3fc' }}>
-                {activeMilestone.year} · {activeMilestone.era.toUpperCase()}
-              </span>
-            </div>
           </div>
-
-          <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBlock: 14 }}>
-            {TIMELINE_MILESTONES.map((m, i) => (
-              <button
-                key={m.year}
-                type="button"
-                onClick={() => setMilestoneIdx(i)}
-                style={{
-                  flex: '1 0 auto',
-                  padding: '10px 14px',
-                  borderRadius: 12,
-                  border: i === milestoneIdx ? '1px solid #2dd4bf' : '1px solid rgba(255,255,255,0.16)',
-                  background: i === milestoneIdx ? 'rgba(45, 212, 191, 0.22)' : 'rgba(255,255,255,0.05)',
-                  color: '#fff',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                }}
-              >
-                <strong style={{ display: 'block', fontSize: 13, color: '#5eead4', fontFamily: 'var(--ap-font-mono)' }}>
-                  {m.year}
-                </strong>
-                <small style={{ fontSize: 11.5, color: '#e2e8f0' }}>{m.label}</small>
-              </button>
-            ))}
-          </div>
-
-          {milestoneEntry && (
-            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: 16, border: '1px solid rgba(255,255,255,0.12)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, alignItems: 'center' }}>
-              <div style={{ position: 'relative', height: 170, borderRadius: 12, overflow: 'hidden' }}>
-                <APSmartImage src={milestoneEntry.image} alt={milestoneEntry.title} district={milestoneEntry.districts[0]} />
-              </div>
-              <div>
-                <strong style={{ fontSize: 18, display: 'block', marginBottom: 6 }}>{milestoneEntry.title}</strong>
-                <p style={{ margin: '0 0 10px', fontSize: 13.5, color: '#cbd5e1', lineHeight: 1.55 }}>{milestoneEntry.summary}</p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <small style={{ color: '#7dd3fc' }}>Key Districts: {milestoneEntry.districts.join(', ')}</small>
-                  <AudioBriefButton label="Narrate Era" text={`${activeMilestone.year}: ${milestoneEntry.title}. ${milestoneEntry.summary}`} />
-                </div>
-              </div>
-            </div>
-          )}
         </div>
+
+        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBlock: 14 }}>
+          {TIMELINE_MILESTONES.map((m, i) => (
+            <button
+              key={m.year}
+              type="button"
+              onClick={() => setMilestoneIdx(i)}
+              style={{
+                flex: '1 0 auto',
+                padding: '10px 14px',
+                borderRadius: 12,
+                border: i === milestoneIdx ? '1.5px solid var(--ap-teal)' : '1px solid var(--ap-line)',
+                background: i === milestoneIdx ? 'rgba(15, 118, 110, 0.1)' : 'var(--ap-bg)',
+                color: 'var(--ap-ink)',
+                textAlign: 'left',
+                cursor: 'pointer',
+              }}
+            >
+              <strong style={{ display: 'block', fontSize: 13, color: 'var(--ap-teal)', fontFamily: 'var(--ap-font-mono)' }}>
+                {m.year}
+              </strong>
+              <small style={{ fontSize: 11.5, color: 'var(--ap-ink-soft)' }}>{m.label}</small>
+            </button>
+          ))}
+        </div>
+
+        {milestoneEntry && (
+          <div className="ap-panel-soft" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, alignItems: 'center' }}>
+            <div style={{ position: 'relative', height: 170, borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ap-line)' }}>
+              <APSmartImage src={milestoneEntry.image} alt={milestoneEntry.title} district={milestoneEntry.districts[0]} />
+            </div>
+            <div>
+              <strong style={{ fontSize: 18, display: 'block', marginBottom: 6, color: 'var(--ap-ink)' }}>{milestoneEntry.title}</strong>
+              <p style={{ margin: '0 0 10px', fontSize: 13.5, color: 'var(--ap-ink-soft)', lineHeight: 1.55 }}>{milestoneEntry.summary}</p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <small style={{ color: 'var(--ap-muted)', fontWeight: 600 }}>Key Districts: {milestoneEntry.districts.join(', ')}</small>
+                <AudioBriefButton label="Narrate Era" text={`${activeMilestone.year}: ${milestoneEntry.title}. ${milestoneEntry.summary}`} />
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* State Symbols */}
@@ -318,7 +310,7 @@ export default function EncyclopediaPage() {
               <span className="ap-eyebrow">2025–2047 TRANSFORMATION</span>
               <h2>Flagship Future Projects Matrix</h2>
             </div>
-            <Link href="/future-ap" className="ap-link-more">
+            <Link href="/projects?tab=2047" className="ap-link-more">
               Live Future AP Feed ↗
             </Link>
           </div>
@@ -444,7 +436,7 @@ export default function EncyclopediaPage() {
               <h2>All {districts.length} Matching Districts</h2>
               <p>Includes newly created Markapuram &amp; Polavaram districts and Madanapalle HQ for Annamayya.</p>
             </div>
-            <Link href="/ap-map" className="ap-link-more">
+            <Link href="/districts?tab=map" className="ap-link-more">
               Open Real Satellite Map ↗
             </Link>
           </div>

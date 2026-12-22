@@ -28,35 +28,30 @@ export default function GalleryPage() {
 
   return (
     <main className="ap-portal">
-      <section className="ap-sat-banner" style={{ marginBottom: 22 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <SourceBadge tier="Live API" label="Wikimedia Commons + Wikipedia + Openverse" href="/sources" />
-          </div>
-          <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-            AP VISUAL ATLAS · ALL 28 DISTRICTS · LIVE CC-LICENSED IMAGERY
-          </span>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            Andhra Pradesh Live Photo Atlas
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '68ch', margin: '0 0 16px', fontSize: 14.5 }}>
-            Explore authentic Creative Commons and Public Domain photography across all 28 districts, rivers, temples,
-            ports, and GI handicrafts directly from Wikimedia Commons, Wikipedia REST, and Openverse—click any image to zoom or pin to your Research Notebook.
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Link href="/notebook" className="ap-btn ap-btn-teal">
-              Open Research Notebook ↗
-            </Link>
-            <Link href="/tourism" className="ap-btn">
-              APTDC Tourism Portal
-            </Link>
-            {selectedDistrict && (
-              <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
-                Clear ({selectedDistrict}) ✕
-              </button>
-            )}
-          </div>
+      <section className="ap-page-head" style={{ marginBottom: 22 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+          <SourceBadge tier="Live API" label="Wikimedia Commons + Wikipedia + Openverse" href="/sources" />
+        </div>
+        <span className="ap-eyebrow">
+          AP VISUAL ATLAS · ALL 28 DISTRICTS · LIVE CC-LICENSED IMAGERY
+        </span>
+        <h1>Andhra Pradesh Live Photo Atlas</h1>
+        <p className="ap-page-head-lead">
+          Explore authentic Creative Commons and Public Domain photography across all 28 districts, rivers, temples,
+          ports, and GI handicrafts directly from Wikimedia Commons, Wikipedia REST, and Openverse—click any image to zoom or pin to your Research Notebook.
+        </p>
+        <div className="ap-page-head-actions">
+          <Link href="/notebook" className="ap-btn ap-btn-teal">
+            Open Research Notebook ↗
+          </Link>
+          <Link href="/tourism" className="ap-btn">
+            APTDC Tourism Portal
+          </Link>
+          {selectedDistrict && (
+            <button type="button" className="ap-btn" onClick={() => setSelectedDistrict('')}>
+              Clear ({selectedDistrict}) ✕
+            </button>
+          )}
         </div>
       </section>
 

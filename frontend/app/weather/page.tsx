@@ -165,37 +165,31 @@ export default function WeatherRadarPage() {
 
   return (
     <main className="ap-portal">
-      <section className="ap-sat-banner" style={{ marginBottom: 24 }}>
-        <div className="ap-sat-grid-bg" aria-hidden="true" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-            <span className="ap-eyebrow" style={{ color: '#5eead4' }}>
-              LIVE 28-DISTRICT TELEMETRY · AQI · COASTAL WIND RADAR · {gridSource.toUpperCase()}
+      <section className="ap-page-head" style={{ marginBottom: 22 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+          <span className="ap-eyebrow">
+            LIVE 28-DISTRICT TELEMETRY · AQI · COASTAL WIND RADAR · {gridSource.toUpperCase()}
+          </span>
+          <button
+            type="button"
+            onClick={() => setReloadTick((n) => n + 1)}
+            className="ap-chip-btn"
+          >
+            ↻ Refresh 28 Districts
+          </button>
+        </div>
+        <h1>AP Climate, Weather &amp; Port Advisory Radar</h1>
+        <p className="ap-page-head-lead">
+          Unified FastAPI + Open-Meteo telemetry grid spanning all 28 Andhra Pradesh districts, tracking Bay of Bengal coastal winds, reservoir inflow rain probabilities, heatwave indices, and urban air quality.
+        </p>
+        <div className="ap-page-head-actions">
+          <AudioBriefButton label={`Listen ${focusDistrict} Brief`} text={spokenBrief} />
+          <SourceBadge tier="Live API" label="Open-Meteo Forecast & US AQI" href="/sources" />
+          {gridUpdated && (
+            <span style={{ fontSize: 11.5, color: 'var(--ap-muted)', fontFamily: 'var(--ap-font-mono)' }}>
+              Synced: {new Date(gridUpdated).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} IST
             </span>
-            <button
-              type="button"
-              onClick={() => setReloadTick((n) => n + 1)}
-              className="ap-chip-btn"
-              style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', borderColor: 'rgba(94,234,212,0.4)' }}
-            >
-              ↻ Refresh 28 Districts
-            </button>
-          </div>
-          <h1 style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '8px 0 10px', color: '#fff' }}>
-            AP Climate, Weather &amp; Port Advisory Radar
-          </h1>
-          <p style={{ color: '#cbd5e1', maxWidth: '72ch', margin: '0 0 14px', fontSize: 14.5 }}>
-            Unified FastAPI + Open-Meteo telemetry grid spanning all 28 Andhra Pradesh districts, tracking Bay of Bengal coastal winds, reservoir inflow rain probabilities, heatwave indices, and urban air quality.
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <AudioBriefButton label={`Listen ${focusDistrict} Brief`} text={spokenBrief} />
-            <SourceBadge tier="Live API" label="Open-Meteo Forecast & US AQI" href="/sources" />
-            {gridUpdated && (
-              <span style={{ fontSize: 11.5, color: '#94a3b8', fontFamily: 'var(--ap-font-mono)' }}>
-                Synced: {new Date(gridUpdated).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} IST
-              </span>
-            )}
-          </div>
+          )}
         </div>
       </section>
 

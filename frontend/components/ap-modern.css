@@ -82,6 +82,87 @@ body {
   font-size: 13px;
 }
 
+/* Editorial Civic Page Header (Paper Light + Obsidian Dark Adaptive) */
+.ap-page-head {
+  position: relative;
+  border-radius: var(--ap-radius-lg);
+  padding: clamp(20px, 2.6vw, 30px);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  box-shadow: var(--ap-shadow-sm);
+  color: var(--ap-ink);
+}
+
+.ap-page-head-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+  gap: 24px;
+  align-items: center;
+}
+
+@media (max-width: 920px) {
+  .ap-page-head-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ap-page-head .ap-eyebrow {
+  color: var(--ap-teal);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ap-page-head h1 {
+  font-family: var(--ap-font-display);
+  font-size: clamp(1.7rem, 3.2vw, 2.55rem);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  margin: 8px 0 10px;
+  color: var(--ap-ink);
+}
+
+.ap-page-head-lead {
+  color: var(--ap-ink-soft);
+  max-width: 68ch;
+  line-height: 1.62;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+.ap-page-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ap-page-head-aside {
+  background: var(--ap-bg);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-radius-md);
+  padding: 16px;
+}
+
+.ap-panel-soft {
+  background: var(--ap-bg);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-radius-md);
+  padding: 14px 16px;
+}
+
+html[data-theme='dark'] .ap-page-head {
+  background: var(--ap-surface);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+html[data-theme='dark'] .ap-page-head-aside,
+html[data-theme='dark'] .ap-panel-soft {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
 /* Satellite-Style District Hero & GIS Canvas */
 .ap-sat-banner {
   position: relative;
