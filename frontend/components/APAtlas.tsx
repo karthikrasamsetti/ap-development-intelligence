@@ -264,172 +264,180 @@ export default function APAtlas() {
 
   return (
     <main className="ap-portal">
-      {/* Band 1: Crisp Daily Morning Command Header */}
-      <section className="ap-hero" aria-label="Andhra Pradesh Daily Command">
-        <div className="ap-hero-card">
-          <div>
-            <span className="ap-eyebrow">
-              {selectedDistrict ? `${selectedDistrict.toUpperCase()} BRIEF` : 'ANDHRA PRADESH DAILY BRIEF'} ·{' '}
-              {ap?.lastStatus === 'ok' ? 'AUTO-PILOT ACTIVE' : 'LIVE TELEMETRY'}
-            </span>
-            <h1 style={{ fontSize: 'clamp(1.85rem, 3.1vw, 2.65rem)', margin: '8px 0 10px' }}>
-              {selectedDistrict ? (
-                <>
-                  <em>{selectedDistrict}</em> Daily Pulse
-                </>
-              ) : (
-                <>
-                  Today in <em>Andhra Pradesh</em>
-                </>
+      {/* Band 1 & 2 Unified: Full-Bleed Atmospheric Hero + Floating Layered Glass Command Strip */}
+      <section className="ap-bleed-hero" aria-label="Andhra Pradesh Daily Command">
+        <div className="ap-bleed-backdrop" aria-hidden="true">
+          <APSmartImage
+            src={selectedDistrict ? getDistrictMedia(selectedDistrict, selectedDossier?.region) : activeSlide.image}
+            district={selectedDistrict || activeSlide.district}
+            alt={selectedDistrict || activeSlide.title}
+          />
+        </div>
+        <div className="ap-bleed-scrim" aria-hidden="true" />
+
+        <div className="ap-bleed-inner">
+          <div className="ap-bleed-top">
+            <div className="ap-bleed-copy">
+              <span className="ap-eyebrow">
+                {selectedDistrict ? `${selectedDistrict.toUpperCase()} BRIEF` : 'ANDHRA PRADESH DAILY BRIEF'} ·{' '}
+                {ap?.lastStatus === 'ok' ? 'AUTO-PILOT ACTIVE' : 'LIVE TELEMETRY'}
+              </span>
+              <h1>
+                {selectedDistrict ? (
+                  <>
+                    <em>{selectedDistrict}</em> Daily Pulse
+                  </>
+                ) : (
+                  <>
+                    Today in <em>Andhra Pradesh</em>
+                  </>
+                )}
+              </h1>
+              <p className="ap-bleed-lead">
+                Auto-Pilot official orders, live 28-district telemetry, Amaravati &amp; statewide project progress, and AI
+                research tools unified over live geography.
+              </p>
+
+              <form onSubmit={handleOmniSubmit} className="ap-bleed-prompt">
+                <input
+                  aria-label="Search district, town, MLA, project, or ask AI"
+                  placeholder="Search town, MLA, project, PIN or ask APDI AI..."
+                  value={omniQuery}
+                  onChange={(e) => setOmniQuery(e.target.value)}
+                />
+                <button type="submit">Go →</button>
+              </form>
+
+              {omniHits.length > 0 && (
+                <div
+                  style={{
+                    marginBottom: 16,
+                    border: '1px solid rgba(148, 163, 184, 0.3)',
+                    borderRadius: 12,
+                    background: 'rgba(15, 23, 42, 0.88)',
+                    backdropFilter: 'blur(16px)',
+                    padding: 8,
+                    display: 'grid',
+                    gap: 8,
+                  }}
+                >
+                  {omniHits.map((hit, idx) => (
+                    <button
+                      key={`${hit.label}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        if (hit.district && DISTRICT_DOSSIERS.some((d) => d.name === hit.district)) {
+                          setSelectedDistrict(hit.district);
+                        }
+                        setOmniQuery('');
+                        router.push(hit.href);
+                      }}
+                      style={{
+                        textAlign: 'left',
+                        padding: '8px 12px',
+                        borderRadius: 8,
+                        border: 0,
+                        background: 'transparent',
+                        cursor: 'pointer',
+                        color: '#f8fafc',
+                        fontSize: 'var(--ap-text-caption)',
+                      }}
+                    >
+                      <strong>{hit.label}</strong>
+                      <div style={{ color: '#94a3b8', fontSize: 'var(--ap-text-caption)' }}>{hit.meta}</div>
+                    </button>
+                  ))}
+                </div>
               )}
-            </h1>
-            <p className="ap-hero-lead" style={{ marginBottom: 14, fontSize: 14 }}>
-              Your 15-second morning view: Auto-Pilot official orders, live weather, Amaravati &amp; 28-district execution
-              tracking, and direct entry to every AP intelligence module.
-            </p>
 
-            <form onSubmit={handleOmniSubmit} className="ap-hero-prompt" style={{ marginBottom: 12 }}>
-              <input
-                aria-label="Search district, town, MLA, project, or ask AI"
-                placeholder="Search town, MLA, project, PIN or ask APDI AI..."
-                value={omniQuery}
-                onChange={(e) => setOmniQuery(e.target.value)}
-              />
-              <button type="submit">Go →</button>
-            </form>
-
-            {omniHits.length > 0 && (
-              <div
-                style={{
-                  marginBottom: 12,
-                  border: '1px solid var(--ap-line-strong)',
-                  borderRadius: 10,
-                  background: 'var(--ap-surface)',
-                  padding: 6,
-                  display: 'grid',
-                  gap: 4,
-                }}
-              >
-                {omniHits.map((hit, idx) => (
-                  <button
-                    key={`${hit.label}-${idx}`}
-                    type="button"
-                    onClick={() => {
-                      if (hit.district && DISTRICT_DOSSIERS.some((d) => d.name === hit.district)) {
-                        setSelectedDistrict(hit.district);
-                      }
-                      setOmniQuery('');
-                      router.push(hit.href);
-                    }}
-                    style={{
-                      textAlign: 'left',
-                      padding: '6px 10px',
-                      borderRadius: 8,
-                      border: 0,
-                      background: 'transparent',
-                      cursor: 'pointer',
-                      color: 'inherit',
-                      fontSize: 12,
-                    }}
-                  >
-                    <strong>{hit.label}</strong>
-                    <div style={{ color: 'var(--ap-muted)', fontSize: 11 }}>{hit.meta}</div>
-                  </button>
-                ))}
+              <div className="ap-hero-actions">
+                <Link href="/amaravati" className="ap-btn ap-btn-teal">
+                  Amaravati Hub ({amvAvgPct}%) →
+                </Link>
+                <Link href="/projects" className="ap-btn">
+                  All Projects ({STATEWIDE_PROJECT_PORTFOLIO.length})
+                </Link>
+                <button
+                  type="button"
+                  className="ap-btn"
+                  onClick={() =>
+                    downloadInfographicPng({
+                      filename: `apdi-daily-${(selectedDistrict || 'andhra-pradesh').toLowerCase().replace(/\s+/g, '-')}.png`,
+                      eyebrow: 'APDI DAILY SNAPSHOT',
+                      title: selectedDistrict ? `${selectedDistrict} District` : 'Andhra Pradesh 28 Districts',
+                      subtitle: `${projectsAvgPct}% avg project progress · Amaravati ${amvAvgPct}% · ${wData?.temperatureC != null ? `${Math.round(wData.temperatureC)}°C` : 'Live Telemetry'}`,
+                      metrics: [
+                        { label: 'MLAs / MPs', value: '175 -> 263 / 38' },
+                        { label: 'Amaravati', value: `${AMARAVATI_CAPITAL_SUMMARY.totalRevivedWorks} Works (${amvAvgPct}%)` },
+                        { label: 'Districts', value: '28 Districts' },
+                        { label: 'Orders Live', value: `${autoOrders.length} Auto-Synced` },
+                      ],
+                      footer: 'ap-development-intelligence.vercel.app',
+                    })
+                  }
+                >
+                  Export PNG ↓
+                </button>
               </div>
-            )}
-          </div>
+            </div>
 
-          <div className="ap-hero-actions">
-            <Link href="/amaravati" className="ap-btn ap-btn-primary">
-              Amaravati Hub ({amvAvgPct}%) →
-            </Link>
-            <Link href="/projects" className="ap-btn">
-              All Projects ({STATEWIDE_PROJECT_PORTFOLIO.length})
-            </Link>
-            <button
-              type="button"
-              className="ap-btn"
-              onClick={() =>
-                downloadInfographicPng({
-                  filename: `apdi-daily-${(selectedDistrict || 'andhra-pradesh').toLowerCase().replace(/\s+/g, '-')}.png`,
-                  eyebrow: 'APDI DAILY SNAPSHOT',
-                  title: selectedDistrict ? `${selectedDistrict} District` : 'Andhra Pradesh 28 Districts',
-                  subtitle: `${projectsAvgPct}% avg project progress · Amaravati ${amvAvgPct}% · ${wData?.temperatureC != null ? `${Math.round(wData.temperatureC)}°C` : 'Live Telemetry'}`,
-                  metrics: [
-                    { label: 'MLAs / MPs', value: '175 -> 263 / 38' },
-                    { label: 'Amaravati', value: `${AMARAVATI_CAPITAL_SUMMARY.totalRevivedWorks} Works (${amvAvgPct}%)` },
-                    { label: 'Districts', value: '28 Districts' },
-                    { label: 'Orders Live', value: `${autoOrders.length} Auto-Synced` },
-                  ],
-                  footer: 'ap-development-intelligence.vercel.app',
-                })
-              }
+            {/* Right Floating Glass Visual Caption */}
+            <Link
+              href={selectedDistrict ? '/districts' : activeSlide.href}
+              className="ap-hero-glass"
+              style={{ alignSelf: 'end', gap: 8 }}
             >
-              Export PNG ↓
-            </button>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="ap-hero-glass-label">
+                  {selectedDistrict ? `${selectedDossier?.region || 'AP'} · ${selectedDossier?.hq}` : activeSlide.eyebrow}
+                </span>
+                <span style={{ color: '#5eead4', fontSize: 'var(--ap-text-caption)', fontWeight: 700 }}>Inspect ↗</span>
+              </div>
+              <strong style={{ fontFamily: 'var(--ap-font-display)', fontSize: 'var(--ap-text-heading)', lineHeight: 1.15 }}>
+                {selectedDistrict ? `${selectedDistrict} District` : activeSlide.title}
+              </strong>
+              <span className="ap-hero-glass-sub">{selectedDossier?.tagline || activeSlide.caption}</span>
+            </Link>
+          </div>
+
+          {/* Floating Layered Glass Command Strip (Visual Hierarchy: Focal Weather + Pulse + Amaravati + GOs) */}
+          <div className="ap-bleed-kpis" aria-label="Daily Key Indicators">
+            <Link href="/weather" className="ap-hero-glass focal">
+              <div className="ap-hero-glass-label">Live Weather &amp; AQI ({selectedDistrict || 'Kakinada'})</div>
+              <div className="ap-hero-glass-val">{wData?.temperatureC != null ? `${Math.round(wData.temperatureC)}°C` : '—'}</div>
+              <div className="ap-hero-glass-sub">
+                {wData?.condition || 'Open-Meteo'} {wData?.usAqi != null ? `· US AQI ${wData.usAqi}` : ''}
+              </div>
+            </Link>
+
+            <Link href="/analytics" className="ap-hero-glass">
+              <div className="ap-hero-glass-label">Daily Pulse Index</div>
+              <div className="ap-hero-glass-val">{activePulse ? `${activePulse.pulseScore}/100` : `${projectsAvgPct}%`}</div>
+              <div className="ap-hero-glass-sub">
+                {ap?.lastRunAt ? `Synced ${new Date(ap.lastRunAt).toLocaleDateString('en-IN')}` : 'Climate, news & execution mix'}
+              </div>
+            </Link>
+
+            <Link href="/amaravati" className="ap-hero-glass">
+              <div className="ap-hero-glass-label">Amaravati Capital Core</div>
+              <div className="ap-hero-glass-val">{amvAvgPct}% Avg</div>
+              <div className="ap-hero-glass-sub">{AMARAVATI_CAPITAL_SUMMARY.totalRevivedWorks} Govt, Private &amp; Civic packages</div>
+            </Link>
+
+            <Link href="/news" className="ap-hero-glass">
+              <div className="ap-hero-glass-label">Today&apos;s GOs, Tenders &amp; News</div>
+              <div className="ap-hero-glass-val">{autoOrders.length + headlines.length} Live</div>
+              <div className="ap-hero-glass-sub">2x daily Auto-Pilot + 15m Google RSS</div>
+            </Link>
           </div>
         </div>
-
-        <div className="ap-hero-visual" style={{ minHeight: 310 }}>
-          <div className="ap-hero-photo-frame" style={{ height: 210 }}>
-            <APSmartImage
-              src={selectedDistrict ? getDistrictMedia(selectedDistrict, selectedDossier?.region) : activeSlide.image}
-              district={selectedDistrict || activeSlide.district}
-              alt={selectedDistrict || activeSlide.title}
-            />
-          </div>
-          <div className="ap-hero-visual-overlay" style={{ padding: '14px 18px' }}>
-            <div className="ap-visual-top">
-              <span className="ap-glass-pill">{selectedDistrict ? `${selectedDossier?.region || 'AP'} · ${selectedDossier?.hq}` : activeSlide.eyebrow}</span>
-              <Link href={selectedDistrict ? '/districts' : activeSlide.href} style={{ color: 'var(--ap-teal)', fontSize: 11.5, fontWeight: 700 }}>
-                Inspect ↗
-              </Link>
-            </div>
-            <div className="ap-visual-caption">
-              <h2 style={{ fontSize: 19, margin: '6px 0 3px' }}>{selectedDistrict ? `${selectedDistrict} District` : activeSlide.title}</h2>
-              <p style={{ margin: 0, fontSize: 12 }}>{selectedDossier?.tagline || activeSlide.caption}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Band 2: 4 Essential Daily KPIs */}
-      <section className="ap-kpi-strip" aria-label="Daily Key Indicators" style={{ marginBottom: 22 }}>
-        <Link href="/weather" className="ap-kpi-card highlight" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="ap-kpi-label">Live Weather &amp; AQI ({selectedDistrict || 'Kakinada'})</div>
-          <div className="ap-kpi-value">{wData?.temperatureC != null ? `${Math.round(wData.temperatureC)}°C` : '—'}</div>
-          <div className="ap-kpi-sub">
-            {wData?.condition || 'Open-Meteo'} {wData?.usAqi != null ? `· US AQI ${wData.usAqi}` : ''}
-          </div>
-        </Link>
-
-        <Link href="/analytics" className="ap-kpi-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="ap-kpi-label">Daily Pulse Index</div>
-          <div className="ap-kpi-value">{activePulse ? `${activePulse.pulseScore}/100` : `${projectsAvgPct}%`}</div>
-          <div className="ap-kpi-sub">
-            {ap?.lastRunAt ? `Synced ${new Date(ap.lastRunAt).toLocaleDateString('en-IN')}` : 'Climate, news & execution mix'}
-          </div>
-        </Link>
-
-        <Link href="/amaravati" className="ap-kpi-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="ap-kpi-label">Amaravati Capital Core</div>
-          <div className="ap-kpi-value">{amvAvgPct}% Avg</div>
-          <div className="ap-kpi-sub">{AMARAVATI_CAPITAL_SUMMARY.totalRevivedWorks} Govt, Private &amp; Civic packages</div>
-        </Link>
-
-        <Link href="/news" className="ap-kpi-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="ap-kpi-label">Today&apos;s GOs, Tenders &amp; News</div>
-          <div className="ap-kpi-value">{autoOrders.length + headlines.length} Live</div>
-          <div className="ap-kpi-sub">2x daily Auto-Pilot + 15m Google RSS</div>
-        </Link>
       </section>
 
       {/* Band 3: Split Daily Command (Feeds Left | Master AP Projects Tracker Right) */}
       <section className="ap-section" aria-label="Andhra Pradesh Master Project Tracker">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', gap: 18, alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', gap: 16, alignItems: 'start' }}>
           {/* Left: Today's Auto-Pilot Orders, News & DB Records */}
-          <article className="ap-card" style={{ padding: 20, display: 'grid', gap: 12 }}>
+          <article className="ap-card" style={{ padding: 24, display: 'grid', gap: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <div>
                 <span className="ap-card-meta">DAILY AUTO-PILOT &amp; RSS DESK</span>
@@ -546,7 +554,7 @@ export default function APAtlas() {
           </article>
 
           {/* Right: Master All-AP Project Tracker */}
-          <article className="ap-card" style={{ padding: 20, display: 'grid', gap: 12 }}>
+          <article className="ap-card" style={{ padding: 24, display: 'grid', gap: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <div>
                 <span className="ap-card-meta">ALL 28 DISTRICTS · GOVT · PRIVATE · PPP</span>
@@ -690,7 +698,7 @@ export default function APAtlas() {
 
       {/* Band 5: Clean 6-Card Workspace Directory */}
       <section className="ap-section" aria-label="Core Workspaces">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
           {[
             { k: '263 DELIMITATION', v: '175 MLA / 25 MP + Swing', href: '/constituencies' },
             { k: 'ANALYTICS BI', v: '7 Synchronized Charts', href: '/analytics' },
@@ -703,7 +711,7 @@ export default function APAtlas() {
               key={card.k}
               href={card.href}
               className="ap-card"
-              style={{ padding: 14, textDecoration: 'none', color: 'inherit', display: 'grid', gap: 4 }}
+              style={{ padding: 16, textDecoration: 'none', color: 'inherit', display: 'grid', gap: 8 }}
             >
               <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--ap-teal-dark)', letterSpacing: '0.08em' }}>{card.k}</span>
               <strong style={{ fontSize: 13.5 }}>{card.v} →</strong>
